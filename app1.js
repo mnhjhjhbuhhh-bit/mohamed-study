@@ -309,7 +309,7 @@ $("#icsbtn").onclick=()=>{
   out.push("BEGIN:VEVENT","UID:mz-"+d.key+"-"+i+"-"+WK+"@mozakerty",
    "DTSTAMP:"+stamp,"DTSTART:"+ds(st),"DTEND:"+ds(en),
    "RRULE:FREQ=WEEKLY;BYDAY="+BY[d.key],
-   "SUMMARY:مذاكرة "+s.s,"DESCRIPTION:من تطبيق محمد الشحات للمذاكرة",
+   "SUMMARY:مذاكرة "+s.s,"DESCRIPTION:من تطبيق مجتهد",
    "BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:بعد ٥ دقايق: "+s.s,"END:VALARM",
    "END:VEVENT");
  }));
