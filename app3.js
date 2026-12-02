@@ -184,7 +184,6 @@ function setOwner(v){
 }
 $("#oopen").onclick=function(){
  var pw=$("#opw").value;if(!pw)return;
- if(!window.crypto||!crypto.subtle){mkErr("#oerr","المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");return}
  var b=$("#oopen");b.disabled=true;
  authGet().then(function(w){
   if(!w){mkErr("#oerr","مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).");return}
@@ -324,8 +323,7 @@ function delVideo(id){
 
 /* ============ امتحانات المعلم ============ */
 function hAns(id,qi,oi){
- var enc=new TextEncoder().encode(id+"|"+qi+"|"+oi+"|stadyapp");
- return crypto.subtle.digest("SHA-256",enc).then(function(b){var a=new Uint8Array(b),h="";for(var i=0;i<8;i++)h+=("0"+a[i].toString(16)).slice(-2);return h});
+ return sha256Bytes(utf8(id+"|"+qi+"|"+oi+"|stadyapp")).then(function(b){var a=new Uint8Array(b),h="";for(var i=0;i<8;i++)h+=("0"+a[i].toString(16)).slice(-2);return h});
 }
 function exRes(id){return S.js("ss5:exres:"+id,null)}
 var EXSTAT="";
@@ -372,7 +370,6 @@ function openExam(ex){
  run.appendChild(exHead(ex));
  var r=exRes(ex.id);
  if(r)return showExResult(ex,r,run);
- if(!window.crypto||!crypto.subtle){run.appendChild(elx("div","note","افتح التطبيق من كروم عشان تقدر تمتحن"));return}
  run.appendChild(elx("div","note","الإجابات هتظهر أول ما تسلّم."));
  var ans=[];
  (ex.qs||[]).forEach(function(q,qi){
@@ -459,7 +456,6 @@ $("#expub").onclick=function(){
   if(o.length<2)return mkErr("#exerr","كل سؤال محتاج اختيارين على الأقل");
   qs.push({q:qt,o:o,ci:ci});
  }
- if(!window.crypto||!crypto.subtle)return mkErr("#exerr","افتح التطبيق من كروم عشان تقدر تمتحن");
  $("#exerr").style.display="none";
  var id=String(Date.now());
  var btn=$("#expub");btn.disabled=true;
@@ -593,14 +589,13 @@ function netFetch(url,opt){
 }
 function authFetchAll(opt){return netFetch(AUTH_URL,opt||{})}
 function checkOwnerPin(pin){
- if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("nocrypto"));
  return pinRecGet().then(function(r){
-  if(r.none)return kdf(String(pin),new TextEncoder().encode(OWNER_PIN_SALT),100000).then(function(h){return h===OWNER_PIN_HASH});
+  if(r.none)return kdf(String(pin),utf8(OWNER_PIN_SALT),100000).then(function(h){return h===OWNER_PIN_HASH});
   return kdf(String(pin),b64d(r.salt),r.iter).then(function(h){return h===r.h});
  });
 }
 function pinSave(pin){
- var salt=crypto.getRandomValues(new Uint8Array(16)),iter=100000;
+ var salt=randBytes(16),iter=100000;
  return kdf(pin,salt,iter).then(function(h){
   var rec={salt:b64e(salt),iter:iter,h:h,t:Date.now()};
   return authFetchAll().then(function(o){
@@ -678,8 +673,14 @@ function accNewUser(){
 }
 /* ---- الرقم السري للمالك ---- */
 var PIN_FAILS=0,PIN_LOCK=0;
-function openPin(){$("#pinerr").style.display="none";$("#pinin").value="";$("#pinm").style.display="flex";setTimeout(function(){$("#pinin").focus()},200)}
+function openPin(){$("#pinerr").style.display="none";var _pd=document.getElementById("pindiag");if(_pd)_pd.style.display="none";$("#pinin").value="";$("#pinm").style.display="flex";setTimeout(function(){$("#pinin").focus()},200)}
 function pinErr(m){$("#pinerr").textContent=m;$("#pinerr").style.display="block"}
+function pinDiag(e){
+ var el=document.getElementById("pindiag");
+ if(!el){el=document.createElement("div");el.id="pindiag";el.style.cssText="font-size:10px;line-height:1.4;opacity:.65;word-break:break-all;margin-top:6px;text-align:left;direction:ltr";
+  var host=$("#pinerr");if(host&&host.parentNode)host.parentNode.insertBefore(el,host.nextSibling)}
+ el.textContent=capInfo(e);el.style.display="block";
+}
 $("#pinno").onclick=function(){$("#pinm").style.display="none"};
 function pinGo(){
  var p=$("#pinin").value.trim();
@@ -696,7 +697,11 @@ function pinGo(){
   document.body.style.overflow="";
   try{setTab("me")}catch(e){}
   showToast("وضع الإدارة اتفتح");
- }).catch(function(){pinErr("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم")});
+ }).catch(function(e){
+  /* أي فشل هنا لازم يقول السبب الحقيقي، مش "افتح كروم" */
+  var m=(e&&(e.kind||e.status))?errMsg(e):"مقدرتش أتحقق من الكود دلوقتي. جرّب تاني بعد شوية.";
+  pinErr(m);pinDiag(e);
+ });
 }
 $("#pinok").onclick=pinGo;
 $("#pinin").addEventListener("keydown",function(e){if(e.key==="Enter")pinGo()});
@@ -788,7 +793,6 @@ $("#pinchg").onclick=function(){
  var p=$("#pinnew").value.trim();
  if(!isOwner())return;
  if(!/^\d{4,12}$/.test(p))return admErr("الكود الجديد ٤ أرقام على الأقل (أرقام بس)");
- if(!window.crypto||!crypto.subtle)return admErr("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");
  var b=$("#pinchg");b.disabled=true;
  pinSave(p).then(function(){$("#pinnew").value="";admErr("الكود اتغيّر وهيشتغل على كل الأجهزة",true)}).catch(function(){admErr("مقدرتش أغيّر الكود، اتأكد من النت وجرّب تاني. الكود القديم لسه شغال.")}).then(function(){b.disabled=false});
 };
@@ -831,12 +835,112 @@ function authGet(){
   throw e;
  });
 }
+/* ============ تشفير بديل من غير WebCrypto ============
+   الأبك بيفتح الملفات من داخل التطبيق (file://) والـWebView بيعتبرها مش secure context،
+   فساعتها crypto.subtle مش موجود. عشان كده فيه تنفيذ SHA-256/PBKDF2 بالجافاسكريبت هنا،
+   وبيطلع نفس بصمة PBKDF2-SHA256 بالظبط اللي WebCrypto بيطلعها. */
+var HAS_SUBTLE=!!(typeof crypto!=="undefined"&&crypto&&crypto.subtle&&typeof crypto.subtle.importKey==="function");
+function utf8(s){
+ if(typeof TextEncoder!=="undefined"){try{return new TextEncoder().encode(String(s))}catch(e){}}
+ var str=unescape(encodeURIComponent(String(s))),a=new Uint8Array(str.length);
+ for(var i=0;i<str.length;i++)a[i]=str.charCodeAt(i);
+ return a;
+}
+var _S256=(function(){
+ var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+ 0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+ 0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+ 0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+ 0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+ 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+ 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+ 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ function ror(x,n){return (x>>>n)|(x<<(32-n))}
+ function hash(bytes){
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var l=bytes.length,bl=l*8,n=(((l+9+63)>>6)<<6);
+  var m=new Uint8Array(n);m.set(bytes);m[l]=0x80;
+  m[n-8]=Math.floor(bl/4294967296)&255;
+  m[n-4]=(bl>>>24)&255;m[n-3]=(bl>>>16)&255;m[n-2]=(bl>>>8)&255;m[n-1]=bl&255;
+  var w=new Int32Array(64),i,t;
+  for(i=0;i<n;i+=64){
+   for(t=0;t<16;t++)w[t]=(m[i+t*4]<<24)|(m[i+t*4+1]<<16)|(m[i+t*4+2]<<8)|m[i+t*4+3];
+   for(t=16;t<64;t++){
+    var s0=ror(w[t-15],7)^ror(w[t-15],18)^(w[t-15]>>>3);
+    var s1=ror(w[t-2],17)^ror(w[t-2],19)^(w[t-2]>>>10);
+    w[t]=(w[t-16]+s0+w[t-7]+s1)|0;
+   }
+   var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+   for(t=0;t<64;t++){
+    var S1=ror(e,6)^ror(e,11)^ror(e,25);
+    var ch=(e&f)^(~e&g);
+    var t1=(h+S1+ch+K[t]+w[t])|0;
+    var S0=ror(a,2)^ror(a,13)^ror(a,22);
+    var maj=(a&b)^(a&c)^(b&c);
+    var t2=(S0+maj)|0;
+    h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+   }
+   H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;
+   H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out=new Uint8Array(32);
+  for(i=0;i<8;i++){out[i*4]=(H[i]>>>24)&255;out[i*4+1]=(H[i]>>>16)&255;out[i*4+2]=(H[i]>>>8)&255;out[i*4+3]=H[i]&255}
+  return out;
+ }
+ function hmac(key,msg){
+  if(key.length>64)key=hash(key);
+  var ip=new Uint8Array(64+msg.length),op=new Uint8Array(96),i;
+  for(i=0;i<64;i++)ip[i]=(key[i]||0)^0x36;
+  ip.set(msg,64);
+  var inner=hash(ip);
+  for(i=0;i<64;i++)op[i]=(key[i]||0)^0x5c;
+  op.set(inner,64);
+  return hash(op);
+ }
+ return {hash:hash,hmac:hmac};
+})();
+/* PBKDF2-SHA256 (بلوك واحد، 32 بايت) مع تقسيم الشغل عشان الشاشة ما تتجمّدش */
+function pbkdf2js(pw,salt,iter){
+ return new Promise(function(res){
+  var blk=new Uint8Array(salt.length+4);blk.set(salt);blk[salt.length+3]=1;
+  var u=_S256.hmac(pw,blk),out=new Uint8Array(u),i=1;
+  var step=function(){
+   var end=Math.min(i+3000,iter);
+   for(;i<end;i++){u=_S256.hmac(pw,u);for(var j=0;j<32;j++)out[j]^=u[j]}
+   if(i<iter)setTimeout(step,0);else res(out);
+  };
+  if(iter<=1)return res(out);
+  step();
+ });
+}
+function sha256Bytes(bytes){return Promise.resolve(_S256.hash(bytes))}
+function randBytes(n){
+ var a=new Uint8Array(n);
+ if(typeof crypto!=="undefined"&&crypto&&crypto.getRandomValues){try{crypto.getRandomValues(a);return a}catch(e){}}
+ for(var i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);
+ return a;
+}
+/* تفاصيل الجهاز تتحط تحت رسالة الخطأ عشان نعرف إيه اللي ناقص على موبايله */
+function capInfo(e){
+ var bits=[];
+ try{bits.push("secure="+(window.isSecureContext?1:0))}catch(x){bits.push("secure=?")}
+ bits.push("crypto="+((typeof crypto!=="undefined"&&crypto)?1:0));
+ bits.push("subtle="+(HAS_SUBTLE?1:0));
+ if(e)bits.push("err="+String((e&&(e.kind||e.message))||e).slice(0,60));
+ try{bits.push("ua="+String(navigator.userAgent||"").slice(0,110))}catch(x){}
+ return bits.join(" · ");
+}
+
 function b64e(buf){var a=new Uint8Array(buf),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
 function b64d(t){var b=atob(t),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function kdf(pw,salt,iter){
- var enc=new TextEncoder();
- return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){
-  return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},k,256)}).then(b64e);
+ var pb=utf8(pw);
+ if(HAS_SUBTLE){
+  return crypto.subtle.importKey("raw",pb,"PBKDF2",false,["deriveBits"]).then(function(k){
+   return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},k,256)
+  }).then(b64e).catch(function(){return pbkdf2js(pb,salt,iter).then(b64e)});
+ }
+ return pbkdf2js(pb,salt,iter).then(b64e);
 }
 function authCheck(pw,w){return kdf(pw,b64d(w.salt),w.iter).then(function(h){return h===w.h})}
 function closeGate(){
@@ -874,7 +978,7 @@ function closeGate(){
   var pw=$("#glp").value;
   if(!pw)return;
   if(ownerMode){
-   if(!shared||!window.crypto||!crypto.subtle){showErr("#e2","مقدرتش أتأكد من كلمة السر دلوقتي");return}
+   if(!shared){showErr("#e2","مقدرتش أتأكد من كلمة السر دلوقتي، جرّب تاني");return}
    authCheck(pw,shared).then(function(ok){
     if(ok){S.jset("ss5:user",{n:shared.n,ph:"",p:hash32(pw)});accSetState("ok");closeGate()}
     else{showErr("#e2","كلمة السر غلط، جرّب تاني");$("#glp").value="";$("#glp").focus()}
@@ -885,7 +989,7 @@ function closeGate(){
   if(u2&&hash32(pw)===u2.p){closeGate();return}
   /* مش مطابقة للي على الجهاز: نجرّب النسخة المشتركة (لو فيه نت) */
   var fin=function(w){
-   if(w&&window.crypto&&crypto.subtle){
+   if(w){
     return authCheck(pw,w).then(function(ok){
      if(ok){u2.p=hash32(pw);S.jset("ss5:user",u2);closeGate()}
      else bad()
@@ -930,14 +1034,13 @@ function closeGate(){
   var nw=$("#anew").value,old=$("#aold").value;
   if(!u){say("سجّل الأول");return}
   if(nw.length<8){say("كلمة السر الجديدة ٨ حروف أو أرقام على الأقل");return}
-  if(!window.crypto||!crypto.subtle){say("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");return}
   var btn=$("#apub");btn.disabled=true;
   authGet().then(function(w){
    if(!w)return null;
    if(!old)throw new Error("needold");
    return authCheck(old,w).then(function(ok){if(!ok)throw new Error("badold");return w});
   }).then(function(){
-   var salt=crypto.getRandomValues(new Uint8Array(16)),iter=150000;
+   var salt=randBytes(16),iter=150000;
    return kdf(nw,salt,iter).then(function(h){
     var rec={n:u.n,salt:b64e(salt),iter:iter,h:h,t:Date.now()};
     return authFetchAll().then(function(o){var d=(o&&o.data)||{};d.owner=rec;return authFetchAll({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:d})})});
@@ -978,7 +1081,6 @@ function closeGate(){
   var o=$("#setold").value.trim(),n=$("#setnew").value.trim();
   if(!/^\d{4,12}$/.test(o))return say("اكتب الكود الحالي (أرقام)");
   if(!/^\d{4,12}$/.test(n))return say("الكود الجديد ٤ أرقام أو أكتر");
-  if(!window.crypto||!crypto.subtle)return say("المتصفح ده مش بيدعم التشفير");
   if(Date.now()<PIN_LOCK)return say("حاولت كتير، استنى دقيقة");
   var b=$("#setsave");b.disabled=true;
   var step="verify";
