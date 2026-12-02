@@ -16,29 +16,58 @@
   <div class="gcard" id="gsetup">
     <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
     <h2>أهلاً بيك في مجتهد</h2>
-    <p class="gs">اكتب بياناتك مرة واحدة، وبعد كده التطبيق هيفتح بكلمة السر.</p>
+    <p class="gs">اعمل حساب بإيميلك. هنبعتلك كود تأكيد، وبعد ما صاحب التطبيق يوافق، التطبيق هيفتح على طول في أي جهاز.</p>
     <div class="err" id="e1"></div>
     <label class="lb">الاسم</label>
     <input id="gn" placeholder="اسمك">
-    <label class="lb">رقم الموبايل</label>
-    <input id="gph" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+    <label class="lb">الإيميل</label>
+    <input id="gem" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="you@example.com">
     <label class="lb">كلمة السر</label>
-    <input id="gp" type="password" placeholder="4 حروف أو أرقام على الأقل">
+    <input id="gp" type="password" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل">
     <div style="height:12px"></div>
-    <button class="btn wide" id="gcreate">ابدأ</button>
-    <div id="gowner" style="display:none;text-align:center;margin-top:12px"><button class="btn ghost sm" id="gownerbtn" type="button">أنا صاحب التطبيق، افتح بكلمة السر</button></div>
-    <div class="gfoot">اسمك بس بيتسجل في لوحة الأسماء. رقم الموبايل وكلمة السر بيتحفظوا على جهازك بس ومش بيتبعتوا لأي حد. بعد ما تفتح مرة، التطبيق بيفضل مفتوح على الجهاز ده. القفل ده بيمنع اللي يفتح التطبيق من غير كلمة السر، لكنه مش حماية زي موقع على النت.</div>
+    <button class="btn wide" id="gcreate">اعمل حساب</button>
+    <div style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="gtosignin" type="button">عندي حساب، عاوز أدخل</button></div>
+    <div id="gowner" style="display:none;text-align:center;margin-top:8px"><button class="btn ghost sm" id="gownerbtn" type="button">أنا صاحب التطبيق، افتح بكود الإدارة</button></div>
+    <div class="gfoot">إيميلك هو حسابك: نفس الإيميل على أي موبايل بيفتح نفس البيانات. كلمة السر بتتشفر ومش بتتخزن عندنا. بعد ما تفتح مرة، التطبيق بيفضل مفتوح على الجهاز ده.</div>
+  </div>
+  <div class="gcard" id="gcode" style="display:none">
+    <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
+    <h2>أكد إيميلك</h2>
+    <p class="gs">بعتنا كود على <b id="gcodemail" dir="ltr" style="display:inline-block"></b>. اكتبه هنا، أو دوس على اللينك اللي في الإيميل وارجع هنا تاني.</p>
+    <div class="err" id="e3"></div>
+    <input id="gcodein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="الكود" style="text-align:center;letter-spacing:6px;font-size:18px">
+    <div style="height:12px"></div>
+    <button class="btn wide" id="gcodeok">تأكيد</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost wide sm" id="gcoderesend" type="button">ابعت الكود تاني</button>
+    <button class="btn ghost wide sm" id="gcodeback" type="button">رجوع</button>
+    <div class="gfoot">لو مفيش كود في الإيميل، بص في السبام. الكود بيشتغل مرة واحدة.</div>
+  </div>
+  <div class="gcard" id="gsignin" style="display:none">
+    <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
+    <h2>دخول</h2>
+    <p class="gs">ادخل بنفس الإيميل وكلمة السر اللي عملت بيهم الحساب.</p>
+    <div class="err" id="e4"></div>
+    <label class="lb">الإيميل</label>
+    <input id="gsem" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="you@example.com">
+    <label class="lb">كلمة السر</label>
+    <input id="gsp" type="password" autocomplete="current-password" placeholder="كلمة السر">
+    <div style="height:12px"></div>
+    <button class="btn wide" id="gsigninbtn">دخول</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost wide sm" id="gforgot" type="button">نسيت كلمة السر</button>
+    <button class="btn ghost wide sm" id="gsigninback" type="button">رجوع</button>
   </div>
   <div class="gcard" id="glock" style="display:none">
     <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
     <div class="lockname" id="glname"></div>
-    <p class="gs">اكتب كلمة السر عشان تفتح</p>
+    <p class="gs">اكتب كود الإدارة عشان تفتح</p>
     <div class="err" id="e2"></div>
-    <input id="glp" type="password" placeholder="كلمة السر">
+    <input id="glp" type="password" inputmode="numeric" autocomplete="off" placeholder="كود الإدارة" style="text-align:center;letter-spacing:6px">
     <div style="height:12px"></div>
     <button class="btn wide" id="gopen">افتح</button>
-    <div id="gback" style="display:none;text-align:center;margin-top:10px"><button class="btn ghost sm" id="gbackbtn" type="button">أنا جديد، عاوز أسجل</button></div>
-    <div class="gfoot">لو صاحب التطبيق فعّل كلمة السر لكل الأجهزة، نسخة مشفرة منها بس بتتحفظ أونلاين، مش الكلمة نفسها. لو نسيت كلمة السر: امسح بيانات الموقع للتطبيق من إعدادات كروم (هتخسر العلامات المحفوظة).</div>
+    <div id="gback" style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="gbackbtn" type="button">رجوع</button></div>
+    <div class="gfoot">كود الإدارة بيخليك تدخل وضع المالك (الموافقات، الإعدادات، حذف أي حاجة) من أي جهاز.</div>
   </div>
 </div>
 <header>
@@ -810,6 +839,11 @@ qTQIHweDgBQQoZVkPVQQp+/XCKu2wLAJ49hkxm1IoUPnOA4BBsdxfTAZXbzVce95ykKdpNj2OXPQHrlC
       <button class="btn wide sm" id="setlogyes" type="button">أيوه، اخرج</button>
     </div>
     <hr style="border:0;border-top:1px solid #dfe8e5;margin:16px 0">
+    <h2 style="font-size:14.5px">السيرفر</h2>
+    <p class="gs">بياناتك بقت على سوبابيز بدل الخدمة القديمة اللي كان ليها حد ٥٠ طلب في اليوم.</p>
+    <button class="btn ghost wide sm" id="setmig" type="button">ارفع بياناتي للسيرفر الجديد</button>
+    <div class="err" id="setmigerr"></div>
+    <hr style="border:0;border-top:1px solid #dfe8e5;margin:16px 0">
     <h2 style="font-size:14.5px">كود المالك</h2>
     <p class="gs">لتغيير الكود لازم تكتب الكود الحالي الأول. الكود الجديد بيشتغل على كل الأجهزة.</p>
     <div class="err" id="seterr"></div>
@@ -849,6 +883,23 @@ qTQIHweDgBQQoZVkPVQQp+/XCKu2wLAJ49hkxm1IoUPnOA4BBsdxfTAZXbzVce95ykKdpNj2OXPQHrlC
 </div>
 <div id="toast"></div>
 
+<script>
+/* ============ سوبابيز: مخزن التطبيق ============ */
+var SB_URL="https://wpircoltwomtltmdgdmu.supabase.co";
+var SB_KEY="sb_publishable_F_DeasnXCB-Blpgj36l-XA_iJizbJAF";
+function sbTok(){try{var r=JSON.parse(localStorage.getItem("ss5:auth")||"null");return (r&&r.at)||null}catch(e){return null}}
+function sbHdr(extra){var t=sbTok();var h={apikey:SB_KEY,Authorization:"Bearer "+(t||SB_KEY)};if(extra)for(var k in extra)h[k]=extra[k];return h}
+function sbReq(path,opt){
+ opt=opt||{};
+ var url=SB_URL+path,o={method:opt.method||"GET",headers:sbHdr(opt.headers||{})};
+ if(opt.body!=null)o.body=opt.body;
+ if(typeof netFetch==="function")return netFetch(url,o);
+ return fetch(url,o).then(function(r){if(r.ok)return r.text().then(function(t){return t?JSON.parse(t):null});throw new Error("http "+r.status)});
+}
+function sbGetDoc(id){return sbReq("/rest/v1/docs?id=eq."+encodeURIComponent(id)+"&select=id,data").then(function(rows){var r=Array.isArray(rows)?rows[0]:null;return r?{id:r.id,data:r.data||{}}:null})}
+function sbPutDoc(id,data){return sbReq("/rest/v1/docs?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:id,data:data}])}).then(function(){return {id:id,data:data}})}
+function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(rows){return Array.isArray(rows)?rows:[]})}
+</script>
 <script src="app1.js"></script>
 <script src="app2.js"></script>
 <script src="app3.js"></script>

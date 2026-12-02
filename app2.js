@@ -83,7 +83,7 @@ $("#mistakequiz").onclick=()=>{
 };
 
 /* ============ الملخصات والملاحظات ============ */
-const SUM_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236f10f4a5547";
+const SUMD_ID="ff808181a2289a8e01a236f10f4a5547";
 function escH(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function sumBody(txt){
  var out="",inl=false;
@@ -106,12 +106,10 @@ function sharedSums(){
 }
 function loadSharedSums(){
  if(Date.now()-(+S.get("ss5:sumts")||0)<120000)return;
- var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
- var tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
- fetch(SUM_URL,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(function(o){
-  var l=o&&o.data&&o.data.items;
+ sbGetDoc(SUMD_ID).then(function(r){
+  var l=r&&r.data&&r.data.items;
   if(Array.isArray(l)){S.jset("ss5:sumcache",l);S.set("ss5:sumts",String(Date.now()));renderSummaries()}
- }).catch(function(){clearTimeout(tm)/* مفيش نت: بنفضل نعرض آخر نسخة محفوظة */});
+ }).catch(function(){/* مفيش نت: بنفضل نعرض آخر نسخة محفوظة */});
 }
 function renderSummaries(){
  const box=$("#sumlist");box.innerHTML="";
@@ -180,23 +178,19 @@ $("#sumshare").onclick=()=>{
   if(Date.now()-last<20000)return fail("استنى شوية وجرّب تاني");
   er.style.display="none";
   btn.disabled=true;btn.textContent="بنرفع الملخص...";
-  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
-  var tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
-  var opt=function(o){if(ctl)o.signal=ctl.signal;return o};
   var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),t:title,s:subj,b:text,by:name,d:new Date().toISOString()};
   var items;
-  fetch(SUM_URL,opt({})).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(function(o){
-   var l=o&&o.data&&o.data.items;if(!Array.isArray(l))throw new Error("bad");
+  sbGetDoc(SUMD_ID).then(function(r){
+   var l=(r&&r.data&&r.data.items)||[];
    items=l.concat([item]);if(items.length>300)items=items.slice(items.length-300);
-   return fetch(SUM_URL,opt({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-summaries",data:{items:items}})}));
-  }).then(function(r){
-   if(!r.ok)throw new Error("http "+r.status);
-   clearTimeout(tm);last=Date.now();
+   return sbPutDoc(SUMD_ID,{items:items});
+  }).then(function(){
+   last=Date.now();
    S.jset("ss5:sumcache",items);renderSummaries();
    $("#sftitle").value="";$("#sftext").value="";$("#sumform").style.display="none";
    showToast("الملخص اتنشر وهيظهر للكل");
   }).catch(function(){
-   clearTimeout(tm);fail("مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.");
+   fail("مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.");
   }).then(function(){btn.disabled=false;btn.textContent="انشر الملخص"});
  };
 })();
@@ -307,13 +301,14 @@ var _qp=new URLSearchParams(location.search).get("t");
 if(_qp&&["schedule","study","vocab","quiz","notes"].indexOf(_qp)>=0)setTab(_qp);
 
 /* ============ لوحة الأسماء ============ */
-const NB_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236eaad4a54fe";
+const NBD_ID="ff808181a2289a8e01a236eaad4a54fe";
 const NB_SHOW_ALL=false; /* true: تاب الأسماء يظهر لكل الناس | false: يظهر بس على موبايلك بعد ما تفتح الرابط بـ ?names=1 */
 function nbFetch(opt){
- var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
- var tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
- opt=opt||{};if(ctl)opt.signal=ctl.signal;
- return fetch(NB_URL,opt).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http "+r.status);return r.json()},function(e){clearTimeout(tm);throw e});
+ if(opt&&opt.method&&opt.method!=="GET"){
+  var d={};try{d=JSON.parse((opt&&opt.body)||"{}").data||{}}catch(e){}
+  return sbPutDoc(NBD_ID,d).then(function(){return {id:NBD_ID,data:d}});
+ }
+ return sbGetDoc(NBD_ID).then(function(r){return r||{id:NBD_ID,data:{}}});
 }
 function nbList(o){var l=o&&o.data&&o.data.names;return Array.isArray(l)?l:[]}
 function nbRegister(){
@@ -347,9 +342,9 @@ function nbLoad(){
  nbFetch().then(function(o){
   var l=nbList(o);S.jset("ss5:nbcache",l);
   nbRender(l,"اتحدّث دلوقتي");
- }).catch(function(){
-  if(cached)nbRender(cached,"مفيش نت دلوقتي، ده آخر شكل اتحفظ عندك");
-  else nbRender([],"مقدرتش أحمّل القايمة، جرّب تاني بعد شوية");
+ }).catch(function(e){
+  if(cached)nbRender(cached,errMsg(e)+" ده آخر شكل اتحفظ عندك");
+  else nbRender([],errMsg(e));
  });
 }
 (function nbInit(){
