@@ -782,6 +782,16 @@ function udPull(){
 setInterval(function(){if(udAuth()&&!document.hidden)udPut(false)},120000);
 window.addEventListener("pagehide",function(){try{udPut(false)}catch(e){}});
 
+/* ---- دخول كود الإدارة: بيفضل على الجهاز ٣٠ يوم ---- */
+var ADMIN_KEY="ss5:admin",ADMIN_DAYS=30;
+function adminSet(){S.jset(ADMIN_KEY,{t:Date.now(),exp:Date.now()+ADMIN_DAYS*86400000})}
+function adminGet(){
+ var r=S.js(ADMIN_KEY,null);
+ if(!r||!r.exp)return false;
+ if(Date.now()>r.exp){S.del(ADMIN_KEY);return false}
+ return true;
+}
+function adminClear(){S.del(ADMIN_KEY)}
 /* ---- الرقم السري للمالك ---- */
 var PIN_FAILS=0,PIN_LOCK=0;
 function openPin(){$("#pinerr").style.display="none";var _pd=document.getElementById("pindiag");if(_pd)_pd.style.display="none";$("#pinin").value="";$("#pinm").style.display="flex";setTimeout(function(){$("#pinin").focus()},200)}
@@ -800,6 +810,7 @@ function pinGo(){
  checkOwnerPin(p).then(function(ok){
   if(!ok){PIN_FAILS++;if(PIN_FAILS>=5){PIN_LOCK=Date.now()+60000;PIN_FAILS=0}$("#pinin").value="";return pinErr("الرقم غلط")}
   PIN_FAILS=0;$("#pinm").style.display="none";
+  adminSet();S.set("ss5:unlocked","1");
   if(!S.js("ss5:user",null)){S.jset("ss5:user",{n:"محمد",ph:"",p:""});S.jset("ss5:nbdone",true)}
   accSetState("ok");clearInterval(ACC_TIMER);
   $("#accwall").style.display="none";
@@ -1090,7 +1101,7 @@ function closeGate(){
  try{accBackgroundCheck()}catch(e){}
 }
 /* ============ بصمة البناء ============ */
-var BUILD="20261203a";
+var BUILD="20261203b";
 (function(){
  /* لو الصفحة نفسها نسخة قديمة متخزنة في المتصفح، نجبرها تتنزّل من جديد بالبصمة الجديدة */
  try{
@@ -1211,6 +1222,9 @@ function authLogout(){
 
  var hadHash=sessFromHash();
  var cur=sessGet();
+ if(!hadHash&&adminGet()){
+  S.set("ss5:unlocked","1");setOwner(true);accSetState("ok");closeGate();return;
+ }
  if(!hadHash&&cur&&cur.at){
   /* جلسة محفوظة: نفتح على طول، ونتحقق منها في الخلفية */
   S.set("ss5:unlocked","1");closeGate();
@@ -1347,7 +1361,9 @@ function authLogout(){
  var say=function(t,ok){var e=$("#seterr");e.textContent=t;e.className="err"+(ok?" ok":"");e.style.display="block"};
  var openS=function(){
   var u=S.js("ss5:user",null);
-  $("#setwho").textContent=u&&u.n?(u.em?("داخل باسم: "+u.n+" · "+u.em):("داخل باسم: "+u.n)):"";
+  $("#setwho").textContent=(sessGet()&&sessGet().u&&sessGet().u.email)
+   ?("داخل بحساب: "+((u&&u.n)||"")+" · "+sessGet().u.email)
+   :(u&&u.n?("داخل بكود الإدارة · "+u.n):"داخل بكود الإدارة");
   $("#seterr").style.display="none";$("#setold").value="";$("#setnew").value="";
   $("#setlogconf").style.display="none";
   m.style.display="flex";document.body.style.overflow="hidden";
@@ -1360,7 +1376,7 @@ function authLogout(){
  $("#setlogyes").onclick=function(){
   try{udPut(true)}catch(e){}
   try{authLogout()}catch(e){}
-  ["ss5:user","ss5:unlocked","ss5:access","ss5:accsent","ss5:owner","ss5:acccheck","ss5:auth"].forEach(function(k){S.del(k)});
+  ["ss5:user","ss5:unlocked","ss5:access","ss5:accsent","ss5:owner","ss5:acccheck","ss5:auth","ss5:admin"].forEach(function(k){S.del(k)});
   try{clearInterval(ACC_TIMER)}catch(e){}
   setTimeout(function(){location.reload()},150);
  };
