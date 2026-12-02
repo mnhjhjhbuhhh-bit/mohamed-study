@@ -102,7 +102,7 @@ function sharedSums(){
  var l=S.js("ss5:sumcache",[]);if(!Array.isArray(l))return [];
  return l.filter(function(x){return x&&x.t&&x.b}).sort(function(a,b){
   var da=Date.parse(a.d)||0,db=Date.parse(b.d)||0;return db-da;
- }).map(function(x){return {s:String(x.s||"مراجعة"),t:String(x.t),b:sumBody(x.b),shared:true,d:x.d,by:x.by}});
+ }).map(function(x){return {s:String(x.s||"مراجعة"),t:String(x.t),b:sumBody(x.b),shared:true,d:x.d,by:x.by,id:x.id,raw:x}});
 }
 function loadSharedSums(){
  if(Date.now()-(+S.get("ss5:sumts")||0)<120000)return;
@@ -127,6 +127,12 @@ function renderSummaries(){
    (s.demo?'<div class="note" style="margin:10px 0 0">دي مجرد مثال على الشكل. ابعتلي الدرس وأنا ألخصه بنفس الطريقة.</div>':'')+
    '</div>';
   el.querySelector(".h").onclick=()=>el.classList.toggle("open");
+  if(s.shared&&typeof isOwner==="function"&&isOwner()){
+   var bd=el.querySelector(".b"),db=document.createElement("button");
+   db.type="button";db.className="btn ghost sm sumdel";db.textContent="حذف";
+   db.onclick=function(ev){ev.stopPropagation();if(typeof deleteSummary==="function")deleteSummary(s.raw,db)};
+   bd.appendChild(db);
+  }
   box.appendChild(el);
  });
 }
