@@ -139,7 +139,20 @@ function sUpdate(k,fn){
   return sFetch(k,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-"+k,data:nd})}).then(function(){S.jset(sKey(k),{t:Date.now(),d:nd});return nd});
  });
 }
-function errMsg(e){return e&&e.status===429?"الخدمة مشغولة النهاردة، جرّب بعد شوية":"مفيش نت أو الخدمة واقفة دلوقتي"}
+function errMsg(e){
+ var k=e&&e.kind,s=e&&e.status;
+ if(k==="limit"||s===429)return "الخدمة المجانية وصلت للحد اليومي للطلبات (٥٠ طلب في اليوم لكل شبكة). جرّب بعد شوية أو من نت تاني.";
+ if(k==="timeout")return "السيرفر اتأخر في الرد. النت ضعيف أو السيرفر بطيء، جرّب تاني.";
+ if(k==="net")return "مفيش اتصال بالنت.";
+ if(k==="server")return "السيرفر واقف دلوقتي (كود "+s+"). جرّب بعد شوية.";
+ if(k==="http")return "السيرفر رفض الطلب (كود "+s+").";
+ return "حصلت مشكلة في التطبيق نفسه ("+String((e&&e.message)||e).slice(0,80)+"). ابعت الرسالة دي لمحمد.";
+}
+function errRetryable(e){var k=e&&e.kind;return k==="net"||k==="timeout"||k==="limit"||k==="server"}
+function mkErrRetry(id,e,fn){
+ mkErr(id,errMsg(e));
+ if(errRetryable(e)){var el=$(id),b=document.createElement("button");b.type="button";b.className="btn ghost sm";b.textContent="إعادة المحاولة";b.style.cssText="display:block;margin:8px auto 0";b.onclick=function(){S.del("ss5:limituntil");fn()};el.appendChild(b)}
+}
 function dstr(d){
  try{var x=new Date(d);if(isNaN(x))return "";return x.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}
 }
@@ -182,10 +195,10 @@ $("#oopen").onclick=function(){
  authGet().then(function(w){
   if(!w){mkErr("#oerr","مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).");return}
   return authCheck(pw,w).then(function(ok){
-   if(ok){$("#opw").value="";setOwner(true);showToast("وضع المالك اتفتح")}
+   if(ok){$("#opw").value="";setOwner(true);showToast(window.__ownStale?"وضع المالك اتفتح (من نسخة محفوظة، مفيش اتصال دلوقتي)":"وضع المالك اتفتح")}
    else mkErr("#oerr","كلمة سر المالك غلط");
   });
- }).catch(function(e){mkErr("#oerr",errMsg(e))}).then(function(){b.disabled=false});
+ }).catch(function(e){mkErrRetry("#oerr",e,function(){$("#oopen").onclick()})}).then(function(){b.disabled=false});
 };
 $("#oexit").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
 $("#cfgsave").onclick=function(){
@@ -555,12 +568,36 @@ function pinRecGet(){
   S.jset("ss5:pinrec",r);return r;
  },function(e){if(cached)return cached;throw e});
 }
-function authFetchAll(opt){
- var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
- var tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
- opt=opt||{};if(ctl)opt.signal=ctl.signal;
- return fetch(AUTH_URL,opt).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http");return r.json()},function(e){clearTimeout(tm);throw e});
+function netErr(kind,status,msg){var e=new Error(msg||kind);e.kind=kind;e.status=status||0;return e}
+/* طلب للسيرفر: 3 محاولات بفاصل، وكل فشل له نوع: net / timeout / limit / server / http / internal */
+function netFetch(url,opt){
+ opt=opt||{};var gaps=[0,1500];
+ /* لو الخدمة رفضت بسبب حد الطلبات، مش بنبعت طلبات تانية لـ 10 دقايق عشان منزودش الحمل */
+ var lu=+S.get("ss5:limituntil")||0;
+ if(lu>Date.now())return Promise.reject(netErr("limit",405));
+ var run=function(i){
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
+  var o=Object.assign({},opt);if(ctl)o.signal=ctl.signal;
+  return fetch(url,o).then(function(r){
+   clearTimeout(tm);
+   if(r.ok)return r.json();
+   /* الخدمة المجانية بترد 405 ومعاها رسالة "daily request limit" لما الحد اليومي يخلص */
+   return r.text().then(function(t){return t},function(){return ""}).then(function(t){
+    var lim=r.status===429||/request limit|rate limit/i.test(t||"");
+    if(lim)S.set("ss5:limituntil",String(Date.now()+600000));
+    throw netErr(lim?"limit":(r.status>=500?"server":"http"),r.status);
+   });
+  },function(e){clearTimeout(tm);throw netErr(e&&e.name==="AbortError"?"timeout":"net",0)}).catch(function(e){
+   if(!e||!e.kind)e=netErr("internal",0,e&&e.message);
+   /* بنعيد بس لو النت وقع (مش لو الخدمة رفضت، عشان كل محاولة بتتحسب من الحد اليومي) */
+   if(i<1&&(e.kind==="net"||e.kind==="timeout"))return new Promise(function(r){setTimeout(r,gaps[i+1])}).then(function(){return run(i+1)});
+   throw e;
+  });
+ };
+ return run(0);
 }
+function authFetchAll(opt){return netFetch(AUTH_URL,opt||{})}
 function checkOwnerPin(pin){
  if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("nocrypto"));
  return pinRecGet().then(function(r){
@@ -580,12 +617,7 @@ function pinSave(pin){
 }
 function nameKey(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
 function devId(){var d=S.get("ss5:devid");if(!d){d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);S.set("ss5:devid",d)}return d}
-function accFetch(opt){
- var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
- var tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
- opt=opt||{};if(ctl)opt.signal=ctl.signal;
- return fetch(ACC_URL,opt).then(function(r){clearTimeout(tm);if(!r.ok){var e=new Error("http");e.status=r.status;throw e}return r.json()},function(e){clearTimeout(tm);throw e});
-}
+function accFetch(opt){return netFetch(ACC_URL,opt||{})}
 function accNorm(o){var d=(o&&o.data)||{};return {pending:Array.isArray(d.pending)?d.pending:[],approved:Array.isArray(d.approved)?d.approved:[],rejected:Array.isArray(d.rejected)?d.rejected:[]}}
 function accUpdate(fn){
  return accFetch().then(function(o){
@@ -798,10 +830,12 @@ $("#amarsend").onclick=function(){
 function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
 const AUTH_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236f343015561";
 function authGet(){
- var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
- var tm=setTimeout(function(){if(ctl)ctl.abort()},7000);
- return fetch(AUTH_URL,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http");return r.json()},function(e){clearTimeout(tm);throw e})
-  .then(function(o){var w=o&&o.data&&o.data.owner;return (w&&w.salt&&w.h&&w.iter)?w:null});
+ var pick=function(o){var w=o&&o.data&&o.data.owner;return (w&&w.salt&&w.h&&w.iter)?w:null};
+ return netFetch(AUTH_URL).then(function(o){var w=pick(o);S.jset("ss5:ownrec",{w:w,t:Date.now()});window.__ownStale=false;return w},function(e){
+  var c=S.js("ss5:ownrec",null);
+  if(c&&c.w&&e&&(e.kind==="net"||e.kind==="timeout"||e.kind==="limit"||e.kind==="server")){window.__ownStale=true;return c.w}
+  throw e;
+ });
 }
 function b64e(buf){var a=new Uint8Array(buf),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
 function b64d(t){var b=atob(t),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
@@ -953,14 +987,18 @@ function closeGate(){
   if(!window.crypto||!crypto.subtle)return say("المتصفح ده مش بيدعم التشفير");
   if(Date.now()<PIN_LOCK)return say("حاولت كتير، استنى دقيقة");
   var b=$("#setsave");b.disabled=true;
-  checkOwnerPin(o).then(function(ok){
+  var step="verify";
+  var tryAgain=function(fn){return fn().catch(function(){return new Promise(function(r){setTimeout(r,1200)}).then(fn)})};
+  tryAgain(function(){return checkOwnerPin(o)}).then(function(ok){
    if(!ok){PIN_FAILS++;if(PIN_FAILS>=5){PIN_LOCK=Date.now()+60000;PIN_FAILS=0}throw new Error("bad")}
-   PIN_FAILS=0;return pinSave(n);
+   PIN_FAILS=0;step="save";
+   return tryAgain(function(){return pinSave(n)});
   }).then(function(){
    $("#setold").value="";$("#setnew").value="";say("الكود اتغيّر وهيشتغل على كل الأجهزة",true);
   }).catch(function(e){
    if(e&&e.message==="bad")say("الكود الحالي غلط");
-   else say("مقدرتش أغيّر الكود، اتأكد من النت وجرّب تاني");
+   else if(step==="verify")say("مقدرتش أتأكد من الكود الحالي. "+errMsg(e));
+   else say("الكود الحالي صح، بس مقدرتش أحفظ الجديد. "+errMsg(e)+" الكود القديم لسه شغال.");
   }).then(function(){b.disabled=false});
  };
 })();
