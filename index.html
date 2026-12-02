@@ -6,7 +6,223 @@
 <meta name="theme-color" content="#0b3b30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>تطبيق محمد الشحات للمذاكرة</title>
-<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f3f6f7;--card:#fff;--ink:#12211d;--muted:#6d7f7a;--line:#e6ecee;--brand:#0f6b4f;--brand2:#12946c;--gold:#d9a441;--red:#c0392b}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Kufi Arabic","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;padding-bottom:94px;font-size:15px}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#0b3b30,#12604f 55%,#157a5f);color:#fff;padding:13px 16px 12px;border-radius:0 0 22px 22px;box-shadow:0 8px 22px rgba(11,59,48,.22)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hrow h1{margin:0;font-size:15px;font-weight:800;white-space:nowrap;letter-spacing:0}
+.hid{display:flex;align-items:center;gap:9px;min-width:0}
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.25);flex:0 0 auto;background:#12604f}
+.crew{margin:0 0 11px;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 1px 3px rgba(16,40,35,.1);border:1px solid var(--line)}
+.crew img{display:block;width:100%;height:auto}
+.crew .cap{position:absolute;right:0;left:0;bottom:0;padding:24px 14px 9px;color:#fff;font-weight:800;font-size:15px;background:linear-gradient(transparent,rgba(11,59,48,.82))}
+.hrow .sub{white-space:nowrap;font-size:11.5px;opacity:.9;background:rgba(255,255,255,.14);padding:3px 9px;border-radius:999px}
+.hprog{margin-top:9px;font-size:12px;display:flex;justify-content:space-between;opacity:.95}
+.bar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd166,#7be3b6);transition:width .35s ease}
+main{padding:14px 13px 8px;max-width:640px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(16,40,35,.05);padding:13px 14px;margin-bottom:11px}
+.h2{font-size:15.5px;font-weight:800;margin:2px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h2 small{font-weight:600;font-size:11.5px;color:var(--muted)}
+.days{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.days::-webkit-scrollbar,.grp::-webkit-scrollbar{display:none}
+.dchip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#2b3d38;border-radius:12px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
+.dchip.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(15,107,79,.28)}
+.dchip.today::after{content:"•";margin-right:5px;color:var(--gold)}
+.dchip.on.today::after{color:#ffd166}
+.daytot{font-size:12px;color:var(--muted);margin:-2px 2px 9px;display:flex;justify-content:space-between;gap:8px}
+.slot{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;cursor:pointer;transition:.16s;user-select:none}
+.slot:active{transform:scale(.985)}
+.slot .box{flex:0 0 auto;width:25px;height:25px;border-radius:8px;border:2px solid #c3cfcb;background:#fff;display:flex;align-items:center;justify-content:center;transition:.18s;font-size:15px;color:transparent;font-weight:900}
+.slot .mid{flex:1 1 auto;min-width:0}
+.slot .subj{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:7px}
+.slot .subj i{width:9px;height:9px;border-radius:99px;display:inline-block;flex:0 0 auto}
+.slot .time{font-size:12.5px;color:var(--muted);margin-top:1px}
+.slot .dur{flex:0 0 auto;font-size:11.5px;color:var(--muted);background:#f2f6f5;border-radius:8px;padding:3px 8px}
+.slot.done{background:#eff8f4;border-color:#bfe4d5}
+.slot.done .box{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.slot.done .subj{color:#3c5a52}
+.slot.done .time,.slot.done .dur{color:#8aa39b}
+.slot.now{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.16)}
+.slot .tag{font-size:10.5px;background:var(--gold);color:#3a2a05;border-radius:6px;padding:1px 6px;font-weight:800}
+.del{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid #f0d5d2;background:#fdf1f0;color:#b53b2e;font-size:17px;font-weight:800;line-height:1;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:11.5px;background:#f2f6f5;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:#42544f;font-weight:700}
+.chip b{font-weight:800}
+.btn{font-family:inherit;font-size:14px;font-weight:800;border:0;border-radius:13px;padding:12px 16px;cursor:pointer;background:var(--brand);color:#fff;box-shadow:0 5px 14px rgba(15,107,79,.24);transition:.16s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid #cfe3da;box-shadow:none}
+.btn.wide{width:100%}
+.btn.sm{font-size:12.5px;padding:9px 12px;border-radius:11px;box-shadow:none}
+.btn.gold{background:var(--gold);color:#3a2a05;box-shadow:0 5px 14px rgba(217,164,65,.3)}
+.note{font-size:12px;color:var(--muted);background:#fbfaf4;border:1px dashed #e8dcb9;border-radius:12px;padding:9px 11px;margin-bottom:11px}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:16px 10px}
+.word{border:1px solid var(--line);border-radius:13px;background:#fff;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+.word .w{font-weight:800;font-size:15px;color:#0d3a2e;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.word .w span{font-size:11px;color:var(--muted);font-weight:700}
+.word .m{font-size:13.5px;color:#33514a;margin-top:2px}
+.word .ex{display:none;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:12.5px;color:#5b6f6a}
+.word .ex b{color:#0d3a2e;font-weight:700}
+.word.open .ex{display:block}
+.grp{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.subjcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:13px;margin-bottom:9px;cursor:pointer}
+.subjcard .dot{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+.subjcard .t{flex:1;font-weight:800;font-size:14.5px}
+.subjcard .n{font-size:11.5px;color:var(--muted);font-weight:700}
+.qmeta{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
+.qtext{font-size:16px;font-weight:800;margin:9px 0 12px;line-height:1.7}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;font-size:14px;font-weight:700;color:#22352f;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.opt:active{transform:scale(.99)}
+.opt.ok{background:#e9f8f0;border-color:#7fd0ac;color:#0b5c42}
+.opt.bad{background:#fdeceb;border-color:#eaa9a3;color:#8f2b22}
+.opt[disabled]{cursor:default}
+.why{display:none;font-size:12.5px;background:#f7faf9;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:4px 0 10px;color:#3d554e}
+.why.on{display:block}
+.score{text-align:center;padding:8px 0}
+.score .big{font-size:38px;font-weight:900;color:var(--brand);line-height:1.2}
+.score .msg{font-size:14px;color:#3d554e;margin:4px 0 12px}
+.sum{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:9px;overflow:hidden}
+.sum .h{padding:12px 13px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.sum .h .t{flex:1;font-weight:800;font-size:14px}
+.sum .h .s{font-size:10.5px;font-weight:800;color:#fff;border-radius:7px;padding:2px 7px}
+.sum .h .ar{color:var(--muted);font-size:12px;transition:.2s}
+.sum.open .h .ar{transform:rotate(180deg)}
+.sum .b{display:none;padding:0 13px 13px;font-size:13.5px;color:#33473f}
+.sum.open .b{display:block}
+.sum .b ul{margin:6px 0;padding-right:18px}.sum .b li{margin-bottom:5px}
+.sum .b h4{margin:12px 0 4px;font-size:13.5px;color:#0d3a2e}
+nav{position:fixed;bottom:0;right:0;left:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;font-family:inherit;font-size:10.5px;font-weight:700;color:#8a9c97;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+nav button .ic{display:flex;align-items:center;justify-content:center;height:22px}
+nav button.on{color:var(--brand)}
+#gate{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#0b3b30,#12604f 55%,#157a5f);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#gate .gcard{background:#fff;border-radius:22px;padding:20px 18px;width:100%;max-width:380px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+#gate .glogo{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0f6b4f,#12946c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;margin:0 auto 10px}
+#gate h2{margin:0 0 4px;font-size:16.5px;text-align:center;line-height:1.55}
+#gate p.gs{margin:0 0 13px;font-size:12.5px;color:#6d7f7a;text-align:center;line-height:1.6}
+#gate .err{display:none;background:#fdeceb;border:1px solid #eaa9a3;color:#8f2b22;font-size:12.5px;border-radius:10px;padding:8px 10px;margin-bottom:9px;text-align:center}
+#gate .gfoot{font-size:11px;color:#8fa39d;text-align:center;margin-top:12px;line-height:1.7}
+#gate .lockname{text-align:center;font-weight:800;font-size:15px;color:#0d3a2e;margin-bottom:2px}
+#gate input{margin-bottom:2px}
+#gate input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,107,79,.14)}
+#nbtab{display:none}
+.nbrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.nbrow:last-child{border-bottom:0}
+.nbrow b{font-size:14px;color:#0d3a2e;word-break:break-word}
+.nbrow span{font-size:11px;color:var(--muted);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(22px);max-width:92vw;width:max-content;background:#16241f;color:#fff;padding:11px 16px;border-radius:16px;font-size:13.5px;line-height:1.7;box-shadow:0 10px 28px rgba(0,0,0,.3);opacity:0;transition:opacity .35s ease,transform .35s ease;pointer-events:none;z-index:99;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .bl{color:#ffd166;font-weight:800;margin-top:2px}
+#warn{display:none;font-size:12px;background:#fff4e5;border:1px solid #f0d3a6;color:#7a4d0b;border-radius:12px;padding:9px 11px;margin-bottom:11px}
+input,select,textarea{font-family:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:76px;resize:vertical}
+label.lb{font-size:11.5px;font-weight:700;color:var(--muted);display:block;margin:6px 0 3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.timer .circle{width:186px;height:186px;border-radius:50%;margin:8px auto 12px;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--brand2) calc(var(--p,0)*1%), #e9efec 0)}
+.timer .in{width:154px;height:154px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--line)}
+.timer .tt{font-size:33px;font-weight:900;color:#0d3a2e;letter-spacing:1px;line-height:1.1}
+.timer .tl{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
+.stat{display:flex;gap:8px;margin-top:4px}
+.stat .s{flex:1;background:#f6faf8;border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
+.stat .s b{display:block;font-size:19px;color:var(--brand);line-height:1.2}
+.stat .s span{font-size:10.5px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:10px}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars .b{background:#dbe9e3;border-radius:6px 6px 3px 3px;min-height:4px}
+.bars .b.on{background:var(--brand2)}
+.bars .d{font-size:9.5px;color:var(--muted);text-align:center;margin-top:3px}
+.fc{margin-bottom:10px}
+.fc .inner{position:relative;height:186px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .inner{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(16,40,35,.06)}
+.fc .back{transform:rotateY(180deg);background:#f4fbf7}
+.fc .big{font-size:22px;font-weight:900;color:#0d3a2e;line-height:1.5}
+.fc .sm{font-size:12px;color:var(--muted);margin-top:8px}
+.mis{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.mis .q{font-weight:800;color:#243a34}
+.mis .a{color:#0b5c42;font-size:12.5px;margin-top:3px}
+.mis .w{color:#8f2b22;font-size:12px;margin-top:2px}
+.mis .x{float:left;color:#b53b2e;font-weight:800;cursor:pointer;padding:0 4px}
+.nrow{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.nrow .h{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.nrow .x{color:#b53b2e;font-weight:800;cursor:pointer}
+@media(max-width:360px){body{font-size:14px}.qtext{font-size:15px}.timer .circle{width:168px;height:168px}.timer .in{width:140px;height:140px}}
+.mserr{display:none;background:#fdeceb;border:1px solid #eaa9a3;color:#8f2b22;font-size:12.5px;border-radius:10px;padding:8px 10px;margin-bottom:9px;text-align:center}
+.mserr.ok{background:#e9f8f0;border-color:#7fd0ac;color:#0b5c42}
+.mstat{font-size:12px;color:var(--muted);text-align:center;margin:0 0 10px}
+.post{position:relative}
+.post .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.post .ph b{font-size:13.5px;color:#0d3a2e;word-break:break-word}
+.post .ph span{font-size:11px;color:var(--muted);white-space:nowrap}
+.post .pt{font-size:13.5px;white-space:pre-wrap;word-break:break-word;color:#33473f}
+.post .del{position:absolute;bottom:9px;left:9px}
+html[dir=ltr] .post .del{left:auto;right:9px}
+.ownerbox{display:none;border:1.5px dashed var(--gold)!important;background:#fffaf0}
+.obadge{display:inline-block;background:var(--gold);color:#3a2a05;font-size:10.5px;font-weight:800;border-radius:7px;padding:1px 8px;margin-inline-start:6px}
+.vhost{position:relative;width:100%;aspect-ratio:16/9;background:#0f1d19;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.vhost.playing{background:#000}
+.vhost iframe,.vhost video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vplay{font-family:inherit;font-weight:800;font-size:14px;border:0;border-radius:99px;background:var(--brand2);color:#fff;padding:11px 26px;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.3)}
+.vmsg{color:#fff;font-size:12.5px;text-align:center;padding:10px 14px}
+.opt.sel{background:#e6f1fb;border-color:#7fb0e0;color:#14456f}
+.exdone{font-weight:900;color:var(--brand);font-size:15px}
+.orow{display:flex;gap:8px;align-items:center;margin-top:6px}
+.orow .rad{width:20px;height:20px;flex:0 0 auto;padding:0;accent-color:var(--brand)}
+.qblock textarea{min-height:56px}
+#meav{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#0f6b4f,#12946c);color:#fff;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+#meav img{width:100%;height:100%;object-fit:cover}
+.me-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.me-top b{font-size:16px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.statgrid .s{background:#f6faf8;border:1px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center}
+.statgrid .s b{display:block;font-size:18px;color:var(--brand);line-height:1.3}
+.statgrid .s span{font-size:11px;color:var(--muted)}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.chkrow{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13.5px}
+.chkrow input{width:20px;height:20px;flex:0 0 auto;padding:0;accent-color:var(--brand)}
+nav button{font-size:9.5px;min-width:0;overflow:hidden;white-space:nowrap}
+html[dir=ltr] body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[dir=ltr] .opt,html[dir=ltr] .mis,html[dir=ltr] .sum .b{text-align:left}
+html[dir=ltr] .sum .b ul{padding-right:0;padding-left:18px}
+html[dir=ltr] .mis .x{float:right}
+html[dir=ltr] .dchip.today::after{margin-right:0;margin-left:5px}
+html.dark{color-scheme:dark}
+html.dark{--bg:#0d1512;--card:#16211e;--ink:#e4eeea;--muted:#95aaa3;--line:#27382f}
+html.dark body{background:var(--bg);color:var(--ink)}
+html.dark .dchip,html.dark .slot,html.dark .word,html.dark .subjcard,html.dark .opt,html.dark .sum,html.dark .mis,html.dark .nrow,html.dark .fc .face,html.dark .btn.ghost,html.dark .timer .in,html.dark input,html.dark select,html.dark textarea,html.dark #gate .gcard{background:#1a2824;color:var(--ink);border-color:var(--line)}
+html.dark .slot .box{background:#1a2824;border-color:#3b524a}
+html.dark .slot.done{background:#143027;border-color:#245a47}
+html.dark .slot .dur,html.dark .chip,html.dark .stat .s,html.dark .statgrid .s,html.dark .why{background:#1e2e29;border-color:var(--line);color:#b7c9c3}
+html.dark .fc .back{background:#16302a}
+html.dark .note{background:#262414;border-color:#5b5430;color:#cfc592}
+html.dark .ownerbox{background:#2a2412}
+html.dark .opt.ok{background:#12372a;border-color:#2e8a64;color:#8fe0bd}
+html.dark .opt.bad{background:#3a1d1a;border-color:#a1473e;color:#f1a9a2}
+html.dark .opt.sel{background:#14304a;border-color:#3e78ae;color:#a9d1f3}
+html.dark .mserr,html.dark #gate .err{background:#3a1d1a;border-color:#a1473e;color:#f1a9a2}
+html.dark .mserr.ok{background:#12372a;border-color:#2e8a64;color:#8fe0bd}
+html.dark .del{background:#3a1d1a;border-color:#7a3a33;color:#f1a9a2}
+html.dark nav{background:rgba(18,28,25,.97)}
+html.dark #warn{background:#33280f;border-color:#6d5420;color:#e6c98a}
+html.dark .timer .circle{background:conic-gradient(var(--brand2) calc(var(--p,0)*1%), #24352f 0)}
+html.dark .bars .b{background:#2a3f37}
+html.dark .bars .b.on{background:var(--brand2)}
+html.dark .timer .tt,html.dark .word .w,html.dark .sum .b h4,html.dark .fc .big,html.dark .post .ph b,html.dark .nbrow b,html.dark .mis .q,html.dark #gate .lockname,html.dark .slot .subj{color:var(--ink)}
+html.dark .word .m,html.dark .word .ex,html.dark .sum .b,html.dark .post .pt,html.dark .score .msg,html.dark .mis .a{color:#b9cbc5}
+html.dark .slot.done .subj{color:#9db8af}
+html.dark .btn.ghost{color:#7be3b6;border-color:#2f4a40}
+html.dark .dchip{color:#c7d8d2}
+html.dark .dchip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+html.dark [style*="color:#4b615a"],html.dark [style*="color:#33473f"]{color:#a9bdb6!important}
+html.dark [style*="color:#6d7f7a"]{color:#95aaa3!important}
+html.dark #gate .gfoot,html.dark #gate p.gs{color:#8aa098}
+html.dark header{box-shadow:0 8px 22px rgba(0,0,0,.45)}
+</style>
 </head>
 <body>
 <script>try{var _l=localStorage.getItem("ss5:lang"),_t=localStorage.getItem("ss5:theme"),_h=document.documentElement;if(_l==="en"){_h.lang="en";_h.dir="ltr"}if(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))_h.classList.add("dark")}catch(e){}</script>
@@ -745,8 +961,1645 @@ qTQIHweDgBQQoZVkPVQQp+/XCKu2wLAJ49hkxm1IoUPnOA4BBsdxfTAZXbzVce95ykKdpNj2OXPQHrlC
 
 <div id="toast"></div>
 
-<script src="app1.js"></script>
-<script src="app2.js"></script>
-<script src="app3.js"></script>
+<script>
+/* ============ بيانات التطبيق (عدّل هنا) ============ */
+const SUBJ={"عربي":"#0f6b4f","كيمياء":"#a8501c","فيزياء":"#1f4e79","أحياء":"#5b3a94","إنجليزي":"#9c1f43","مراجعة":"#4a4a4a"};
+const ICON={"عربي":"ض","كيمياء":"ك","فيزياء":"ف","أحياء":"ح","إنجليزي":"E","مراجعة":"م"};
+
+const PREFILL=true; /* true: جدول محمد جاهز | false: نسخة للناس تبدأ فاضية */
+const TEMPLATE=[
+ {day:"السبت",key:"sat",slots:[
+  {s:"كيمياء",f:"09:00",t:"10:30"},{s:"عربي",f:"13:00",t:"15:00"},
+  {s:"فيزياء",f:"17:00",t:"18:30"},{s:"أحياء",f:"19:00",t:"20:30"},{s:"إنجليزي",f:"20:45",t:"22:15"}]},
+ {day:"الأحد",key:"sun",slots:[
+  {s:"عربي",f:"13:00",t:"15:00"},{s:"كيمياء",f:"15:15",t:"16:45"},
+  {s:"أحياء",f:"17:00",t:"18:30"},{s:"فيزياء",f:"19:00",t:"20:30"},{s:"إنجليزي",f:"20:45",t:"22:15"}]},
+ {day:"الإثنين",key:"mon",slots:[
+  {s:"عربي",f:"13:00",t:"15:00"},{s:"فيزياء",f:"17:00",t:"18:30"},
+  {s:"كيمياء",f:"19:00",t:"21:00"},{s:"إنجليزي",f:"21:15",t:"22:30",d:1.5}]},
+ {day:"الثلاثاء",key:"tue",slots:[
+  {s:"كيمياء",f:"13:00",t:"15:00"},{s:"عربي",f:"15:15",t:"16:45"},
+  {s:"فيزياء",f:"17:00",t:"18:30"},{s:"أحياء",f:"19:00",t:"20:30"},{s:"إنجليزي",f:"20:45",t:"22:15"}]},
+ {day:"الأربعاء",key:"wed",slots:[
+  {s:"عربي",f:"09:00",t:"10:30"},{s:"كيمياء",f:"13:00",t:"15:00"},
+  {s:"أحياء",f:"17:00",t:"18:30"},{s:"فيزياء",f:"19:00",t:"20:30"},{s:"إنجليزي",f:"20:45",t:"22:15"}]},
+ {day:"الخميس ★",key:"thu",slots:[
+  {s:"عربي",f:"09:00",t:"10:30"},{s:"كيمياء",f:"10:45",t:"12:15"},
+  {s:"فيزياء",f:"16:00",t:"18:00"},{s:"أحياء",f:"18:15",t:"20:15"},{s:"إنجليزي",f:"20:30",t:"22:30"}]},
+ {day:"الجمعة ★",key:"fri",slots:[
+  {s:"عربي",f:"09:00",t:"11:00"},{s:"كيمياء",f:"15:00",t:"16:30"},
+  {s:"أحياء",f:"16:45",t:"18:15"},{s:"فيزياء",f:"18:30",t:"20:00"},
+  {s:"مراجعة",f:"20:15",t:"21:15"},{s:"إنجليزي",f:"21:30",t:"22:30",d:1.5}]}
+];
+
+const VOCAB=[
+{g:1,w:"diagnose",m:"يشخص",ex:"The doctor will diagnose the problem.",tr:"الدكتور هيشخص المشكلة."},
+{g:1,w:"diagnosed",m:"مُشخَّص",ex:"He was diagnosed with the flu.",tr:"اتشخص بالإنفلونزا."},
+{g:1,w:"diagnosis",m:"تشخيص",ex:"The diagnosis was clear.",tr:"التشخيص كان واضح."},
+{g:1,w:"A magic no program could imitate",m:"سحر لا يمكن لبرنامج أن يقلده",ex:"Her voice is a magic no program could imitate.",tr:"صوتها سحر مفيش برنامج يقدر يقلده."},
+{g:1,w:"magic",m:"سحر",ex:"I love magic tricks.",tr:"بحب ألعاب السحر."},
+{g:1,w:"magical",m:"سحري",ex:"It was a magical night.",tr:"كانت ليلة سحرية."},
+{g:1,w:"magically",m:"بشكل ساحر",ex:"The lights magically turned on.",tr:"النور اشتغل بشكل ساحر."},
+{g:1,w:"imitation",m:"تقليد",ex:"This bag is an imitation.",tr:"الشنطة دي تقليد."},
+{g:1,w:"imitate",m:"يقلد",ex:"Kids imitate their parents.",tr:"الأطفال بيقلدوا أباءهم."},
+{g:1,w:"Imitate a person",m:"يقلد شخصًا",ex:"He can imitate a person's voice.",tr:"هو يقدر يقلد صوت حد."},
+{g:2,w:"imitative",m:"مقلِّد",ex:"The parrot is imitative.",tr:"البغبغان مقلد."},
+{g:2,w:"Deep emotion",m:"مشاعر عميقة",ex:"The song shows deep emotion.",tr:"الأغنية فيها مشاعر عميقة."},
+{g:2,w:"lonely",m:"وحيد",ex:"He felt lonely at school.",tr:"حس إنه وحيد في المدرسة."},
+{g:2,w:"loneliness",m:"الوحدة",ex:"Loneliness is hard.",tr:"الوحدة صعبة."},
+{g:2,w:"alone",m:"بمفرده",ex:"She lives alone.",tr:"هي عايشة لوحدها."},
+{g:2,w:"Plan my day",m:"أخطط يومي",ex:"I plan my day every morning.",tr:"بخطط يومي كل صباح."},
+{g:2,w:"recreate",m:"يعيد الخلق / يجدد",ex:"They want to recreate the old photo.",tr:"عايزين يعيدوا الصورة القديمة."},
+{g:2,w:"recreation",m:"ترفيه / تسلية",ex:"Football is my recreation.",tr:"الكورة هي ترفيهي."},
+{g:2,w:"recreational",m:"ترفيهي",ex:"This is a recreational park.",tr:"دي حديقة ترفيهية."},
+{g:2,w:"warm",m:"دافئ",ex:"The soup is warm.",tr:"الشوربة دافية."},
+{g:3,w:"warmth",m:"دفء",ex:"I feel the warmth of the sun.",tr:"بحس بدفء الشمس."},
+{g:3,w:"warmly",m:"بدفء",ex:"She welcomed us warmly.",tr:"استقبلتنا بدفء."},
+{g:3,w:"A place of warmth and humanity",m:"مكان دفء وإنسانية",ex:"Our home is a place of warmth and humanity.",tr:"بيتنا مكان دفء وإنسانية."},
+{g:3,w:"emotion",m:"عاطفة",ex:"Anger is a strong emotion.",tr:"الغضب عاطفة قوية."},
+{g:3,w:"emotional",m:"عاطفي",ex:"It was an emotional day.",tr:"كان يوم عاطفي."},
+{g:3,w:"emotionally",m:"عاطفيًا",ex:"He spoke emotionally.",tr:"اتكلم بشكل عاطفي."},
+{g:3,w:"Diagnose illness",m:"يشخص مرضًا",ex:"Doctors diagnose a disease.",tr:"الدكاترة بيشخصوا المرض."},
+{g:3,w:"Correct mistakes",m:"يصحح الأخطاء",ex:"The teacher corrects mistakes.",tr:"المدرس بيصحح الأخطاء."},
+{g:3,w:"leading",m:"رائد / رئيسي",ex:"She plays the leading role.",tr:"هي بتلعب الدور الرئيسي."},
+{g:3,w:"lead",m:"يقود",ex:"He will lead the team.",tr:"هو هيقود الفريق."},
+{g:4,w:"leader",m:"قائد",ex:"A good leader listens.",tr:"القائد الشاطر بيسمع."},
+{g:4,w:"Compose music",m:"يلحن الموسيقى",ex:"He likes to compose music.",tr:"هو بيحب يلحن موسيقى."},
+{g:4,w:"compose",m:"يؤلف",ex:"I compose a short poem.",tr:"أنا بألف قصيدة قصيرة."},
+{g:4,w:"Moved to tears",m:"أثّر حتى الدموع",ex:"The story moved me to tears.",tr:"القصة أثرت فيّ لحد الدموع."},
+{g:4,w:"Introduce income",m:"يجلب دخلًا",ex:"The new job will introduce income.",tr:"الشغل الجديد هيجلب دخل."},
+{g:4,w:"introduce",m:"يقدم",ex:"Let me introduce my friend.",tr:"خليني أقدم صاحبي."},
+{g:4,w:"plot",m:"حبكة",ex:"The plot of the film is exciting.",tr:"حبكة الفيلم مشوقة."},
+{g:4,w:"plot (v)",m:"يتآمر",ex:"They plot against him.",tr:"هم بيتآمروا عليه."},
+{g:4,w:"plotting",m:"التآمر",ex:"Plotting is a bad habit.",tr:"التآمر عادة وحشة."},
+{g:4,w:"soul",m:"روح",ex:"Music feeds the soul.",tr:"الموسيقى بتغذي الروح."},
+{g:5,w:"soulful",m:"معبر عاطفيًا",ex:"She has a soulful voice.",tr:"صوتها معبر عاطفيًا."},
+{g:5,w:"soulless",m:"بلا روح",ex:"The room feels soulless.",tr:"الأوضة حاسسها بلا روح."},
+{g:5,w:"whisper (v)",m:"يهمس",ex:"Don't whisper in class.",tr:"متهمسش في الفصل."},
+{g:5,w:"whisper (n)",m:"همس",ex:"I heard a whisper.",tr:"سمعت همس."},
+{g:5,w:"whispered",m:"مهموس",ex:"He whispered the answer.",tr:"قال الإجابة في همس."},
+{g:5,w:"Copy the words but not the soul",m:"تنسخ الكلمات وليس الروح",ex:"Some programs copy the words but not the soul.",tr:"بعض البرامج بتنسخ الكلمات مش الروح."}
+];
+
+const QUIZ={
+"كيمياء":[
+ {q:"في تفاعل طارد للحرارة، إشارة ΔH بتكون:",o:["موجبة","سالبة","صفر","مش بتتحدد"],a:1,why:"التفاعل الطارد بيطلق حرارة، فالإنثالبي بيقل، يعني ΔH سالبة."},
+ {q:"لما نزوّد الضغط على اتزان غازي، الاتزان بيتحرك ناحية:",o:["عدد المولات الأكبر","عدد المولات الأقل","ميتحركش خالص","المتفاعلات دايمًا"],a:1,why:"زيادة الضغط بتزق الاتزان ناحية الحجم الأقل، يعني عدد مولات غاز أقل."},
+ {q:"دور العامل الحفاز في تفاعل متزن:",o:["بيزوّد كمية الناتج","بيغيّر موضع الاتزان","بيوصل للاتزان أسرع من غير ما يغيّره","بيوقف التفاعل"],a:2,why:"بيقلل طاقة التنشيط فيزوّد السرعة بس، وموضع الاتزان بيفضل زي ما هو."},
+ {q:"pH محلول HCl تركيزه 0.01 مولر:",o:["1","2","12","3"],a:1,why:"حمض قوي تام التأين، فـ [H+] = 0.01 = ‎10⁻² يعني pH = 2."},
+ {q:"الأكسدة معناها:",o:["اكتساب إلكترونات","فقد إلكترونات","اكتساب نيوترونات","فقد بروتونات"],a:1,why:"الأكسدة فقد إلكترونات، والاختزال اكتساب إلكترونات."},
+ {q:"في قانون هس، تغير الإنثالبي للتفاعل الكلي بيعتمد على:",o:["مسار التفاعل","الحالة الابتدائية والنهائية بس","سرعة التفاعل","نوع العامل الحفاز"],a:1,why:"الإنثالبي دالة حالة، فبيفرق بس البداية والنهاية مش الطريق."},
+ {q:"الكتلة المولية للماء H₂O (H=1, O=16):",o:["17","18","20","16"],a:1,why:"2×1 + 16 = 18 جرام/مول."},
+ {q:"زيادة درجة الحرارة في تفاعل ماص للحرارة بتخلي الاتزان:",o:["يتجه ناحية النواتج","يتجه ناحية المتفاعلات","مايتأثرش","يوقف التفاعل"],a:0,why:"الماص بياخد حرارة، فزيادتها بتزق الاتزان ناحية النواتج."}
+],
+"فيزياء":[
+ {q:"قانون أوم: الجهد V يساوي:",o:["I × R","I ÷ R","R ÷ I","I² × R"],a:0,why:"V = I × R، ووحدة المقاومة الأوم."},
+ {q:"مقاومتان 4 أوم على التوازي، المقاومة المكافئة:",o:["8 أوم","2 أوم","4 أوم","1 أوم"],a:1,why:"1/R = 1/4 + 1/4 = 1/2، يبقى R = 2 أوم."},
+ {q:"في التوصيل على التوالي، شدة التيار:",o:["ثابتة في كل المقاومات","بتتقسم بينهم","بتقل تدريجيًا","بتساوي صفر"],a:0,why:"على التوالي مسار واحد، فالتيار واحد في كل الأجزاء."},
+ {q:"وحدة كثافة الفيض المغناطيسي:",o:["التسلا","الفولت","الأوم","الوبر"],a:0,why:"التسلا (T) هي وحدة كثافة الفيض المغناطيسي."},
+ {q:"جهاز قدرته 440 وات على 220 فولت، شدة التيار:",o:["0.5 أمبير","2 أمبير","20 أمبير","1 أمبير"],a:1,why:"I = P ÷ V = 440 ÷ 220 = 2 أمبير."},
+ {q:"قانون فارادي: القوة الدافعة الحثية تتناسب مع:",o:["معدل تغير الفيض","الفيض نفسه","المقاومة","الزمن"],a:0,why:"بتتناسب مع معدل تغير الفيض بالنسبة للزمن."},
+ {q:"المقاومة الكهربية لسلك بتزيد لما:",o:["طوله يزيد","مساحة مقطعه تزيد","درجة حرارته تقل","شدة التيار تزيد"],a:0,why:"R = ρL/A، فالطول بيزوّدها ومساحة المقطع بتقللها."},
+ {q:"المكثف في دائرة تيار مستمر بعد اكتمال شحنه بيسلك زي:",o:["سلك","مقاومة","دائرة مفتوحة","ملف"],a:2,why:"بعد الشحن التيار بيبقى صفر، فبيتسلك كأنه فتح في الدائرة."}
+],
+"أحياء":[
+ {q:"البناء الضوئي بيحصل في:",o:["الميتوكوندريا","البلاستيدات الخضراء","النواة","الريبوسومات"],a:1,why:"البلاستيدات الخضراء فيها الكلوروفيل اللي بيمتص الضوء."},
+ {q:"الأكسجين الناتج عن البناء الضوئي مصدره:",o:["ثاني أكسيد الكربون","الماء","الجلوكوز","الكلوروفيل"],a:1,why:"تحلل الماء ضوئيًا هو اللي بيطلع الأكسجين."},
+ {q:"الانقسام الميتوزي بينتج:",o:["خليتين متطابقتين جينيًا","أربع خلايا","خليتين مختلفتين جينيًا","أمشاج"],a:0,why:"الميتوزي انقسام حفظي: خليتين بنفس عدد الكروموسومات."},
+ {q:"مرض الملاريا سببه:",o:["بكتيريا","فيروس","طفيل البلازموديوم","فطر"],a:2,why:"البلازموديوم طفيل أولي، وبيتنقل بأنثى بعوضة الأنوفيلس."},
+ {q:"الإخصاب المزدوج في النباتات الزهرية بينتج:",o:["الزيجوت والإندوسبرم","زيجوتين","حبوب لقاح","بذرة واحدة بس"],a:0,why:"مشيج + بويضة = زيجوت (2ن)، ومشيج تاني + النواتين القطبيتين = إندوسبرم (3ن)."},
+ {q:"طبيعة الإنزيمات كيميائيًا:",o:["كربوهيدرات","بروتينات","دهون","أحماض نووية"],a:1,why:"الإنزيمات بروتينات بتشتغل كعامل حفاز حيوي."},
+ {q:"DNA بيتضاعف بطريقة:",o:["محافظة","نصف محافظة","عشوائية","مش بيتضاعف"],a:1,why:"كل شريط بيبقى قالب لشريط جديد، فالنتيجة جزيئين فيهم شريط قديم وجديد."},
+ {q:"التنفس اللاهوائي في العضلات بينتج:",o:["إيثانول","حمض لاكتيك","ماء وأكسجين","جلوكوز"],a:1,why:"في نقص الأكسجين الجلوكوز بيتحول لحمض لاكتيك، وده اللي بيعمل الشد العضلي."}
+],
+"عربي":[
+ {q:"«كان» وأخواتها:",o:["ترفع المبتدأ وتنصب الخبر","تنصب المبتدأ وترفع الخبر","ترفع الاثنين","تنصب الاثنين"],a:0,why:"كان وأخواتها أفعال ناقصة ترفع الاسم وتنصب الخبر."},
+ {q:"«إنّ» وأخواتها:",o:["ترفع المبتدأ وتنصب الخبر","تنصب المبتدأ وترفع الخبر","ترفع الاثنين","تنصب الاثنين"],a:1,why:"إنّ وأخواتها حروف ناسخة تنصب الاسم وترفع الخبر."},
+ {q:"كلمة «استخرج» همزتها:",o:["همزة وصل","همزة قطع","همزة متطرفة","مفيش همزة"],a:0,why:"الفعل الخماسي والسداسي همزته وصل، وتتكتب ألف من غير همزة."},
+ {q:"الفاعل دايمًا:",o:["مرفوع","منصوب","مجرور","مجزوم"],a:0,why:"الفاعل حكمه الرفع، والعلامة بتختلف (ضمة، ألف، واو...)."},
+ {q:"المفعول به دايمًا:",o:["مرفوع","منصوب","مجرور","ساكن"],a:1,why:"المفعول به منصوب، وعلامة نصبه الفتحة أو الياء أو الكسرة (جمع مؤنث)."},
+ {q:"جمع «قلم»:",o:["قلمات","أقلام","قلمون","قوالم"],a:1,why:"قلم جمعها أقلام على وزن أفعال."},
+ {q:"التشبيه أركانه:",o:["أربعة","ثلاثة","اثنان","خمسة"],a:0,why:"المشبه، المشبه به، أداة التشبيه، وجه الشبه."},
+ {q:"«العلمُ نورٌ» نوع التشبيه:",o:["تشبيه بليغ","تشبيه مرسل","تشبيه مؤكد","تشبيه تمثيلي"],a:0,why:"اتحذفت الأداة ووجه الشبه، فبقى تشبيه بليغ."}
+],
+"إنجليزي":[
+ {q:"He ... to school every day.",o:["go","goes","going","gone"],a:1,why:"فاعل مفرد غايب (He) بنزوّد s في المضارع البسيط."},
+ {q:"I have lived here ... 2010.",o:["for","since","from","at"],a:1,why:"since مع نقطة بداية في الزمن، وfor مع مدة."},
+ {q:"The book ... by Ahmed.",o:["wrote","was written","is writing","writes"],a:1,why:"مبني للمجهول في الماضي: was + التصريف الثالث."},
+ {q:"She is good ... English.",o:["in","at","on","for"],a:1,why:"التعبير الثابت هو good at."},
+ {q:"If I ... rich, I would travel the world.",o:["am","was","were","be"],a:2,why:"الشرط التخيلي بياخد were مع كل الضمائر."},
+ {q:"He said he ... tired.",o:["is","was","were","be"],a:1,why:"في الكلام المنقول بنرجع الزمن خطوة لورا: is → was."},
+ {q:"There are ... books on the desk.",o:["much","a little","a few","any"],a:2,why:"a few مع الأسماء اللي بتتعد (books)."},
+ {q:"This is the ... book I have ever read.",o:["good","better","best","most good"],a:2,why:"أفعل التفضيل مع ever: the best."}
+]
+};
+
+const HONOR=[];  /* لوحة الشرف: ضيف هنا {n:"الاسم",d:12,t:35,s:4,m:120} */
+const SUMMARIES=[
+ {s:"أحياء",t:"التكاثر في النباتات الزهرية",demo:true,b:`
+  <p>الزهرة هي عضو التكاثر في النبات الزهري.</p>
+  <h4>الأعضاء</h4>
+  <ul><li><b>السداة</b> (ذكري): خيط المئبر + المئبر، وفيه حبوب اللقاح.</li>
+  <li><b>الكربلة</b> (أنثوي): الميسم + القلم + المبيض، والمبيض جواه البويضات.</li></ul>
+  <h4>التلقيح</h4>
+  <ul><li>انتقال حبوب اللقاح من المئبر للميسم.</li>
+  <li>ذاتي (نفس الزهرة) أو خلطي (زهرة تانية) بالرياح أو الحشرات.</li></ul>
+  <h4>الإخصاب المزدوج</h4>
+  <ul><li>مشيج + البويضة = <b>الزيجوت</b> (2ن) ← جنين.</li>
+  <li>مشيج تاني + النواتين القطبيتين = <b>الإندوسبرم</b> (3ن) ← غذاء البذرة.</li>
+  <li>البويضة المخصبة ← بذرة، والمبيض ← ثمرة.</li></ul>`}
+];
+/* ============ أدوات ============ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ARD="٠١٢٣٤٥٦٧٨٩";
+const ar=n=>String(n);
+const pad2=n=>String(n).padStart(2,"0");
+let LSOK=true;try{localStorage.setItem("__p","1");localStorage.removeItem("__p")}catch(e){LSOK=false}
+const MEM={};
+const S={
+ get:k=>{try{if(LSOK)return localStorage.getItem(k)}catch(e){}return k in MEM?MEM[k]:null},
+ set:(k,v)=>{try{if(LSOK){localStorage.setItem(k,v);return}}catch(e){}MEM[k]=v},
+ del:k=>{try{if(LSOK)localStorage.removeItem(k)}catch(e){}delete MEM[k]},
+ js:(k,d)=>{try{const r=S.get(k);if(r)return JSON.parse(r)}catch(e){}return d},
+ jset:(k,v)=>S.set(k,JSON.stringify(v))
+};
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+const WK=weekStart();
+const DOW2KEY={6:"sat",0:"sun",1:"mon",2:"tue",3:"wed",4:"thu",5:"fri"};
+const TODAY=DOW2KEY[new Date().getDay()];
+const dayKey=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+function fmt(hhmm){const[h,m]=hhmm.split(":").map(Number);const ap=h<12?"ص":"م";let x=h%12;if(x===0)x=12;return ar(x)+":"+ar(pad2(m))+" "+ap}
+function mins(hhmm){const[h,m]=hhmm.split(":").map(Number);return h*60+m}
+function dur(f,t){return (mins(t)-mins(f))/60}
+function sdur(s){return (s.d!=null)?s.d:(mins(s.t)-mins(s.f))/60}
+function hstr(x){return String(x)}
+
+/* ============ التوست ============ */
+const MSGS=["تمام يا بطل، خطوة كمان وخلصت","شغل صح، كمّل كده","إنت النهاردة أحسن من امبارح","كده الفرق بيبان","دوس، إنت قدها","المذاكرة بتتعب، بس بتفرق","حبة حبة والمنهج بيخلص","كل علامة بتقربك من هدفك","ثبّت كده، إنت ماشي صح","تعبك مش بيروح على الفاضي","عاش يا وحش، كمّل","مفيش حاجة صعبة على اللي بيكرر","خلّيها عادة وهتبقى سهلة","اللي بيثبت بيوصل","إنت بتعمل حاجة كتير مش بيعملوها","خطوة صغيرة كل مرة، والنتيجة كبيرة","برافو، فضل شوية وتخلص","التركيز ده سلاحك","كمّل وأنا معاك","النجاح مجموع علامات زي دي","إنت بتكبر كل يوم","طالما بدأت، خلّصها"];
+const BLESS=["وصلّي على النبي ﷺ","صلّي على النبي محمد ﷺ","اللهم صلّي وسلّم على نبينا محمد ﷺ","وصلّي على الحبيب ﷺ","الصلاة على النبي ﷺ","صلّي على النبي وارتاح بالك ﷺ"];
+let lastM=-1,lastB=-1,tTimer=null;
+const toast=document.createElement("div");toast.id="toast";document.body.appendChild(toast);
+function pick(arr,last){let i;do{i=Math.floor(Math.random()*arr.length)}while(arr.length>1&&i===last);return i}
+function showToast(custom){
+ const line=custom||MSGS[(lastM=pick(MSGS,lastM))];
+ const bi=pick(BLESS,lastB);lastB=bi;
+ toast.innerHTML="";
+ const a=document.createElement("div");a.textContent=line;
+ const b=document.createElement("div");b.className="bl";b.textContent=BLESS[bi];
+ toast.appendChild(a);toast.appendChild(b);
+ toast.classList.add("show");
+ if(tTimer)clearTimeout(tTimer);
+ tTimer=setTimeout(()=>toast.classList.remove("show"),3400);
+}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}
+
+/* ============ الجدول ============ */
+function emptySched(){return TEMPLATE.map(d=>({day:d.day,key:d.key,slots:[]}))}
+let SCHED=S.js("ss5:sched",null);
+if(!SCHED){SCHED=PREFILL?JSON.parse(JSON.stringify(TEMPLATE)):emptySched()}
+function saveSched(){S.jset("ss5:sched",SCHED)}
+let selDay=TODAY||"sat",EDIT=false;
+const TK=(dk,f)=>"ss5:t:"+WK+":"+dk+":"+f;
+
+function tickCount(){let n=0;SCHED.forEach(d=>d.slots.forEach(s=>{if(S.get(TK(d.key,s.f))==="1")n++}));return n}
+function slotTotal(){return SCHED.reduce((a,d)=>a+d.slots.length,0)}
+
+function renderHeader(){
+ const tot=slotTotal(),done=tickCount();
+ $("#hcount").textContent=ar(done)+" من "+ar(tot);
+ $("#hbar").style.width=(tot?Math.round(done/tot*100):0)+"%";
+ const h=new Date().getHours();
+ const uu=S.js("ss5:user",null);const nm=(uu&&uu.n)?uu.n.split(" ")[0]:"محمد";
+ $("#hgreet").textContent=h<12?"صباح الخير يا "+nm:h<18?"يلا نكمّل يا "+nm:"آخر اليوم، كمّل";
+}
+function renderDays(){
+ const box=$("#days");box.innerHTML="";
+ SCHED.forEach(d=>{
+  const b=document.createElement("button");
+  b.className="dchip"+(d.key===selDay?" on":"")+(d.key===TODAY?" today":"");
+  b.textContent=d.day;
+  b.onclick=()=>{selDay=d.key;renderDays();renderSlots()};
+  box.appendChild(b);
+ });
+}
+function renderSlots(){
+ const d=SCHED.find(x=>x.key===selDay)||SCHED[0];
+ const box=$("#slots");box.innerHTML="";
+ if(SCHED.reduce((a,x)=>a+x.slots.length,0)===0){
+  box.innerHTML='<div class="card"><div class="h2">أهلاً بيك</div><div style="font-size:13px;color:#4b615a;margin-bottom:10px">'+
+   'ده تطبيق من عمل محمد الشحات. ابدأ جدولك: اضغط "تعديل الجدول" وزوّد حصصك يوم بيوم، أو ابدأ من قالب جاهز وعدّل عليه.</div>'+
+   '<button class="btn wide sm" id="usetpl">استخدم قالب جاهز</button></div>';
+  $("#usetpl").onclick=()=>{SCHED=JSON.parse(JSON.stringify(TEMPLATE));saveSched();renderDays();renderSlots();renderHeader();renderHours()};
+  $("#daytot").textContent="";$("#daygoal").textContent="";renderAddBox(d);return;
+ }
+ const th=d.slots.reduce((a,s)=>a+sdur(s),0);
+ const nowMin=new Date().getHours()*60+new Date().getMinutes();
+ let done=0;
+ d.slots.forEach(s=>{if(S.get(TK(d.key,s.f))==="1")done++});
+ $("#daytot").textContent="إجمالي اليوم "+hstr(th)+" ساعة · "+ar(d.slots.length)+" حصص";
+ const goal=S.js("ss5:goal",null)||{};
+ $("#daygoal").textContent="هدفك: "+ar(goal[d.key]||d.slots.length)+" · خلصت "+ar(done);
+ if(!d.slots.length){box.innerHTML='<div class="card empty">مفيش حصص في اليوم ده. اضغط "تعديل الجدول" وزوّد.</div>'}
+ d.slots.forEach((s,idx)=>{
+  const isDone=S.get(TK(d.key,s.f))==="1";
+  const isNow=d.key===TODAY&&nowMin>=mins(s.f)&&nowMin<mins(s.t);
+  const el=document.createElement("div");
+  el.className="slot"+(isDone?" done":"")+(isNow?" now":"");
+  el.innerHTML='<span class="box">✓</span><div class="mid"><div class="subj"><i style="background:'+(SUBJ[s.s]||"#666")+
+   '"></i>'+s.s+(isNow?' <span class="tag">دلوقتي</span>':'')+'</div><div class="time">'+fmt(s.f)+' – '+fmt(s.t)+
+   '</div></div><span class="dur">'+hstr(sdur(s))+' س</span>';
+  el.onclick=()=>{
+   if(EDIT)return;
+   if(S.get(TK(d.key,s.f))==="1")S.set(TK(d.key,s.f),"0");
+   else{S.set(TK(d.key,s.f),"1");logDay(1);showToast();buzz()}
+   renderSlots();renderHeader();renderStudy();
+  };
+  if(EDIT){
+   const b=document.createElement("button");b.className="del";b.textContent="×";
+   b.onclick=e=>{e.stopPropagation();if(confirm("تحذف الحصة دي؟")){d.slots.splice(idx,1);saveSched();renderSlots();renderHeader();renderHours()}};
+   el.appendChild(b);
+  }
+  box.appendChild(el);
+ });
+ renderAddBox(d);
+}
+function renderAddBox(d){
+ const box=$("#addbox");box.innerHTML="";
+ if(!EDIT)return;
+ const c=document.createElement("div");c.className="card";
+ c.innerHTML='<div class="h2">أضف حصة <small>'+d.day+'</small></div>'+
+  '<div class="grid2"><div><label class="lb">من</label><input type="time" id="nf" value="16:00"></div>'+
+  '<div><label class="lb">لـ</label><input type="time" id="nt" value="17:30"></div></div>'+
+  '<label class="lb">المادة</label><select id="ns"></select><div style="height:9px"></div>'+
+  '<button class="btn wide sm" id="nadd2">أضف</button>';
+ box.appendChild(c);
+ const sel=c.querySelector("#ns");
+ Object.keys(SUBJ).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;sel.appendChild(o)});
+ c.querySelector("#nadd2").onclick=()=>{
+  const f=c.querySelector("#nf").value,t=c.querySelector("#nt").value;
+  if(!f||!t||mins(t)<=mins(f)){alert("اتأكد من الوقت");return}
+  d.slots.push({s:sel.value,f:f,t:t});
+  d.slots.sort((a,b)=>mins(a.f)-mins(b.f));
+  saveSched();renderSlots();renderHeader();renderHours();
+ };
+}
+function renderHours(){
+ const t={};SCHED.forEach(d=>d.slots.forEach(s=>{t[s.s]=(t[s.s]||0)+sdur(s)}));
+ const box=$("#hchips");box.innerHTML="";
+ Object.keys(t).forEach(k=>{
+  const c=document.createElement("span");c.className="chip";
+  c.innerHTML='<b style="color:'+(SUBJ[k]||"#333")+'">'+k+'</b> '+hstr(t[k])+' س';
+  box.appendChild(c);
+ });
+ $("#wtot").textContent=hstr(Object.values(t).reduce((a,b)=>a+b,0))+" ساعة";
+}
+$("#editbtn").onclick=()=>{EDIT=!EDIT;$("#editbtn").textContent=EDIT?"خلصت التعديل":"تعديل الجدول";$("#editbtn").classList.toggle("gold",EDIT);renderSlots()};
+$("#reset").onclick=()=>{
+ if(!confirm("تمسح كل علامات الأسبوع ده؟"))return;
+ SCHED.forEach(d=>d.slots.forEach(s=>S.del(TK(d.key,s.f))));
+ renderSlots();renderHeader();renderStudy();
+};
+$("#icsbtn").onclick=()=>{
+ const BY={sat:"SA",sun:"SU",mon:"MO",tue:"TU",wed:"WE",thu:"TH",fri:"FR"};
+ const DW={sat:6,sun:0,mon:1,tue:2,wed:3,thu:4,fri:5};
+ const now=new Date();const stamp=now.getUTCFullYear()+pad2(now.getUTCMonth()+1)+pad2(now.getUTCDate())+"T"+pad2(now.getUTCHours())+pad2(now.getUTCMinutes())+"00Z";
+ let out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mozakerty//AR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+ SCHED.forEach(d=>d.slots.forEach((s,i)=>{
+  const base=new Date(now);base.setHours(0,0,0,0);
+  base.setDate(base.getDate()+((DW[d.key]-base.getDay()+7)%7));
+  const st=new Date(base);st.setHours(Math.floor(mins(s.f)/60),mins(s.f)%60,0,0);
+  const en=new Date(base);en.setHours(Math.floor(mins(s.t)/60),mins(s.t)%60,0,0);
+  const ds=x=>x.getFullYear()+pad2(x.getMonth()+1)+pad2(x.getDate())+"T"+pad2(x.getHours())+pad2(x.getMinutes())+"00";
+  out.push("BEGIN:VEVENT","UID:mz-"+d.key+"-"+i+"-"+WK+"@mozakerty",
+   "DTSTAMP:"+stamp,"DTSTART:"+ds(st),"DTEND:"+ds(en),
+   "RRULE:FREQ=WEEKLY;BYDAY="+BY[d.key],
+   "SUMMARY:مذاكرة "+s.s,"DESCRIPTION:من تطبيق محمد الشحات للمذاكرة",
+   "BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:بعد ٥ دقايق: "+s.s,"END:VALARM",
+   "END:VEVENT");
+ }));
+ out.push("END:VCALENDAR");
+ const blob=new Blob([out.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jadwal-mohamed.ics";
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+ showToast("الملف نزل. افتحه وهيضيف الحصص على تقويمك");
+};
+
+/* ============ مذاكرة: مؤقت + هدف + إحصائيات ============ */
+function logDay(ticks,min){
+ const k="ss5:d:"+dayKey(new Date());
+ const cur=S.js(k,{t:0,m:0});
+ cur.t+=ticks||0;cur.m+=min||0;
+ S.jset(k,cur);
+}
+let TM={mode:25,brk:false,total:25*60,left:25*60,run:false,iv:null};
+function renderTimer(){
+ $("#ttime").textContent=ar(pad2(Math.floor(TM.left/60)))+":"+ar(pad2(TM.left%60));
+ $("#tlabel").textContent=TM.run?"شغال":"جاهز";
+ const p=100-(TM.left/TM.total*100);
+ $("#circle").style.setProperty("--p",p.toFixed(1));
+ const sess=S.js("ss5:sess:"+dayKey(new Date()),0);
+ $("#sesscount").textContent=ar(sess)+" جلسة النهاردة";
+}
+function setMode(m,brk){
+ stopTimer();$("#tstart").textContent="ابدأ";
+ TM.mode=m;TM.brk=!!brk;TM.total=m*60;TM.left=TM.total;
+ $$("[data-mode]").forEach(b=>b.classList.toggle("on",+b.dataset.mode===m&&(b.dataset.mode==="5")===TM.brk));
+ $("#tmin").value=m;
+ renderTimer();
+ $("#tlabel").textContent=TM.brk?"استراحة":"تركيز";
+}
+function setCustom(){
+ var raw=String($("#tmin").value||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).trim();
+ var er=$("#terr");
+ var n=Number(raw);
+ if(!raw||!isFinite(n)||Math.floor(n)!==n||n<1||n>240){
+  er.textContent="اكتب عدد دقايق صحيح من ١ لـ ٢٤٠";er.style.display="block";return false}
+ er.style.display="none";
+ S.set("ss5:tmin",String(n));
+ setMode(n,false);
+ return true;
+}
+function stopTimer(){if(TM.iv){clearInterval(TM.iv);TM.iv=null}TM.run=false}
+$("#tstart").onclick=()=>{
+ if(!TM.run&&String($("#tmin").value)!==String(TM.mode)){if(!setCustom())return}
+ if(TM.run){stopTimer();$("#tstart").textContent="كمّل";renderTimer();return}
+ TM.run=true;$("#tstart").textContent="وقف";
+ TM.iv=setInterval(()=>{
+  TM.left--;
+  if(TM.left<=0){
+   stopTimer();$("#tstart").textContent="ابدأ";
+   if(!TM.brk){
+    const k="ss5:sess:"+dayKey(new Date());S.set(k,String((+S.get(k)||0)+1));
+    logDay(0,TM.total/60);
+    showToast("خلصت "+ar(TM.total/60)+" دقيقة تركيز! خد استراحة ٥ دقايق");
+    if(window.Notification&&Notification.permission==="granted"){try{new Notification("خلصت الجلسة",{body:"خد استراحة ٥ دقايق وبعدها نكمّل"})}catch(e){}}
+   }else{showToast("خلصت الاستراحة، يلا نرجع نذاكر")}
+   buzz();
+   TM.left=TM.total;renderStudy();
+  }
+  renderTimer();
+ },1000);
+ renderTimer();
+};
+$("#treset").onclick=()=>{stopTimer();TM.left=TM.total;$("#tstart").textContent="ابدأ";renderTimer()};
+$$("[data-mode]").forEach(b=>b.onclick=()=>{$("#terr").style.display="none";setMode(+b.dataset.mode,b.dataset.mode==="5")});
+$("#tset").onclick=setCustom;
+$("#tmin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();setCustom()}});
+(function(){var m=+S.get("ss5:tmin");if(m>=1&&m<=240&&Math.floor(m)===m)setMode(m,false);else $("#tmin").value=25})();
+
+function renderGoal(){
+ const d=SCHED.find(x=>x.key===TODAY)||SCHED[0];
+ const goal=S.js("ss5:goal",{});const g=goal[d.key]||d.slots.length;
+ goal[d.key]=g;S.jset("ss5:goal",goal);
+ let done=0;d.slots.forEach(s=>{if(S.get(TK(d.key,s.f))==="1")done++});
+ $("#goalnow").textContent=ar(done)+" من "+ar(g);
+ $("#goallbl").textContent=done>=g?"خلصت هدف النهاردة":"كمّل";
+}
+$("#gplus").onclick=()=>{const goal=S.js("ss5:goal",{});const d=TODAY||"sat";goal[d]=(goal[d]||(SCHED.find(x=>x.key===d)||{slots:[]}).slots.length)+1;S.jset("ss5:goal",goal);renderGoal()};
+$("#gminus").onclick=()=>{const goal=S.js("ss5:goal",{});const d=TODAY||"sat";const base=(SCHED.find(x=>x.key===d)||{slots:[]}).slots.length;goal[d]=Math.max(0,(goal[d]||base)-1);S.jset("ss5:goal",goal);renderGoal()};
+
+function streak(){
+ let n=0;const d=new Date();d.setHours(0,0,0,0);
+ for(let i=0;i<90;i++){
+  const k="ss5:d:"+dayKey(d);const v=S.js(k,{t:0,m:0});
+  if(v.t>0||v.m>0){n++;d.setDate(d.getDate()-1)}
+  else if(i===0){d.setDate(d.getDate()-1)}else break;
+ }
+ return n;
+}
+function renderStats(){
+ $("#stStreak").textContent=ar(streak());
+ $("#stDone").textContent=ar(tickCount())+"/"+ar(slotTotal());
+ let m=0;const d=new Date();d.setHours(0,0,0,0);
+ const days=[];
+ for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(x.getDate()-i);days.push(x)}
+ days.forEach(x=>{const v=S.js("ss5:d:"+dayKey(x),{t:0,m:0});m+=v.m});
+ $("#stMin").textContent=ar(Math.round(m));
+ const pct=slotTotal()?Math.round(tickCount()/slotTotal()*100):0;
+ $("#statweek").textContent="خلصت "+ar(pct)+"% من الأسبوع";
+ const box=$("#bars");box.innerHTML="";
+ const names=["أحد","إتنين","تلات","أربع","خميس","جمعة","سبت"];
+ let max=1;days.forEach(x=>{const v=S.js("ss5:d:"+dayKey(x),{t:0,m:0});if(v.t>max)max=v.t});
+ days.forEach(x=>{
+  const v=S.js("ss5:d:"+dayKey(x),{t:0,m:0});
+  const col=document.createElement("div");col.className="col";
+  const h=Math.max(4,Math.round((v.t/max)*58));
+  col.innerHTML='<div class="b'+(v.t>0?" on":"")+'" style="height:'+h+'px"></div><div class="d">'+names[x.getDay()]+'</div>';
+  box.appendChild(col);
+ });
+}
+function renderExams(){
+ const ex=S.js("ss5:exams",{});const box=$("#exams");box.innerHTML="";
+ Object.keys(SUBJ).forEach(k=>{
+  if(k==="مراجعة")return;
+  const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:8px;margin-bottom:7px";
+  let left="";
+  if(ex[k]){
+   const dd=Math.ceil((new Date(ex[k]+"T09:00:00")-new Date())/86400000);
+   left='<span style="font-weight:800;color:'+(dd<=7?"#c0392b":"#0f6b4f")+';font-size:12.5px;min-width:74px;text-align:left">'+(dd>=0?"باقي "+ar(dd)+" يوم":"عدّى")+'</span>';
+  }
+  row.innerHTML='<span style="width:8px;height:8px;border-radius:99px;background:'+SUBJ[k]+'"></span>'+
+   '<span style="flex:1;font-weight:700;font-size:13px">'+k+'</span>'+left+
+   '<input type="date" data-ex="'+k+'" value="'+(ex[k]||"")+'" style="width:140px;padding:6px 8px;font-size:12px">';
+  box.appendChild(row);
+ });
+ $$("[data-ex]").forEach(inp=>inp.onchange=()=>{
+  const ex2=S.js("ss5:exams",{});ex2[inp.dataset.ex]=inp.value;S.jset("ss5:exams",ex2);renderExams();
+ });
+}
+function renderStudy(){renderTimer();renderGoal();renderStats();renderExams()}
+
+/* ============ الكلمات + الكروت ============ */
+const BOX_DAYS=[0,1,2,4,8,15,30];
+function srs(){return S.js("ss5:srs",{})}
+function renderVocab(){
+ $("#vcount").textContent=ar(VOCAB.length)+" كلمة";
+ const st=srs();const today=dayKey(new Date());
+ let due=0;VOCAB.forEach(w=>{const x=st[w.w];if(!x||x.due<=today)due++});
+ $("#duecount").textContent=due?ar(due)+" كارت مستني":"كله متظبط";
+ const gb=$("#vgroups");gb.innerHTML="";
+ const mk=(n,l)=>{const b=document.createElement("button");b.className="dchip"+(vg===n?" on":"");b.textContent=l;b.onclick=()=>{vg=n;renderVocab()};return b};
+ gb.appendChild(mk(0,"الكل"));
+ for(let i=1;i<=5;i++)gb.appendChild(mk(i,"مجموعة "+ar(i)));
+ const box=$("#vlist");box.innerHTML="";
+ VOCAB.filter(w=>vg===0||w.g===vg).forEach(w=>{
+  const el=document.createElement("div");el.className="word";
+  el.innerHTML='<div class="w">'+w.w+'<span>مجموعة '+ar(w.g)+'</span></div><div class="m">'+w.m+'</div>'+
+   '<div class="ex"><b>'+w.ex+'</b><br>'+w.tr+'</div>';
+  el.onclick=()=>el.classList.toggle("open");
+  box.appendChild(el);
+ });
+}
+let vg=0,FC={list:[],i:0};
+function buildQueue(){
+ const st=srs();const today=dayKey(new Date());
+ let q=VOCAB.filter(w=>{const x=st[w.w];return !x||x.due<=today});
+ if(q.length<5){
+  q=VOCAB.slice().sort((a,b)=>((st[a.w]||{box:0}).box)-((st[b.w]||{box:0}).box)).slice(0,10);
+ }
+ return shuffle(q).slice(0,10);
+}
+function startFC(){
+ FC={list:buildQueue(),i:0};
+ $("#fcarea").scrollIntoView({behavior:"smooth",block:"center"});
+ drawFC();
+}
+function drawFC(){
+ const box=$("#fcarea");
+ if(!FC.list.length||FC.i>=FC.list.length){
+  box.innerHTML='<div class="card empty">خلصت الكروت! ارجع بكرة وهتلاقي مراجعة جديدة</div>';
+  renderVocab();return;
+ }
+ const w=FC.list[FC.i];
+ box.innerHTML='<div class="card"><div class="qmeta"><span>كارت '+ar(FC.i+1)+" من "+ar(FC.list.length)+
+  '</span><span>مجموعة '+ar(w.g)+'</span></div>'+
+  '<div class="fc" id="fc"><div class="inner"><div class="face"><div class="big">'+w.w+
+  '</div><div class="sm">دوس تقلب الكارت</div></div><div class="face back"><div class="big" style="font-size:18px">'+w.m+
+  '</div><div class="sm">'+w.ex+'<br>'+w.tr+'</div></div></div></div>'+
+  '<div id="fcbtns" style="display:none" class="grid3"><button class="btn ghost sm" id="b0">مش عارف</button>'+
+  '<button class="btn ghost sm" id="b1">صعب</button><button class="btn sm" id="b2">عرفتها</button></div></div>';
+ $("#fc").onclick=()=>{$("#fc").classList.add("flip");$("#fcbtns").style.display="grid"};
+ $("#b0").onclick=()=>grade(0);
+ $("#b1").onclick=()=>grade(1);
+ $("#b2").onclick=()=>grade(2);
+}
+function grade(g){
+ const w=FC.list[FC.i];const st=srs();
+ const cur=st[w.w]||{box:0,due:""};
+ let box=cur.box;
+ if(g===0)box=0; else if(g===1)box=Math.max(0,box); else box=Math.min(6,box+1);
+ const d=new Date();d.setDate(d.getDate()+BOX_DAYS[box]);
+ st[w.w]={box:box,due:dayKey(d)};
+ S.jset("ss5:srs",st);
+ if(g===2){showToast();buzz()}
+ FC.i++;drawFC();
+}
+$("#fcstart").onclick=startFC;
+
+/* ============ الامتحانات ============ */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let Q=null;
+function startQuiz(title,list){
+ if(!list||!list.length){alert("مفيش أسئلة لسه");return}
+ Q={title:title,list:shuffle(list).slice(0,5),i:0,score:0,src:list};
+ $("#qhome").style.display="none";$("#qrun").style.display="block";
+ drawQ();window.scrollTo({top:0,behavior:"smooth"});
+}
+function drawQ(){
+ const box=$("#qrun");
+ if(Q.i>=Q.list.length){
+  const pct=Math.round(Q.score/Q.list.length*100);
+  const msg=pct===100?"كامل! إنت جاهز في دي":pct>=60?"حلو، فضل شوية تثبيت":"عادي، الغلط بيعلم. راجع وأعيد";
+  box.innerHTML='<div class="card score"><div class="big">'+ar(Q.score)+" / "+ar(Q.list.length)+'</div><div class="msg">'+msg+
+   '</div><button class="btn wide" id="qagain">جرّب تاني</button><div style="height:8px"></div>'+
+   '<button class="btn ghost wide" id="qback">رجوع</button></div>';
+  $("#qagain").onclick=()=>{const src=Q.src;startQuiz(Q.title,src)};
+  $("#qback").onclick=()=>{$("#qrun").style.display="none";$("#qhome").style.display="block";Q=null;renderMistakes()};
+  if(pct>=60)showToast();
+  return;
+ }
+ const q=Q.list[Q.i];
+ box.innerHTML='<div class="card"><div class="qmeta"><span>سؤال '+ar(Q.i+1)+" من "+ar(Q.list.length)+
+  '</span><span>'+Q.title+'</span></div><div class="qtext">'+q.q+'</div><div id="opts"></div>'+
+  '<div class="why" id="why"></div><button class="btn wide" id="next" style="display:none">التالي</button></div>';
+ const ob=$("#opts");
+ q.o.forEach((txt,idx)=>{
+  const b=document.createElement("button");b.className="opt";b.textContent=txt;
+  b.onclick=()=>{
+   $$("#opts .opt").forEach(x=>x.disabled=true);
+   if(idx===q.a){b.classList.add("ok");Q.score++;showToast()}
+   else{b.classList.add("bad");$$("#opts .opt")[q.a].classList.add("ok");addMistake(q,txt,Q.title)}
+   const wy=$("#why");wy.textContent="ليه؟ "+q.why;wy.classList.add("on");
+   $("#next").style.display="block";
+  };
+  ob.appendChild(b);
+ });
+ $("#next").onclick=()=>{Q.i++;drawQ()};
+}
+function vqQuestions(){
+ return shuffle(VOCAB).slice(0,10).map(w=>{
+  const others=shuffle(VOCAB.filter(x=>x.m!==w.m)).slice(0,3).map(x=>x.m);
+  const opts=shuffle([w.m].concat(others));
+  return {q:'معنى «'+w.w+'» إيه؟',o:opts,a:opts.indexOf(w.m),why:w.w+" = "+w.m+" — "+w.ex};
+ });
+}
+$("#vquiz").onclick=()=>{setTab("quiz");startQuiz("كلمات الإنجليزي",vqQuestions())};
+function renderQuizHome(){
+ const box=$("#qsubjects");box.innerHTML="";
+ Object.keys(QUIZ).forEach(k=>{
+  const el=document.createElement("div");el.className="subjcard";
+  el.innerHTML='<div class="dot" style="background:'+(SUBJ[k]||"#eee")+'22;color:'+(SUBJ[k]||"#333")+'">'+
+   (ICON[k]||"📘")+'</div><div class="t">'+k+'<div class="n">'+ar(QUIZ[k].length)+' أسئلة</div></div>'+
+   '<span style="color:#9bb;font-size:20px">‹</span>';
+  el.onclick=()=>startQuiz(k,QUIZ[k]);
+  box.appendChild(el);
+ });
+}
+function addMistake(q,chosen,subj){
+ const m=S.js("ss5:mistakes",[]);
+ m.unshift({q:q.q,o:q.o,a:q.a,why:q.why,chosen:chosen,subj:subj,t:dayKey(new Date())});
+ S.jset("ss5:mistakes",m.slice(0,60));
+}
+function renderMistakes(){
+ const m=S.js("ss5:mistakes",[]);
+ $("#miscount").textContent=m.length?ar(m.length)+" سؤال":"فاضي";
+ const box=$("#mislist");box.innerHTML="";
+ m.forEach((x,i)=>{
+  const el=document.createElement("div");el.className="mis";
+  el.innerHTML='<span class="x" data-i="'+i+'">×</span><div class="q">'+x.q+'</div>'+
+   '<div class="a">الصح: '+x.o[x.a]+'</div><div class="w">'+x.why+'</div>';
+  box.appendChild(el);
+ });
+ $$("#mislist .x").forEach(x=>x.onclick=()=>{
+  const m2=S.js("ss5:mistakes",[]);m2.splice(+x.dataset.i,1);S.jset("ss5:mistakes",m2);renderMistakes();
+ });
+}
+$("#mistakequiz").onclick=()=>{
+ const m=S.js("ss5:mistakes",[]);
+ if(!m.length){alert("دفتر الأخطاء فاضي. حلو!");return}
+ startQuiz("أخطائي",m);
+};
+
+/* ============ الملخصات والملاحظات ============ */
+const SUM_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236f10f4a5547";
+function escH(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function sumBody(txt){
+ var out="",inl=false;
+ String(txt||"").split(/\r?\n/).forEach(function(line){
+  var l=line.trim();
+  if(/^[-*•]\s+/.test(l)){if(!inl){out+="<ul>";inl=true}out+="<li>"+escH(l.replace(/^[-*•]\s+/,""))+"</li>";return}
+  if(inl){out+="</ul>";inl=false}
+  if(!l)return;
+  if(/^#{1,3}\s+/.test(l))out+="<h4>"+escH(l.replace(/^#{1,3}\s+/,""))+"</h4>";
+  else out+="<p>"+escH(l)+"</p>";
+ });
+ if(inl)out+="</ul>";
+ return out;
+}
+function sharedSums(){
+ var l=S.js("ss5:sumcache",[]);if(!Array.isArray(l))return [];
+ return l.filter(function(x){return x&&x.t&&x.b}).sort(function(a,b){
+  var da=Date.parse(a.d)||0,db=Date.parse(b.d)||0;return db-da;
+ }).map(function(x){return {s:String(x.s||"مراجعة"),t:String(x.t),b:sumBody(x.b),shared:true,d:x.d,by:x.by}});
+}
+function loadSharedSums(){
+ if(Date.now()-(+S.get("ss5:sumts")||0)<120000)return;
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
+ fetch(SUM_URL,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(function(o){
+  var l=o&&o.data&&o.data.items;
+  if(Array.isArray(l)){S.jset("ss5:sumcache",l);S.set("ss5:sumts",String(Date.now()));renderSummaries()}
+ }).catch(function(){clearTimeout(tm)/* مفيش نت: بنفضل نعرض آخر نسخة محفوظة */});
+}
+function renderSummaries(){
+ const box=$("#sumlist");box.innerHTML="";
+ const ALL=sharedSums().concat(SUMMARIES);
+ if(!ALL.length){box.innerHTML='<div class="card empty">مفيش ملخصات لسه.</div>';return}
+ ALL.forEach(s=>{
+  const el=document.createElement("div");el.className="sum";
+  var dl="";
+  if(s.shared&&s.d){try{var dd=new Date(s.d);if(!isNaN(dd))dl=dd.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){}}
+  el.innerHTML='<div class="h"><span class="s" style="background:'+(SUBJ[s.s]||"#0f6b4f")+'">'+escH(s.s)+'</span>'+
+   '<span class="t">'+(s.shared?escH(s.t):s.t)+'</span><span class="ar">⌄</span></div><div class="b">'+s.b+
+   ((dl||s.by)?'<div style="font-size:11px;color:#9bb;margin-top:8px">'+(s.by?"من: "+escH(s.by)+(dl?" · ":""):"")+escH(dl)+'</div>':'')+
+   (s.demo?'<div class="note" style="margin:10px 0 0">دي مجرد مثال على الشكل. ابعتلي الدرس وأنا ألخصه بنفس الطريقة.</div>':'')+
+   '</div>';
+  el.querySelector(".h").onclick=()=>el.classList.toggle("open");
+  box.appendChild(el);
+ });
+}
+function renderNotes(){
+ const n=S.js("ss5:notes",[]);const box=$("#nlist");box.innerHTML="";
+ if(!n.length){box.innerHTML='<div class="card empty">مفيش ملاحظات لسه.</div>';return}
+ n.forEach((x,i)=>{
+  const el=document.createElement("div");el.className="nrow";
+  el.innerHTML='<div class="h"><span style="color:'+(SUBJ[x.s]||"#333")+'">'+x.s+'</span>'+
+   '<span class="x" data-i="'+i+'">حذف</span></div>'+x.text.replace(/</g,"&lt;")+
+   '<div style="font-size:10.5px;color:#9bb;margin-top:4px">'+x.t+'</div>';
+  box.appendChild(el);
+ });
+ $$("#nlist .x").forEach(x=>x.onclick=()=>{
+  const n2=S.js("ss5:notes",[]);n2.splice(+x.dataset.i,1);S.jset("ss5:notes",n2);renderNotes();
+ });
+}
+$("#sumshare").onclick=()=>{
+ const txt="عايز ألخص درس من كتابي";
+ if(navigator.share){
+  navigator.share({title:"مذاكرتي",text:txt}).catch(()=>{});
+ }else{
+  try{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+   showToast("اتنسخ، الصقه في الشات معايا")}catch(e){alert(txt)}
+ }
+};
+
+/* ---- إضافة ملخص من أي حد ---- */
+(function(){
+ Object.keys(SUBJ).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;$("#sfsubj").appendChild(o)});
+ $("#sumaddbtn").onclick=function(){
+  var f=$("#sumform"),open=f.style.display==="none";
+  f.style.display=open?"block":"none";
+  if(open){var u=S.js("ss5:user",null);if(u&&u.n&&!$("#sfname").value)$("#sfname").value=u.n}
+ };
+ var last=0;
+ $("#sfsend").onclick=function(){
+  var er=$("#sferr"),btn=$("#sfsend");
+  var fail=function(m){er.textContent=m;er.style.display="block"};
+  var name=$("#sfname").value.trim().slice(0,40),subj=$("#sfsubj").value,
+      title=$("#sftitle").value.trim().slice(0,80),text=$("#sftext").value.trim().slice(0,4000);
+  if(!name)return fail("اكتب اسمك");
+  if(title.length<3)return fail("اكتب عنوان للملخص");
+  if(text.length<20)return fail("الملخص قصير قوي، اكتب أكتر شوية");
+  if(Date.now()-last<20000)return fail("استنى شوية وجرّب تاني");
+  er.style.display="none";
+  btn.disabled=true;btn.textContent="بنرفع الملخص...";
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
+  var opt=function(o){if(ctl)o.signal=ctl.signal;return o};
+  var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),t:title,s:subj,b:text,by:name,d:new Date().toISOString()};
+  var items;
+  fetch(SUM_URL,opt({})).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(function(o){
+   var l=o&&o.data&&o.data.items;if(!Array.isArray(l))throw new Error("bad");
+   items=l.concat([item]);if(items.length>300)items=items.slice(items.length-300);
+   return fetch(SUM_URL,opt({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-summaries",data:{items:items}})}));
+  }).then(function(r){
+   if(!r.ok)throw new Error("http "+r.status);
+   clearTimeout(tm);last=Date.now();
+   S.jset("ss5:sumcache",items);renderSummaries();
+   $("#sftitle").value="";$("#sftext").value="";$("#sumform").style.display="none";
+   showToast("الملخص اتنشر وهيظهر للكل");
+  }).catch(function(){
+   clearTimeout(tm);fail("مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.");
+  }).then(function(){btn.disabled=false;btn.textContent="انشر الملخص"});
+ };
+})();
+$("#nadd").onclick=()=>{
+ const t=$("#ntext").value.trim();if(!t)return;
+ const n=S.js("ss5:notes",[]);
+ n.unshift({s:$("#nsubj").value,text:t,t:dayKey(new Date())});
+ S.jset("ss5:notes",n);$("#ntext").value="";renderNotes();
+};
+
+/* ============ لوحة الشرف والمشاركة ============ */
+function honorAll(){
+ const seed=(typeof HONOR!=="undefined"?HONOR:[]).slice();
+ const loc=S.js("ss5:honor",[]);
+ const all=seed.concat(loc);
+ return all.sort((a,b)=>b.d-a.d);
+}
+function renderHonor(){
+ const list=honorAll();const box=$("#honorlist");
+ $("#hncount").textContent=list.length?ar(list.length)+" مشارك":"فاضية";
+ box.innerHTML="";
+ if(!list.length){box.innerHTML='<div class="empty" style="padding:10px">لسه محدش فيها. ابعت الكود بتاعك لمحمد وهو هيضيفك.</div>';return}
+ list.forEach((x,i)=>{
+  const medal=["١","٢","٣"][i]||String(i+1);
+  const el=document.createElement("div");el.className="mis";
+  el.innerHTML='<div style="display:flex;align-items:center;gap:9px"><span style="width:24px;height:24px;border-radius:8px;background:'+
+   (i===0?"#d9a441":i===1?"#c7cfd3":i===2?"#d8a97a":"#eef2f0")+';color:'+(i<3?"#fff":"#5b6f6a")+
+   ';font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center">'+medal+'</span>'+
+   '<b style="flex:1;font-size:13.5px">'+x.n+'</b><span style="font-size:12px;color:#0f6b4f;font-weight:800">'+
+   ar(x.d)+"/"+ar(x.t)+' حصة</span></div><div style="font-size:11.5px;color:#7a8f89;margin-top:3px">'+
+   ar(x.s)+' يوم متواصل · '+ar(x.m)+' دقيقة تركيز</div>';
+  box.appendChild(el);
+ });
+}
+$("#hadd").onclick=()=>{const f=$("#hform");f.style.display=f.style.display==="none"?"block":"none"};
+$("#hsave").onclick=()=>{
+ const raw=$("#hcode").value.trim();
+ const parts=raw.split("|");
+ if(parts.length<6||parts[0]!=="MZ"){alert("الكود مش مظبوط. خليه زي ما هو بالظبط.");return}
+ const e={n:parts[5].trim(),d:+parts[1]||0,t:+parts[2]||0,s:+parts[3]||0,m:+parts[4]||0};
+ if(!e.n){alert("الكود ناقص الاسم");return}
+ const loc=S.js("ss5:honor",[]);
+ if(loc.some(x=>x.n===e.n)){alert("الاسم ده موجود بالفعل")}else{loc.push(e);S.jset("ss5:honor",loc)}
+ $("#hcode").value="";$("#hform").style.display="none";renderHonor();showToast("اتضاف للوحة الشرف");
+};
+$("#shbtn").onclick=()=>{
+ const name=($("#shname").value||"").trim();
+ if(!name){alert("اكتب اسمك الأول");return}
+ const code="MZ|"+tickCount()+"|"+slotTotal()+"|"+streak()+"|"+Math.round((S.js("ss5:d:"+dayKey(new Date()),{t:0,m:0}).m)||0)+"|"+name;
+ const out=$("#shout");
+ out.innerHTML='<div style="margin-top:10px"><div style="font-size:11.5px;color:#6d7f7a;margin-bottom:5px">ابعت السطر ده لمحمد على واتساب:</div>'+
+  '<textarea id="shcode" style="min-height:56px;font-size:12.5px;direction:ltr;text-align:left">'+code+'</textarea>'+
+  '<div style="height:8px"></div><button class="btn wide sm" id="shcopy">انسخ الكود</button></div>';
+ $("#shcopy").onclick=()=>{
+  const ta=$("#shcode");
+  try{ta.select();document.execCommand("copy")}catch(e){}
+  if(navigator.clipboard){navigator.clipboard.writeText(code).catch(()=>{})}
+  showToast("الكود اتنسخ، ابعته لمحمد");
+ };
+};
+renderHonor();
+
+/* ============ التابات ============ */
+function setTab(t){
+ $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+ $$("main section").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$$("nav button").forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);if(b.dataset.tab==="notes")loadSharedSums()});
+
+/* ============ تنبيه بداية الحصة ============ */
+const NOTED={};
+function checkSlot(){
+ const now=new Date();const dk=DOW2KEY[now.getDay()];
+ const d=SCHED.find(x=>x.key===dk);if(!d)return;
+ const cur=now.getHours()*60+now.getMinutes();
+ d.slots.forEach(s=>{
+  const k=dk+s.f;
+  if(mins(s.f)===cur&&!NOTED[k]){
+   NOTED[k]=1;
+   showToast("بدأت مادة "+s.s+" — يلا نبدأ");
+   if(window.Notification&&Notification.permission==="granted"){
+    try{new Notification("بدأت مادة "+s.s,{body:"٥ دقايق تركيز وخلص حصة"})}catch(e){}
+   }
+  }
+ });
+}
+setInterval(checkSlot,30000);
+const nbtn=document.createElement("button");
+nbtn.className="btn ghost wide sm";nbtn.style.marginBottom="11px";nbtn.textContent="نبّهني مع بداية كل حصة";
+nbtn.onclick=()=>{
+ if(!("Notification" in window)){alert("المتصفح ده مش بيدعم التنبيهات");return}
+ Notification.requestPermission().then(p=>{
+  if(p==="granted"){showToast("تمام، هنبهك طول ما التطبيق فاتح");try{new Notification("التنبيهات اتفعلت",{body:"هقولك مع بداية كل حصة"})}catch(e){}}
+  else alert("التنبيهات متقفلين. تقدر تفتحهم من إعدادات الموقع في كروم.");
+ });
+};
+$("#reset").before(nbtn);
+
+/* ============ البداية ============ */
+if(!LSOK)$("#warn").style.display="block";
+["#tsubj","#nsubj"].forEach(sel=>{
+ Object.keys(SUBJ).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;$(sel).appendChild(o)});
+});
+renderHeader();renderDays();renderSlots();renderHours();
+renderStudy();renderVocab();renderQuizHome();renderMistakes();renderSummaries();renderNotes();
+var _qp=new URLSearchParams(location.search).get("t");
+if(_qp&&["schedule","study","vocab","quiz","notes"].indexOf(_qp)>=0)setTab(_qp);
+
+/* ============ لوحة الأسماء ============ */
+const NB_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236eaad4a54fe";
+const NB_SHOW_ALL=false; /* true: تاب الأسماء يظهر لكل الناس | false: يظهر بس على موبايلك بعد ما تفتح الرابط بـ ?names=1 */
+function nbFetch(opt){
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
+ opt=opt||{};if(ctl)opt.signal=ctl.signal;
+ return fetch(NB_URL,opt).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http "+r.status);return r.json()},function(e){clearTimeout(tm);throw e});
+}
+function nbList(o){var l=o&&o.data&&o.data.names;return Array.isArray(l)?l:[]}
+function nbRegister(){
+ if(S.js("ss5:nbdone",false))return;
+ var u=S.js("ss5:user",null);if(!u||!u.n)return;
+ var entry={n:String(u.n).slice(0,40),t:Date.now()};
+ nbFetch().then(function(o){
+  var l=nbList(o);
+  l.push(entry);
+  if(l.length>2000)l=l.slice(l.length-2000);
+  return nbFetch({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-names",data:{names:l}})});
+ }).then(function(){S.jset("ss5:nbdone",true)}).catch(function(){/* الشبكة واقعة: التطبيق شغال عادي وهيحاول تاني المرة الجاية */});
+}
+function nbRender(l,note){
+ var box=$("#nblist");box.innerHTML="";
+ var arr=l.slice().sort(function(a,b){return (b.t||0)-(a.t||0)});
+ $("#nbcount").textContent=arr.length+" اسم";
+ if(!arr.length){var e=document.createElement("div");e.style.cssText="text-align:center;color:#6d7f7a;font-size:13px;padding:6px";e.textContent="لسه مفيش أسماء";box.appendChild(e)}
+ arr.forEach(function(x){
+  var r=document.createElement("div");r.className="nbrow";
+  var b=document.createElement("b");b.textContent=String(x.n||"");
+  var d=document.createElement("span");
+  try{d.textContent=new Date(x.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){d.textContent=""}
+  r.appendChild(b);r.appendChild(d);box.appendChild(r);
+ });
+ $("#nbstatus").textContent=note||"";
+}
+function nbLoad(){
+ var cached=S.js("ss5:nbcache",null);
+ $("#nbstatus").textContent="بحمّل...";
+ nbFetch().then(function(o){
+  var l=nbList(o);S.jset("ss5:nbcache",l);
+  nbRender(l,"اتحدّث دلوقتي");
+ }).catch(function(){
+  if(cached)nbRender(cached,"مفيش نت دلوقتي، ده آخر شكل اتحفظ عندك");
+  else nbRender([],"مقدرتش أحمّل القايمة، جرّب تاني بعد شوية");
+ });
+}
+(function nbInit(){
+ try{
+  if(/[?&]names=1/.test(location.search))S.jset("ss5:nbshow",true);
+  if(NB_SHOW_ALL||S.js("ss5:nbshow",false))$("#nbtab").style.display="flex";
+ }catch(e){}
+ $("#nbrefresh").onclick=nbLoad;
+ $$("nav button").forEach(function(b){if(b.dataset.tab==="names")b.addEventListener("click",nbLoad)});
+ var q=new URLSearchParams(location.search).get("t");
+ if(q==="names"&&$("#nbtab").style.display==="flex"){setTab("names");nbLoad()}
+})();
+
+const EN={
+"تطبيق محمد الشحات للمذاكرة":"Mohamed's Study App",
+"أهلاً بيك في تطبيق محمد الشحات للمذاكرة":"Welcome to Mohamed El-Shahat's Study App",
+"اكتب بياناتك مرة واحدة، وبعد كده التطبيق هيفتح بكلمة السر.":"Enter your details once. After that the app opens with your password.",
+"الاسم":"Name","اسمك":"Your name","رقم الموبايل":"Mobile number","كلمة السر":"Password",
+"4 حروف أو أرقام على الأقل":"At least 4 letters or numbers","ابدأ":"Start",
+"أنا صاحب التطبيق، افتح بكلمة السر":"I'm the app owner, open with my password",
+"اكتب كلمة السر عشان تفتح":"Type your password to open","افتح":"Open","أنا جديد، عاوز أسجل":"I'm new, I want to sign up",
+"كلمة السر":"Password",
+"يلا نبدأ":"Let's start","تالتة ثانوي":"Grade 12",
+"المتصفح مش بيحفظ. نزّل الملف وافتحه من كروم عشان كل حاجة تفضل محفوظة.":"This browser is not saving data. Download the file and open it in Chrome so everything stays saved.",
+"ساعات الأسبوع":"Weekly hours","تعديل الجدول":"Edit schedule","نزّل للتقويم":"Add to calendar","امسح علامات الأسبوع":"Clear this week's marks",
+"مؤقت المذاكرة":"Study timer","٢٥ دقيقة":"25 min","٥٠ دقيقة":"50 min","٥ استراحة":"5 min break",
+"اكتب الدقايق بنفسك":"Type the minutes yourself","عدد الدقايق":"Number of minutes","اضبط":"Set","تركيز":"Focus","تصفير":"Reset",
+"هدف النهاردة":"Today's goal","إحصائياتي":"My stats","أيام متواصلة":"Day streak","حصة الأسبوع":"Slots this week","دقيقة تركيز":"Focus minutes",
+"امتحاناتي":"My exams","باقي كام يوم":"Days left","لوحة الشرف":"Honor board","ضيف صاحبك بكود":"Add a friend with a code",
+"الصق الكود هنا":"Paste the code here","حفظ":"Save","شارك تقدمي":"Share my progress","لو حبيت":"Optional",
+"اكتب اسمك وطلّع كود، وابعته لمحمد على واتساب وهو يحطك في لوحة الشرف. الكود ده مش بيتبعت لوحده (اسمك بس بيتسجل في لوحة الأسماء).":"Type your name and generate a code, then send it to Mohamed on WhatsApp and he adds you to the honor board. The code is not sent automatically (only your name is recorded in the names board).",
+"طلّع الكود":"Get the code","كروت المراجعة":"Review cards",
+"كل كلمة بتفضل ترجعلك كل فترة لحد ما تثبت في دماغك.":"Each word comes back every so often until it sticks.",
+"ابدأ المراجعة":"Start review","كلمات الإنجليزي":"English words","اختبرني في الكلمات":"Quiz me on the words",
+"الأسئلة دي على الأساسيات. ابعتلي صور من كتابك وأنا أضيف أسئلة منه.":"These questions cover the basics. Send me pictures from your book and I will add questions from it.",
+"دفتر الأخطاء":"Mistakes notebook","كل سؤال غلطت فيه بيتحفظ هنا، تراجعه قبل الامتحان.":"Every question you got wrong is saved here to review before the exam.",
+"اختبرني في أخطائي":"Quiz me on my mistakes",
+"الملخصات: ابعتلي صورة الدرس أو المحاضرة على واتساب وأنا ألخصها وأحطها هنا في المادة بتاعتها.":"Summaries: send me a photo of the lesson on WhatsApp and I will summarize it and put it here under its subject.",
+"ابعتلي درس ألخصه":"Send me a lesson to summarize","أضف ملخص":"Add a summary","هيظهر للكل":"Visible to everyone",
+"المادة":"Subject","عنوان الملخص":"Summary title","مثلاً: التكاثر في النبات":"For example: Plant reproduction","الملخص":"Summary",
+"اكتب الملخص هنا. ابدأ السطر بـ - لو عايز نقط.":"Write the summary here. Start a line with - for bullet points.",
+"أي حد معاه التطبيق هيشوف الملخص ده واسمك عليه.":"Anyone with the app will see this summary with your name on it.",
+"انشر الملخص":"Publish summary","ملاحظاتي":"My notes","الملاحظة":"Note","اكتب أي حاجة عايز تفتكرها...":"Write anything you want to remember...","أضف ملاحظة":"Add note",
+"لوحة الأسماء":"Names board","كل واحد يفتح التطبيق ويكتب اسمه، اسمه بيظهر هنا. الأحدث فوق.":"Everyone who opens the app and enters a name shows up here. Newest first.",
+"حدّث القايمة":"Refresh list","كلمة السر لكل الأجهزة":"Password for all devices",
+"اعمل كلمة سر جديدة (٨ حروف أو أرقام على الأقل) وتشتغل على أي موبايل. نسخة مشفرة منها بس بتتحفظ أونلاين.":"Make a new password (at least 8 characters) that works on any phone. Only an encrypted copy is stored online.",
+"كلمة السر الحالية (لو كنت فعّلتها قبل كده)":"Current password (if you already activated one)","سيبها فاضية لو أول مرة":"Leave empty if this is the first time",
+"كلمة السر الجديدة":"New password","٨ على الأقل":"At least 8","فعّل لكل الأجهزة":"Activate for all devices","اقفل التطبيق على الجهاز ده":"Lock the app on this device",
+"الجدول":"Plan","مذاكرة":"Study","الكلمات":"Words","امتحانات":"Exams","ملخصات":"Notes","الأسماء":"Names","المجتمع":"Forum","حسابي":"Me",
+"تمام يا بطل، خطوة كمان وخلصت":"Nice one champ, one more step and you're done","شغل صح، كمّل كده":"Good work, keep going",
+"إنت النهاردة أحسن من امبارح":"You're better today than yesterday","كده الفرق بيبان":"You can see the difference now","دوس، إنت قدها":"Push on, you can do it",
+"المذاكرة بتتعب، بس بتفرق":"Studying is tiring, but it counts","حبة حبة والمنهج بيخلص":"Bit by bit the syllabus gets done","كل علامة بتقربك من هدفك":"Every tick brings you closer to your goal",
+"ثبّت كده، إنت ماشي صح":"Hold steady, you're on the right track","تعبك مش بيروح على الفاضي":"Your effort is never wasted","عاش يا وحش، كمّل":"Well done, keep going",
+"مفيش حاجة صعبة على اللي بيكرر":"Nothing is hard for the one who repeats","خلّيها عادة وهتبقى سهلة":"Make it a habit and it gets easy","اللي بيثبت بيوصل":"Whoever stays steady arrives",
+"إنت بتعمل حاجة كتير مش بيعملوها":"You're doing what many don't","خطوة صغيرة كل مرة، والنتيجة كبيرة":"A small step each time, a big result","برافو، فضل شوية وتخلص":"Bravo, a little more and you finish",
+"التركيز ده سلاحك":"Focus is your weapon","كمّل وأنا معاك":"Keep going, I'm with you","النجاح مجموع علامات زي دي":"Success is the sum of marks like these",
+"إنت بتكبر كل يوم":"You grow every day","طالما بدأت، خلّصها":"Since you started, finish it",
+"وصلّي على النبي ﷺ":"Send blessings upon the Prophet ﷺ","صلّي على النبي محمد ﷺ":"Send blessings upon the Prophet Muhammad ﷺ","اللهم صلّي وسلّم على نبينا محمد ﷺ":"O Allah, send peace and blessings upon our Prophet Muhammad ﷺ",
+"وصلّي على الحبيب ﷺ":"Send blessings upon the Beloved ﷺ","الصلاة على النبي ﷺ":"Blessings upon the Prophet ﷺ","صلّي على النبي وارتاح بالك ﷺ":"Send blessings upon the Prophet and ease your mind ﷺ",
+"أهلاً بيك":"Welcome","استخدم قالب جاهز":"Use a ready template",
+"ده تطبيق من عمل محمد الشحات. ابدأ جدولك: اضغط \"تعديل الجدول\" وزوّد حصصك يوم بيوم، أو ابدأ من قالب جاهز وعدّل عليه.":"This app was made by Mohamed El-Shahat. Start your schedule: tap \"Edit schedule\" and add your slots day by day, or start from a ready template and edit it.",
+"مفيش حصص في اليوم ده. اضغط \"تعديل الجدول\" وزوّد.":"No slots on this day. Tap \"Edit schedule\" and add some.",
+"دلوقتي":"Now","تحذف الحصة دي؟":"Delete this slot?","أضف حصة":"Add a slot","من":"From","لـ":"To","أضف":"Add","اتأكد من الوقت":"Check the time",
+"خلصت التعديل":"Done editing","تمسح كل علامات الأسبوع ده؟":"Clear all marks for this week?","الملف نزل. افتحه وهيضيف الحصص على تقويمك":"The file downloaded. Open it to add the slots to your calendar",
+"شغال":"Running","جاهز":"Ready","جلسة النهاردة":"session today","استراحة":"Break",
+"اكتب عدد دقايق صحيح من ١ لـ ٢٤٠":"Enter a whole number of minutes from 1 to 240","كمّل":"Resume","وقف":"Pause",
+"خلصت الجلسة":"Session finished","خد استراحة ٥ دقايق وبعدها نكمّل":"Take a 5 minute break, then we continue","خلصت الاستراحة، يلا نرجع نذاكر":"Break is over, let's get back to studying",
+"خلصت هدف النهاردة":"You hit today's goal",
+"أحد":"Sun","إتنين":"Mon","تلات":"Tue","أربع":"Wed","خميس":"Thu","جمعة":"Fri","سبت":"Sat",
+"السبت":"Saturday","الأحد":"Sunday","الإثنين":"Monday","الثلاثاء":"Tuesday","الأربعاء":"Wednesday","الخميس":"Thursday","الجمعة":"Friday",
+"عربي":"Arabic","كيمياء":"Chemistry","فيزياء":"Physics","أحياء":"Biology","إنجليزي":"English","مراجعة":"Review",
+"كلمة":"word","كارت مستني":"cards due","كله متظبط":"All caught up","الكل":"All","مجموعة":"Group",
+"خلصت الكروت! ارجع بكرة وهتلاقي مراجعة جديدة":"All cards done! Come back tomorrow for a new review","دوس تقلب الكارت":"Tap to flip the card",
+"مش عارف":"Don't know","صعب":"Hard","عرفتها":"Knew it","مفيش أسئلة لسه":"No questions yet","كامل! إنت جاهز في دي":"Perfect! You're ready for this one",
+"حلو، فضل شوية تثبيت":"Good, a bit more practice","عادي، الغلط بيعلم. راجع وأعيد":"It's okay, mistakes teach. Review and retry","جرّب تاني":"Try again","رجوع":"Back","التالي":"Next","ليه؟":"Why?",
+"فاضي":"Empty","دفتر الأخطاء فاضي. حلو!":"Mistakes notebook is empty. Nice!","أخطائي":"My mistakes","مفيش ملخصات لسه.":"No summaries yet.",
+"دي مجرد مثال على الشكل. ابعتلي الدرس وأنا ألخصه بنفس الطريقة.":"This is only an example of the look. Send me the lesson and I will summarize it the same way.",
+"مفيش ملاحظات لسه.":"No notes yet.","حذف":"Delete","عايز ألخص درس من كتابي":"I want to summarize a lesson from my book","مذاكرتي":"My study",
+"اتنسخ، الصقه في الشات معايا":"Copied, paste it in the chat with me","اكتب اسمك":"Write your name","اكتب عنوان للملخص":"Write a title for the summary",
+"الملخص قصير قوي، اكتب أكتر شوية":"The summary is too short, write a bit more","استنى شوية وجرّب تاني":"Wait a moment and try again","بنرفع الملخص...":"Publishing the summary...",
+"الملخص اتنشر وهيظهر للكل":"Summary published, everyone will see it","مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.":"Could not publish the summary. Check your internet and try again. What you wrote is still there.",
+"مشارك":"Member","فاضية":"Empty","لسه محدش فيها. ابعت الكود بتاعك لمحمد وهو هيضيفك.":"Nobody here yet. Send your code to Mohamed and he will add you.",
+"الكود مش مظبوط. خليه زي ما هو بالظبط.":"The code is not valid. Keep it exactly as it is.","الكود ناقص الاسم":"The code is missing the name","الاسم ده موجود بالفعل":"This name already exists","اتضاف للوحة الشرف":"Added to the honor board",
+"اكتب اسمك الأول":"Write your name first","ابعت السطر ده لمحمد على واتساب:":"Send this line to Mohamed on WhatsApp:","انسخ الكود":"Copy the code","الكود اتنسخ، ابعته لمحمد":"Code copied, send it to Mohamed",
+"نبّهني مع بداية كل حصة":"Notify me at the start of each slot","المتصفح ده مش بيدعم التنبيهات":"This browser does not support notifications","تمام، هنبهك طول ما التطبيق فاتح":"Okay, I will notify you while the app is open",
+"التنبيهات اتفعلت":"Notifications enabled","هقولك مع بداية كل حصة":"I will tell you at the start of each slot","التنبيهات متقفلين. تقدر تفتحهم من إعدادات الموقع في كروم.":"Notifications are blocked. You can enable them from the site settings in Chrome.",
+"اسم":"name","لسه مفيش أسماء":"No names yet","بحمّل...":"Loading...","اتحدّث دلوقتي":"Updated just now","مفيش نت دلوقتي، ده آخر شكل اتحفظ عندك":"No internet right now, this is the last saved version",
+"مقدرتش أحمّل القايمة، جرّب تاني بعد شوية":"Could not load the list, try again in a bit","مقدرتش أتأكد من كلمة السر دلوقتي":"Could not check the password right now",
+"كلمة السر غلط، جرّب تاني":"Wrong password, try again","حصلت مشكلة، جرّب تاني":"Something went wrong, try again","رقم الموبايل مش مظبوط":"The mobile number is not valid","كلمة السر 4 حروف على الأقل":"Password must be at least 4 characters",
+"سجّل الأول":"Sign up first","كلمة السر الجديدة ٨ حروف أو أرقام على الأقل":"The new password must be at least 8 characters","المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم":"This browser does not support encryption, open the app in Chrome",
+"تمام، كلمة السر دلوقتي شغالة على أي موبايل":"Done, the password now works on any phone","فيه كلمة سر متفعلة قبل كده، اكتب الحالية الأول":"A password is already activated, type the current one first",
+"كلمة السر الحالية غلط":"The current password is wrong","مفيش نت أو حصلت مشكلة، جرّب تاني":"No internet or something went wrong, try again",
+"اسمك بس بيتسجل في لوحة الأسماء. رقم الموبايل وكلمة السر بيتحفظوا على جهازك بس ومش بيتبعتوا لأي حد. بعد ما تفتح مرة، التطبيق بيفضل مفتوح على الجهاز ده. القفل ده بيمنع اللي يفتح التطبيق من غير كلمة السر، لكنه مش حماية زي موقع على النت.":"Only your name is recorded in the names board. Your mobile number and password stay on your device only and are never sent to anyone. After you open the app once, it stays open on this device. This lock stops anyone opening the app without the password, but it is not protection like a website.",
+"لو صاحب التطبيق فعّل كلمة السر لكل الأجهزة، نسخة مشفرة منها بس بتتحفظ أونلاين، مش الكلمة نفسها. لو نسيت كلمة السر: امسح بيانات الموقع للتطبيق من إعدادات كروم (هتخسر العلامات المحفوظة).":"If the app owner activated the password for all devices, only an encrypted copy is stored online, not the password itself. If you forget your password: clear the site data for the app in Chrome settings (you will lose saved marks).",
+"إجمالي اليوم":"Total today","ساعة":"hours","هدفك:":"Your goal:","· خلصت":"· done","حصص":"slots","حصة":"slot",
+"باقي":"left","عدّى":"Passed","يوم متواصل":"day streak","الصح:":"Correct:","من:":"By:","آخر اليوم، كمّل":"End of the day, keep going",
+"صباح الخير يا":"Good morning,","يلا نكمّل يا":"Let's keep going,","معنى «":"Meaning of \"","» إيه؟":"\"?","بدأت مادة":"Started","— يلا نبدأ":"- let's start","٥ دقايق تركيز وخلص حصة":"5 focused minutes finish a slot"
+};
+const EN_RULES=[
+ [/(\d{1,2}:\d{2}) ص(?![\u0600-\u06FF])/g,"$1 AM"],[/(\d{1,2}:\d{2}) م(?![\u0600-\u06FF])/g,"$1 PM"],
+ [/(\d+) من (\d+)/g,"$1 of $2"],
+ [/خلصت (\d+)% من الأسبوع/g,"$1% of the week done"],
+ [/(\d+) جلسة النهاردة/g,"$1 sessions today"],
+ [/(\d+) كلمة(?![\u0600-\u06FF])/g,"$1 words"],[/(\d+) كارت مستني/g,"$1 cards due"],
+ [/مجموعة (\d+)/g,"Group $1"],[/باقي (\d+) يوم/g,"$1 days left"],
+ [/(\d+) أسئلة/g,"$1 questions"],[/(\d+) حصص(?![\u0600-\u06FF])/g,"$1 slots"],[/(\d+) حصة(?![\u0600-\u06FF])/g,"$1 slot"],
+ [/([\d.]+) س(?![\u0600-\u06FF])/g,"$1 h"],[/(\d+) ساعة/g,"$1 h"],
+ [/خلصت (\d+) دقيقة تركيز! خد استراحة ٥ دقايق/g,"Done: $1 focus minutes! Take a 5 minute break"],
+ [/(\d+) دقيقة تركيز/g,"$1 focus min"],[/(\d+) يوم متواصل/g,"$1 day streak"],
+ [/(\d+) دقيقة(?![\u0600-\u06FF])/g,"$1 min"],
+ [/^سؤال (\d+)/g,"Question $1"],[/^كارت (\d+)/g,"Card $1"],[/^خلصت (\d+)/g,"Done $1"]
+];
+
+/* ============ لغة + مظهر ============ */
+var EN2={
+"المنتدى":"Forum","الفيديوهات":"Videos","اكتب في المنتدى":"Write in the forum","الكل هيشوف":"Everyone sees it","رسالتك":"Your message",
+"اكتب رسالتك هنا...":"Write your message here...","ابعت":"Send","حدّث المنتدى":"Refresh forum","لسه مفيش رسائل. كن أول واحد يكتب!":"No messages yet. Be the first to write!",
+"النشر في المنتدى مقفول دلوقتي.":"Posting in the forum is closed right now.","اكتب رسالة (٣ حروف على الأقل)":"Write a message (at least 3 characters)",
+"الرسالة اتبعتت":"Message sent","مقدرتش أبعت الرسالة. اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.":"Could not send the message. Check your internet and try again. What you wrote is still there.",
+"تحذف الرسالة دي؟":"Delete this message?","للمالك فقط":"Owner only","أضف فيديو":"Add a video","عنوان الفيديو":"Video title",
+"اسم الملف أو الرابط":"File name or link","مثلاً: video1.mp4 أو رابط يوتيوب":"For example: video1.mp4 or a YouTube link",
+"الملف لازم يتحط جنب index.html في GitHub بنفس الاسم بالظبط. أو الصق رابط يوتيوب أو رابط فيديو مباشر.":"Upload the file next to index.html on GitHub with exactly the same name. Or paste a YouTube link or a direct video link.",
+"انشر الفيديو":"Publish video","لسه مفيش فيديوهات.":"No videos yet.","شغّل":"Play","الفيديو ده مش بيشتغل. اتأكد إنه اترفع جنب index.html بنفس الاسم، أو إن الرابط شغال.":"This video does not play. Make sure it was uploaded next to index.html with the same name, or that the link works.",
+"افتح الرابط":"Open link","اكتب عنوان للفيديو":"Write a title for the video","اكتب اسم الملف أو الرابط":"Enter the file name or link",
+"الرابط أو الاسم مش مدعوم. استخدم رابط يوتيوب، أو رابط https لفيديو mp4/webm، أو اسم ملف زي video1.mp4":"Link or name not supported. Use a YouTube link, an https link to an mp4/webm video, or a file name like video1.mp4",
+"الفيديو اتنشر":"Video published","مقدرتش أنشر الفيديو، جرّب تاني.":"Could not publish the video, try again.","تحذف الفيديو ده؟":"Delete this video?",
+"ملف":"File","يوتيوب":"YouTube","رابط":"Link",
+"حدّث":"Refresh","بحمّل...":"Loading...","اتحدّث":"Updated","مفيش نت أو الخدمة واقفة دلوقتي":"No internet or the service is down right now",
+"الخدمة مشغولة النهاردة، جرّب بعد شوية":"The service is busy today, try again in a while","(آخر نسخة محفوظة)":"(last saved copy)",
+"الصورة والاسم":"Photo and name","غيّر الاسم":"Change name","اسمك الجديد":"Your new name","احفظ الاسم":"Save name","اتغير الاسم":"Name changed",
+"غيّر الصورة":"Change photo","امسح الصورة":"Remove photo","الصورة دي مش شغالة، جرّب صورة تانية":"This photo does not work, try another one","الصورة اتحفظت على جهازك":"Photo saved on your device",
+"الصورة بتتحفظ على جهازك بس ومش بتتبعت لأي حد.":"The photo is saved on your device only and is not sent to anyone.",
+"تقدمي":"My progress","جلسات تركيز":"Focus sessions","دقايق تركيز":"Focus minutes","أيام متواصلة":"Day streak","أيام ذاكرت فيها":"Days studied","حصص اتعلّم عليها":"Slots ticked",
+"كلمات اتراجعت":"Words reviewed","كلمات ثبتت":"Words mastered","أخطاء في الدفتر":"Mistakes saved","امتحانات سلّمتها":"Exams submitted","متوسط درجاتك":"Your average score",
+"الأرقام دي من استخدامك على الجهاز ده بس.":"These numbers come from your use on this device only.",
+"الإعدادات":"Settings","اللغة":"Language","الشكل":"Appearance","نهار":"Light","ليل":"Dark","تلقائي":"Auto",
+"وضع المالك":"Owner mode","اكتب كلمة سر المالك":"Type the owner password","افتح وضع المالك":"Unlock owner mode","اطلع من وضع المالك":"Exit owner mode",
+"إنت في وضع المالك. تقدر تضيف فيديوهات وتعمل امتحانات وتتحكم في الإعدادات.":"You are in owner mode. You can add videos, create exams and control the settings.",
+"مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).":"No owner password is active yet. Activate it from the Password for all devices card in the Names tab (open the app with ?names=1).",
+"كلمة سر المالك غلط":"Wrong owner password","وضع المالك اتفتح":"Owner mode unlocked","وضع المالك اتقفل":"Owner mode closed",
+"تحكم المالك":"Owner controls","المنتدى شغال":"Forum is on","الناس تقدر تكتب في المنتدى":"People can post in the forum","الفيديوهات شغالة":"Videos are on","الامتحانات شغالة":"Exams are on",
+"احفظ الإعدادات للكل":"Save settings for everyone","الإعدادات اتحفظت للكل":"Settings saved for everyone","مقدرتش أحفظ الإعدادات، جرّب تاني.":"Could not save the settings, try again.",
+"الإعدادات دي بتتطبق على كل اللي معاهم التطبيق.":"These settings apply to everyone who has the app.",
+"أنشئ امتحان جديد":"Create a new exam","امتحانات المعلم":"Teacher exams","لسه مفيش امتحانات.":"No exams yet.","عنوان الامتحان":"Exam title","أضف سؤال":"Add a question",
+"السؤال":"Question","الاختيار":"Option","الإجابة الصح":"Correct answer","انشر الامتحان":"Publish exam","احذف السؤال":"Remove question",
+"اكتب عنوان للامتحان":"Write a title for the exam","أضف سؤال واحد على الأقل":"Add at least one question","اكتب نص كل سؤال":"Write the text of every question",
+"كل سؤال محتاج اختيارين على الأقل":"Every question needs at least two options","اختار الإجابة الصح لكل سؤال":"Pick the correct answer for every question","الإجابة الصح لازم تبقى مكتوبة":"The correct answer must have text",
+"الامتحان اتنشر":"Exam published","مقدرتش أنشر الامتحان، جرّب تاني.":"Could not publish the exam, try again.","تحذف الامتحان ده؟":"Delete this exam?",
+"سلّم الامتحان":"Submit exam","فيه أسئلة لسه مجاوبتهاش. تسلّم كده؟":"Some questions are unanswered. Submit anyway?","الإجابات هتظهر أول ما تسلّم.":"Answers appear as soon as you submit.",
+"افتح التطبيق من كروم عشان تقدر تمتحن":"Open the app in Chrome to take the exam","درجتك":"Your score","إجابتك":"Your answer","الإجابة الصح هي":"The correct answer is","تمام":"Correct","غلط":"Wrong","اتسلّم":"Submitted",
+"رجوع للامتحانات":"Back to exams","سؤال":"Question","امتحان":"Exam","من":"From","بواسطة":"By",
+"أسئلة":"questions","بقلم":"by"
+};
+Object.assign(EN,EN2);
+var LANG=S.get("ss5:lang")==="en"?"en":"ar";
+var THEME=S.get("ss5:theme")||"light";
+var AR_RE=/[\u0600-\u06FF]/;
+var PH=Object.keys(EN).filter(function(k){return k.length>=5}).sort(function(a,b){return b.length-a.length});
+function T(s){
+ if(LANG!=="en"||!s||!AR_RE.test(s))return s;
+ var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];
+ if(Object.prototype.hasOwnProperty.call(EN,core))return m[1]+EN[core]+m[3];
+ var r=core;
+ EN_RULES.forEach(function(x){r=r.replace(x[0],x[1])});
+ for(var i=0;i<PH.length&&AR_RE.test(r);i++){var k=PH[i];if(r.indexOf(k)>=0)r=r.split(k).join(EN[k])}
+ return m[1]+r+m[3];
+}
+var TR_NODES=new Set(),TR_ORIG=new WeakMap(),TR_VAL=new WeakMap(),TR_OBS=null;
+var TR_ATTRS=["placeholder","aria-label","title","alt"];
+function trSkip(n){var p=n.nodeType===3?n.parentNode:n;return !p||!p.closest||!!p.closest("[data-notr],script,style")}
+function trText(n){
+ var v=n.nodeValue;if(!AR_RE.test(v)&&!TR_ORIG.has(n))return;
+ if(trSkip(n))return;
+ if(TR_ORIG.has(n)&&v===TR_VAL.get(n))return;
+ TR_ORIG.set(n,v);var t=T(v);TR_VAL.set(n,t);TR_NODES.add(n);
+ if(t!==v)n.nodeValue=t;
+}
+function trEl(el){
+ if(el.nodeType!==1||trSkip(el))return;
+ TR_ATTRS.forEach(function(a){
+  var v=el.getAttribute&&el.getAttribute(a);
+  if(v&&AR_RE.test(v)){if(!el.hasAttribute("data-o-"+a))el.setAttribute("data-o-"+a,v);var t=T(el.getAttribute("data-o-"+a));if(t!==v)el.setAttribute(a,t)}
+ });
+}
+function trTree(root){
+ if(root.nodeType===3){trText(root);return}
+ if(root.nodeType!==1)return;
+ trEl(root);
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,null),n;
+ while((n=w.nextNode())){if(n.nodeType===3)trText(n);else trEl(n)}
+}
+function trStart(){
+ trTree(document.body);
+ if(TR_OBS)return;
+ TR_OBS=new MutationObserver(function(ms){
+  ms.forEach(function(m){
+   if(m.type==="childList")m.addedNodes.forEach(trTree);
+   else if(m.type==="characterData")trText(m.target);
+   else if(m.type==="attributes"){
+    var a=m.attributeName,el=m.target;
+    if(el.hasAttribute("data-o-"+a)&&el.getAttribute(a)===T(el.getAttribute("data-o-"+a)))return;
+    el.removeAttribute("data-o-"+a);trEl(el);
+   }
+  });
+ });
+ TR_OBS.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS});
+}
+function trStop(){
+ if(TR_OBS){TR_OBS.disconnect();TR_OBS=null}
+ TR_NODES.forEach(function(n){var o=TR_ORIG.get(n);if(o!==undefined&&n.isConnected&&n.nodeValue===TR_VAL.get(n))n.nodeValue=o});
+ TR_NODES.clear();
+ TR_ATTRS.forEach(function(a){$$("[data-o-"+a+"]").forEach(function(el){el.setAttribute(a,el.getAttribute("data-o-"+a));el.removeAttribute("data-o-"+a)})});
+}
+var _alert=window.alert.bind(window),_confirm=window.confirm.bind(window);
+window.alert=function(m){return _alert(T(String(m)))};
+window.confirm=function(m){return _confirm(T(String(m)))};
+function applyLang(){
+ var en=LANG==="en";
+ document.documentElement.lang=en?"en":"ar";document.documentElement.dir=en?"ltr":"rtl";
+ document.title=en?"Mohamed El-Shahat Study App":"تطبيق محمد الشحات للمذاكرة";
+ trStop();if(en)trStart();
+}
+function applyTheme(){
+ var dark=THEME==="dark"||(THEME==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+ document.documentElement.classList.toggle("dark",dark);
+ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0b1a16":"#0b3b30");
+}
+function setLang(l){LANG=l==="en"?"en":"ar";S.set("ss5:lang",LANG);applyLang();renderMe();renderHeader();renderVideosList();renderForumCached();renderExList()}
+function setTheme(t){THEME=t;S.set("ss5:theme",t);applyTheme();renderMe()}
+applyTheme();
+
+/* ============ مخزن مشترك ============ */
+var API_BASE="https://api.restful-api.dev/objects/";
+var IDS={forum:"ff808181a2289a8e01a237737b7658a4",videos:"ff808181a2289a8e01a237737cd658a5",exams:"ff808181a2289a8e01a237737e3e58a6",cfg:"ff808181a2289a8e01a237737f9558a7"};
+function sKey(k){return "ss5:c:"+k}
+function sFetch(k,opt){
+ opt=opt||{};
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
+ if(ctl)opt.signal=ctl.signal;
+ return fetch(API_BASE+IDS[k],opt).then(function(r){clearTimeout(tm);if(!r.ok){var e=new Error("http");e.status=r.status;throw e}return r.json()},function(e){clearTimeout(tm);throw e});
+}
+function sCached(k){var c=S.js(sKey(k),null);return c&&c.d?c.d:null}
+function sGet(k,force){
+ var c=S.js(sKey(k),null);
+ if(!force&&c&&c.d&&Date.now()-c.t<120000)return Promise.resolve(c.d);
+ return sFetch(k).then(function(o){var d=(o&&o.data)||{};S.jset(sKey(k),{t:Date.now(),d:d});return d});
+}
+function sUpdate(k,fn){
+ return sFetch(k).then(function(o){
+  var nd=fn((o&&o.data)||{});
+  return sFetch(k,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-"+k,data:nd})}).then(function(){S.jset(sKey(k),{t:Date.now(),d:nd});return nd});
+ });
+}
+function errMsg(e){return e&&e.status===429?"الخدمة مشغولة النهاردة، جرّب بعد شوية":"مفيش نت أو الخدمة واقفة دلوقتي"}
+function dstr(d){
+ try{var x=new Date(d);if(isNaN(x))return "";return x.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}
+}
+function mkErr(id,msg,ok){var e=$(id);e.textContent=msg;e.className="mserr"+(ok?" ok":"");e.style.display="block"}
+function elx(tag,cls,txt,notr){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(notr)e.setAttribute("data-notr","1");return e}
+function lastTime(key,ms){var t=+S.get(key)||0;if(Date.now()-t<ms)return false;S.set(key,String(Date.now()));return true}
+
+/* ============ المالك والإعدادات ============ */
+function isOwner(){return S.get("ss5:owner")==="1"}
+var CFG_DEF={forum:true,post:true,videos:true,exams:true};
+function cfg(){var d=sCached("cfg");var c=(d&&d.cfg)||{};return Object.assign({},CFG_DEF,c)}
+function applyCfg(){
+ var o=isOwner(),c=cfg();
+ var fv=c.forum||o,vv=c.videos||o;
+ $("#csub-forum").style.display=fv?"":"none";$("#csub-videos").style.display=vv?"":"none";
+ var tab=$$("nav button").filter(function(b){return b.dataset.tab==="comm"})[0];
+ if(tab)tab.style.display=(fv||vv)?"":"none";
+ if(!fv&&vv)commSub("videos");else if(fv&&!vv)commSub("forum");
+ $("#exbox").style.display=(c.exams||o)?"":"none";
+ var canPost=c.post||o;
+ $("#fcompose").style.display=canPost?"":"none";$("#fclosed").style.display=canPost?"none":"block";
+ $$(".ownerbox").forEach(function(x){x.style.display=o?"block":"none"});
+ if(o||/[?&]names=1/.test(location.search)||S.js("ss5:nbshow",false))$("#nbtab").style.display="flex";
+ $("#cfgforum").checked=!!c.forum;$("#cfgpost").checked=!!c.post;$("#cfgvideos").checked=!!c.videos;$("#cfgexams").checked=!!c.exams;
+}
+function loadCfg(){
+ var c=S.js(sKey("cfg"),null);
+ if(!c||Date.now()-c.t>600000)sGet("cfg",true).then(applyCfg).catch(function(){});
+}
+function setOwner(v){
+ if(v)S.set("ss5:owner","1");else S.del("ss5:owner");
+ applyCfg();renderMe();renderVideosList();renderForumCached();renderExList();
+}
+$("#oopen").onclick=function(){
+ var pw=$("#opw").value;if(!pw)return;
+ if(!window.crypto||!crypto.subtle){mkErr("#oerr","المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");return}
+ var b=$("#oopen");b.disabled=true;
+ authGet().then(function(w){
+  if(!w){mkErr("#oerr","مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).");return}
+  return authCheck(pw,w).then(function(ok){
+   if(ok){$("#opw").value="";setOwner(true);showToast("وضع المالك اتفتح")}
+   else mkErr("#oerr","كلمة سر المالك غلط");
+  });
+ }).catch(function(e){mkErr("#oerr",errMsg(e))}).then(function(){b.disabled=false});
+};
+$("#oexit").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
+$("#cfgsave").onclick=function(){
+ if(!isOwner())return;
+ var nc={forum:$("#cfgforum").checked,post:$("#cfgpost").checked,videos:$("#cfgvideos").checked,exams:$("#cfgexams").checked};
+ var b=$("#cfgsave");b.disabled=true;
+ sUpdate("cfg",function(){return {cfg:nc}}).then(function(){applyCfg();mkErr("#cfgerr","الإعدادات اتحفظت للكل",true)}).catch(function(){mkErr("#cfgerr","مقدرتش أحفظ الإعدادات، جرّب تاني.")}).then(function(){b.disabled=false});
+};
+
+/* ============ المنتدى ============ */
+function commSub(s){
+ $("#c-forum").style.display=s==="forum"?"block":"none";$("#c-videos").style.display=s==="videos"?"block":"none";
+ $("#csub-forum").classList.toggle("on",s==="forum");$("#csub-videos").classList.toggle("on",s==="videos");
+ if(s==="forum")loadForum();else loadVideos();
+}
+$("#csub-forum").onclick=function(){commSub("forum")};
+$("#csub-videos").onclick=function(){commSub("videos")};
+var FSTAT="";
+function renderForum(items,note){
+ var box=$("#flist");box.innerHTML="";
+ var arr=(Array.isArray(items)?items:[]).slice().sort(function(a,b){return (Date.parse(b.d)||0)-(Date.parse(a.d)||0)});
+ if(!arr.length)box.appendChild(elx("div","card empty","لسه مفيش رسائل. كن أول واحد يكتب!"));
+ arr.forEach(function(p){
+  var c=elx("div","card post");
+  var h=elx("div","ph");h.appendChild(elx("b","",String(p.n||"").slice(0,40),1));h.appendChild(elx("span","",dstr(p.d)));
+  c.appendChild(h);c.appendChild(elx("div","pt",String(p.t||"").slice(0,500),1));
+  if(isOwner()){var x=elx("button","del","×");x.title="حذف";x.onclick=function(){delPost(p.id)};c.appendChild(x)}
+  box.appendChild(c);
+ });
+ $("#fstatus").textContent=note||"";
+}
+function renderForumCached(){var d=sCached("forum");renderForum(d?d.items:[],FSTAT)}
+function loadForum(force){
+ $("#fstatus").textContent="بحمّل...";
+ sGet("forum",force).then(function(d){FSTAT="اتحدّث";renderForum(d.items,FSTAT)}).catch(function(e){
+  var c=sCached("forum");FSTAT=errMsg(e)+(c?" (آخر نسخة محفوظة)":"");renderForum(c?c.items:[],FSTAT);
+ });
+}
+$("#frefresh").onclick=function(){loadForum(true)};
+$("#fsend").onclick=function(){
+ var name=$("#fname").value.trim().slice(0,40),text=$("#ftext").value.trim().slice(0,500);
+ if(!name)return mkErr("#ferr","اكتب اسمك");
+ if(text.length<3)return mkErr("#ferr","اكتب رسالة (٣ حروف على الأقل)");
+ if(!isOwner()&&!cfg().post)return mkErr("#ferr","النشر في المنتدى مقفول دلوقتي.");
+ if(Date.now()-(+S.get("ss5:lastpost")||0)<20000)return mkErr("#ferr","استنى شوية وجرّب تاني");
+ $("#ferr").style.display="none";
+ var b=$("#fsend");b.disabled=true;
+ var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),n:name,t:text,d:new Date().toISOString()};
+ sUpdate("forum",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>500)l=l.slice(l.length-500);return {items:l}}).then(function(nd){
+  S.set("ss5:lastpost",String(Date.now()));$("#ftext").value="";FSTAT="اتحدّث";renderForum(nd.items,FSTAT);showToast("الرسالة اتبعتت");
+ }).catch(function(){mkErr("#ferr","مقدرتش أبعت الرسالة. اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.")}).then(function(){b.disabled=false});
+};
+function delPost(id){
+ if(!isOwner()||!confirm("تحذف الرسالة دي؟"))return;
+ sUpdate("forum",function(d){return {items:(d.items||[]).filter(function(x){return x.id!==id})}}).then(function(nd){renderForum(nd.items,FSTAT)}).catch(function(e){$("#fstatus").textContent=errMsg(e)});
+}
+
+/* ============ الفيديوهات ============ */
+function parseVideo(v){
+ v=String(v||"").trim();
+ var y=v.match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+ if(y)return {k:"yt",v:y[1]};
+ if(/^https:\/\/[^\s"'<>]+\.(mp4|webm|mov|m4v|ogv|ogg)(\?[^\s"'<>]*)?$/i.test(v))return {k:"url",v:v};
+ if(/^[A-Za-z0-9_\-. ()\u0600-\u06FF]+\.(mp4|webm|mov|m4v|ogv|ogg)$/i.test(v)&&v.indexOf("..")<0)return {k:"file",v:v};
+ return null;
+}
+function vidSrc(x){return x.k==="file"?encodeURI(x.v):x.v}
+function playVideo(x,host){
+ host.innerHTML="";host.classList.add("playing");
+ if(x.k==="yt"){
+  var f=document.createElement("iframe");
+  f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(x.v)+"?rel=0&playsinline=1&autoplay=1";
+  f.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen");
+  f.setAttribute("allowfullscreen","");f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("title","video");
+  host.appendChild(f);
+ }else{
+  var v=document.createElement("video");v.controls=true;v.playsInline=true;v.autoplay=true;v.preload="metadata";v.src=vidSrc(x);
+  v.onerror=function(){host.innerHTML="";host.classList.remove("playing");host.appendChild(elx("div","vmsg","الفيديو ده مش بيشتغل. اتأكد إنه اترفع جنب index.html بنفس الاسم، أو إن الرابط شغال."));if(x.k==="url"){var a=elx("a","btn ghost sm","افتح الرابط");a.href=x.v;a.target="_blank";a.rel="noopener noreferrer";host.appendChild(a)}};
+  host.appendChild(v);
+ }
+}
+function renderVideos(items,note){
+ var box=$("#vidlist");box.innerHTML="";
+ var arr=(Array.isArray(items)?items:[]).slice().sort(function(a,b){return (Date.parse(b.d)||0)-(Date.parse(a.d)||0)});
+ if(!arr.length)box.appendChild(elx("div","card empty","لسه مفيش فيديوهات."));
+ arr.forEach(function(it){
+  var x=parseVideo(it.k==="yt"?"https://youtu.be/"+it.v:it.v);if(!x)return;
+  var c=elx("div","card vid");
+  var h=elx("div","h2");h.appendChild(elx("span","",String(it.t||"").slice(0,100),1));
+  h.appendChild(elx("small","",x.k==="file"?"ملف":x.k==="yt"?"يوتيوب":"رابط"));
+  c.appendChild(h);
+  var host=elx("div","vhost");
+  var pb=elx("button","vplay","شغّل");pb.onclick=function(){playVideo(x,host)};host.appendChild(pb);
+  c.appendChild(host);
+  if(isOwner()){var d=elx("button","btn ghost sm","حذف");d.style.marginTop="8px";d.onclick=function(){delVideo(it.id)};c.appendChild(d)}
+  box.appendChild(c);
+ });
+ $("#vstatus").textContent=note||"";
+}
+var VSTAT="";
+function renderVideosList(){var d=sCached("videos");renderVideos(d?d.items:[],VSTAT)}
+function loadVideos(force){
+ $("#vstatus").textContent="بحمّل...";
+ sGet("videos",force).then(function(d){VSTAT="اتحدّث";renderVideos(d.items,VSTAT)}).catch(function(e){
+  var c=sCached("videos");VSTAT=errMsg(e)+(c?" (آخر نسخة محفوظة)":"");renderVideos(c?c.items:[],VSTAT);
+ });
+}
+$("#vrefresh").onclick=function(){loadVideos(true)};
+$("#vsend").onclick=function(){
+ if(!isOwner())return;
+ var t=$("#vtitle").value.trim().slice(0,100),raw=$("#vsrc").value.trim();
+ if(t.length<2)return mkErr("#verr","اكتب عنوان للفيديو");
+ if(!raw)return mkErr("#verr","اكتب اسم الملف أو الرابط");
+ var x=parseVideo(raw);
+ if(!x)return mkErr("#verr","الرابط أو الاسم مش مدعوم. استخدم رابط يوتيوب، أو رابط https لفيديو mp4/webm، أو اسم ملف زي video1.mp4");
+ $("#verr").style.display="none";
+ var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),t:t,k:x.k,v:x.v,d:new Date().toISOString()};
+ if(x.k==="yt")item.v=x.v;
+ var b=$("#vsend");b.disabled=true;
+ sUpdate("videos",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>200)l=l.slice(l.length-200);return {items:l}}).then(function(nd){
+  $("#vtitle").value="";$("#vsrc").value="";VSTAT="اتحدّث";renderVideos(nd.items,VSTAT);mkErr("#verr","الفيديو اتنشر",true);
+ }).catch(function(){mkErr("#verr","مقدرتش أنشر الفيديو، جرّب تاني.")}).then(function(){b.disabled=false});
+};
+function delVideo(id){
+ if(!isOwner()||!confirm("تحذف الفيديو ده؟"))return;
+ sUpdate("videos",function(d){return {items:(d.items||[]).filter(function(x){return x.id!==id})}}).then(function(nd){renderVideos(nd.items,VSTAT)}).catch(function(e){$("#vstatus").textContent=errMsg(e)});
+}
+
+/* ============ امتحانات المعلم ============ */
+function hAns(id,qi,oi){
+ var enc=new TextEncoder().encode(id+"|"+qi+"|"+oi+"|stadyapp");
+ return crypto.subtle.digest("SHA-256",enc).then(function(b){var a=new Uint8Array(b),h="";for(var i=0;i<8;i++)h+=("0"+a[i].toString(16)).slice(-2);return h});
+}
+function exRes(id){return S.js("ss5:exres:"+id,null)}
+var EXSTAT="";
+function renderExList(){
+ var d=sCached("exams"),box=$("#exlist");box.innerHTML="";
+ var arr=(d&&Array.isArray(d.items)?d.items:[]).slice().sort(function(a,b){return (Date.parse(b.d)||0)-(Date.parse(a.d)||0)});
+ $("#excount").textContent=arr.length?String(arr.length):"";
+ if(!arr.length)box.appendChild(elx("div","empty","لسه مفيش امتحانات."));
+ arr.forEach(function(ex){
+  var r=exRes(ex.id);
+  var el=elx("div","subjcard");
+  var col=SUBJ[ex.s]||"#0f6b4f";
+  var dot=elx("div","dot",ICON[ex.s]||"?");dot.style.background=col+"22";dot.style.color=col;
+  var t=elx("div","t");t.appendChild(elx("span","",String(ex.title||"").slice(0,100),1));
+  var n=elx("div","n");n.appendChild(document.createTextNode(String((ex.qs||[]).length)+" أسئلة"));
+  if(ex.by){n.appendChild(document.createTextNode(" · بقلم "));n.appendChild(elx("span","",String(ex.by).slice(0,40),1))}
+  t.appendChild(n);
+  el.appendChild(dot);el.appendChild(t);
+  if(r){var s=elx("span","exdone",r.score+"/"+r.n);el.appendChild(s)}
+  else{var ar2=elx("span","","‹");ar2.style.cssText="color:#9bb;font-size:20px";el.appendChild(ar2)}
+  el.onclick=function(){openExam(ex)};
+  box.appendChild(el);
+  if(isOwner()){var dl=elx("button","btn ghost sm","حذف");dl.style.cssText="margin:-3px 0 9px";dl.onclick=function(){delExam(ex.id)};box.appendChild(dl)}
+ });
+ $("#exstatus").textContent=EXSTAT;
+}
+function loadExams(force){
+ $("#exstatus").textContent="بحمّل...";
+ sGet("exams",force).then(function(){EXSTAT="اتحدّث";renderExList()}).catch(function(e){var c=sCached("exams");EXSTAT=errMsg(e)+(c?" (آخر نسخة محفوظة)":"");renderExList()});
+}
+$("#exrefresh").onclick=function(){loadExams(true)};
+function delExam(id){
+ if(!isOwner()||!confirm("تحذف الامتحان ده؟"))return;
+ sUpdate("exams",function(d){return {items:(d.items||[]).filter(function(x){return x.id!==id})}}).then(function(){renderExList()}).catch(function(e){$("#exstatus").textContent=errMsg(e)});
+}
+function exClose(){$("#exrun").style.display="none";$("#exrun").innerHTML="";$("#qhome").style.display="";renderExList();window.scrollTo({top:0})}
+function exHead(ex){
+ var b=elx("button","btn ghost sm","رجوع للامتحانات");b.onclick=exClose;b.style.marginBottom="10px";
+ var h=elx("div","card");var t=elx("div","h2");t.appendChild(elx("span","",String(ex.title||"").slice(0,100),1));t.appendChild(elx("small","",ex.s||""));h.appendChild(t);
+ var w=document.createDocumentFragment();w.appendChild(b);w.appendChild(h);return w;
+}
+function openExam(ex){
+ var run=$("#exrun");run.innerHTML="";$("#qhome").style.display="none";run.style.display="block";
+ run.appendChild(exHead(ex));
+ var r=exRes(ex.id);
+ if(r)return showExResult(ex,r,run);
+ if(!window.crypto||!crypto.subtle){run.appendChild(elx("div","note","افتح التطبيق من كروم عشان تقدر تمتحن"));return}
+ run.appendChild(elx("div","note","الإجابات هتظهر أول ما تسلّم."));
+ var ans=[];
+ (ex.qs||[]).forEach(function(q,qi){
+  var c=elx("div","card");
+  c.appendChild(elx("div","qmeta","سؤال "+(qi+1)+" / "+ex.qs.length));
+  c.appendChild(elx("div","qtext",String(q.q||""),1));
+  var btns=[];
+  (q.o||[]).forEach(function(o,oi){
+   var b=elx("button","opt",String(o),1);
+   b.onclick=function(){ans[qi]=oi;btns.forEach(function(x,i){x.classList.toggle("sel",i===oi)})};
+   btns.push(b);c.appendChild(b);
+  });
+  run.appendChild(c);
+ });
+ var sb=elx("button","btn wide","سلّم الامتحان");
+ sb.onclick=function(){
+  var un=0;for(var i=0;i<ex.qs.length;i++)if(ans[i]==null)un++;
+  if(un&&!confirm("فيه أسئلة لسه مجاوبتهاش. تسلّم كده؟"))return;
+  sb.disabled=true;
+  gradeExam(ex,ans).then(function(r){S.jset("ss5:exres:"+ex.id,r);run.innerHTML="";run.appendChild(exHead(ex));showExResult(ex,r,run);window.scrollTo({top:0});renderExList()}).catch(function(){sb.disabled=false;alert("حصلت مشكلة، جرّب تاني")});
+ };
+ run.appendChild(sb);
+}
+function gradeExam(ex,ans){
+ return Promise.all((ex.qs||[]).map(function(q,qi){
+  return Promise.all((q.o||[]).map(function(_,oi){return hAns(ex.id,qi,oi)})).then(function(hs){return hs.indexOf(q.a)});
+ })).then(function(keys){
+  var score=0;keys.forEach(function(k,i){if(ans[i]!=null&&ans[i]===k)score++});
+  var A=[];for(var i=0;i<ex.qs.length;i++)A.push(ans[i]==null?-1:ans[i]);
+ return {score:score,n:ex.qs.length,ans:A,keys:keys,t:Date.now()};
+ });
+}
+function showExResult(ex,r,run){
+ var sc=elx("div","card score");sc.appendChild(elx("div","msg","درجتك"));sc.appendChild(elx("div","big",r.score+" / "+r.n));run.appendChild(sc);
+ (ex.qs||[]).forEach(function(q,qi){
+  var c=elx("div","card");
+  c.appendChild(elx("div","qmeta","سؤال "+(qi+1)+" / "+ex.qs.length));
+  c.appendChild(elx("div","qtext",String(q.q||""),1));
+  var key=r.keys?r.keys[qi]:-1,ch=r.ans?r.ans[qi]:-1;
+  (q.o||[]).forEach(function(o,oi){
+   var b=elx("button","opt"+(oi===key?" ok":(oi===ch?" bad":"")),String(o),1);b.disabled=true;c.appendChild(b);
+  });
+  run.appendChild(c);
+ });
+}
+/* إنشاء امتحان (المالك) */
+var QB=[];
+function addQBlock(){
+ if(QB.length>=30)return;
+ var wrap=elx("div","card qblock");
+ var q=document.createElement("textarea");q.rows=2;q.maxLength=300;q.placeholder="السؤال";
+ wrap.appendChild(q);
+ var gname="cor"+Date.now()+QB.length,opts=[],radios=[];
+ for(var i=0;i<4;i++){
+  var row=elx("div","orow");
+  var rd=document.createElement("input");rd.type="radio";rd.name=gname;rd.value=String(i);rd.className="rad";rd.setAttribute("aria-label","الإجابة الصح");
+  var inp=document.createElement("input");inp.maxLength=150;inp.placeholder="الاختيار "+(i+1);
+  row.appendChild(rd);row.appendChild(inp);wrap.appendChild(row);opts.push(inp);radios.push(rd);
+ }
+ var rm=elx("button","btn ghost sm","احذف السؤال");rm.style.marginTop="6px";
+ var blk={el:wrap,q:q,opts:opts,radios:radios};
+ rm.onclick=function(){QB=QB.filter(function(x){return x!==blk});wrap.remove()};
+ wrap.appendChild(rm);QB.push(blk);$("#exqs").appendChild(wrap);
+}
+$("#exnew").onclick=function(){var f=$("#exform");var open=f.style.display==="none";f.style.display=open?"block":"none";if(open&&!QB.length)addQBlock()};
+$("#exaddq").onclick=addQBlock;
+$("#expub").onclick=function(){
+ if(!isOwner())return;
+ var title=$("#extitle").value.trim().slice(0,100);
+ if(title.length<3)return mkErr("#exerr","اكتب عنوان للامتحان");
+ if(!QB.length)return mkErr("#exerr","أضف سؤال واحد على الأقل");
+ var qs=[];
+ for(var i=0;i<QB.length;i++){
+  var b=QB[i],qt=b.q.value.trim();
+  if(qt.length<2)return mkErr("#exerr","اكتب نص كل سؤال");
+  var o=[],ci=-1,sel=-1;
+  b.radios.forEach(function(r,k){if(r.checked)sel=k});
+  if(sel<0)return mkErr("#exerr","اختار الإجابة الصح لكل سؤال");
+  for(var k=0;k<4;k++){
+   var tx=b.opts[k].value.trim();
+   if(tx){o.push(tx);if(k===sel)ci=o.length-1}
+   else if(k===sel)return mkErr("#exerr","الإجابة الصح لازم تبقى مكتوبة");
+  }
+  if(o.length<2)return mkErr("#exerr","كل سؤال محتاج اختيارين على الأقل");
+  qs.push({q:qt,o:o,ci:ci});
+ }
+ if(!window.crypto||!crypto.subtle)return mkErr("#exerr","افتح التطبيق من كروم عشان تقدر تمتحن");
+ $("#exerr").style.display="none";
+ var id=String(Date.now());
+ var btn=$("#expub");btn.disabled=true;
+ Promise.all(qs.map(function(q,qi){return hAns(id,qi,q.ci).then(function(h){return {q:q.q,o:q.o,a:h}})})).then(function(fq){
+  var u=S.js("ss5:user",null);
+  var item={id:id,title:title,s:$("#exsubj").value,by:(u&&u.n)||"",d:new Date().toISOString(),qs:fq};
+  return sUpdate("exams",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>60)l=l.slice(l.length-60);return {items:l}});
+ }).then(function(){
+  $("#extitle").value="";$("#exqs").innerHTML="";QB=[];$("#exform").style.display="none";EXSTAT="اتحدّث";renderExList();showToast("الامتحان اتنشر");
+ }).catch(function(){mkErr("#exerr","مقدرتش أنشر الامتحان، جرّب تاني.")}).then(function(){btn.disabled=false});
+};
+
+/* ============ حسابي ============ */
+function progress(){
+ var sess=0,tick=0,min=0,days=0;
+ try{for(var i=0;i<localStorage.length;i++){
+  var k=localStorage.key(i);
+  if(k.indexOf("ss5:sess:")===0)sess+=(+localStorage.getItem(k)||0);
+  else if(k.indexOf("ss5:d:")===0){var v=JSON.parse(localStorage.getItem(k));if(v&&(v.t>0||v.m>0)){days++;min+=v.m||0;tick+=v.t||0}}
+ }}catch(e){}
+ var st=srs(),reviewed=0,mastered=0;
+ Object.keys(st).forEach(function(w){reviewed++;if(st[w]&&st[w].box>=4)mastered++});
+ var ex=0,sum=0,cnt=0;
+ try{for(var j=0;j<localStorage.length;j++){var kk=localStorage.key(j);if(kk.indexOf("ss5:exres:")===0){var r=JSON.parse(localStorage.getItem(kk));if(r&&r.n){cnt++;sum+=r.score/r.n}}}}catch(e){}
+ return {sess:sess,tick:tick,min:Math.round(min),days:days,reviewed:reviewed,mastered:mastered,mist:S.js("ss5:mistakes",[]).length,exams:cnt,avg:cnt?Math.round(sum/cnt*100):null,streak:streak()};
+}
+function renderMe(){
+ var u=S.js("ss5:user",null),nm=(u&&u.n)||"";
+ var av=$("#meav");av.innerHTML="";
+ var ph=S.get("ss5:photo");
+ if(ph&&/^data:image\/(jpeg|png|webp);base64,/.test(ph)){var im=document.createElement("img");im.src=ph;im.alt="";av.appendChild(im)}
+ else av.textContent=(nm||"?").trim().charAt(0).toUpperCase();
+ $("#menm").textContent=nm;$("#menm").setAttribute("data-notr","1");
+ $("#menewname").value=$("#menewname").value||nm;
+ var p=progress(),g=$("#megrid");g.innerHTML="";
+ [["جلسات تركيز",p.sess],["دقايق تركيز",p.min],["أيام متواصلة",p.streak],["أيام ذاكرت فيها",p.days],["حصص اتعلّم عليها",p.tick],["كلمات اتراجعت",p.reviewed+" / "+VOCAB.length],["كلمات ثبتت",p.mastered],["أخطاء في الدفتر",p.mist],["امتحانات سلّمتها",p.exams],["متوسط درجاتك",p.avg==null?"-":p.avg+"%"]].forEach(function(x){
+  var c=elx("div","s");c.appendChild(elx("b","",String(x[1])));c.appendChild(elx("span","",x[0]));g.appendChild(c);
+ });
+ $("#lang-ar").classList.toggle("on",LANG==="ar");$("#lang-en").classList.toggle("on",LANG==="en");
+ ["light","dark","auto"].forEach(function(t){$("#th-"+t).classList.toggle("on",THEME===t)});
+ var o=isOwner();
+ $("#ologin").style.display=o?"none":"block";$("#oin").style.display=o?"block":"none";
+}
+$("#lang-ar").onclick=function(){setLang("ar")};$("#lang-en").onclick=function(){setLang("en")};
+$("#th-light").onclick=function(){setTheme("light")};$("#th-dark").onclick=function(){setTheme("dark")};$("#th-auto").onclick=function(){setTheme("auto")};
+$("#mesave").onclick=function(){
+ var n=$("#menewname").value.trim().slice(0,40);
+ if(!n)return mkErr("#meerr","اكتب اسمك");
+ var u=S.js("ss5:user",null)||{n:"",ph:"",p:""};u.n=n;S.jset("ss5:user",u);
+ renderHeader();renderMe();mkErr("#meerr","اتغير الاسم",true);
+};
+$("#mephoto").onclick=function(){$("#mefile").click()};
+$("#mefile").onchange=function(){
+ var f=this.files&&this.files[0];this.value="";
+ if(!f||!/^image\//.test(f.type))return;
+ var fr=new FileReader();
+ fr.onerror=function(){mkErr("#meerr","الصورة دي مش شغالة، جرّب صورة تانية")};
+ fr.onload=function(){
+  var im=new Image();
+  im.onerror=function(){mkErr("#meerr","الصورة دي مش شغالة، جرّب صورة تانية")};
+  im.onload=function(){
+   try{
+    var s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=192;
+    c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,192,192);
+    S.set("ss5:photo",c.toDataURL("image/jpeg",0.8));renderMe();mkErr("#meerr","الصورة اتحفظت على جهازك",true);
+   }catch(e){mkErr("#meerr","الصورة دي مش شغالة، جرّب صورة تانية")}
+  };
+  im.src=fr.result;
+ };
+ fr.readAsDataURL(f);
+};
+$("#mephoto2").onclick=function(){S.del("ss5:photo");renderMe()};
+
+/* تابات جديدة */
+$$("nav button").forEach(function(b){b.addEventListener("click",function(){
+ var t=b.dataset.tab;
+ if(t==="comm"){if(!$("#fname").value)$("#fname").value=(S.js("ss5:user",null)||{}).n||"";var f=$("#csub-forum").classList.contains("on")||$("#c-forum").style.display!=="none";commSub(f?"forum":"videos")}
+ if(t==="me")renderMe();
+ if(t==="quiz")loadExams();
+})});
+(function modInit(){
+ var q=new URLSearchParams(location.search).get("t");
+ if(q==="comm"||q==="me")setTab(q);
+ $("#fname").value=(S.js("ss5:user",null)||{}).n||"";
+ Object.keys(SUBJ).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;$("#exsubj").appendChild(o)});
+ applyCfg();renderMe();renderForumCached();renderVideosList();renderExList();
+ applyLang();loadCfg();
+})();
+
+/* ============ قفل التطبيق ============ */
+function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
+const AUTH_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236f343015561";
+function authGet(){
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},7000);
+ return fetch(AUTH_URL,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http");return r.json()},function(e){clearTimeout(tm);throw e})
+  .then(function(o){var w=o&&o.data&&o.data.owner;return (w&&w.salt&&w.h&&w.iter)?w:null});
+}
+function b64e(buf){var a=new Uint8Array(buf),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
+function b64d(t){var b=atob(t),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function kdf(pw,salt,iter){
+ var enc=new TextEncoder();
+ return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){
+  return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},k,256)}).then(b64e);
+}
+function authCheck(pw,w){return kdf(pw,b64d(w.salt),w.iter).then(function(h){return h===w.h})}
+function closeGate(){
+ $("#gate").style.display="none";
+ document.body.style.overflow="";
+ S.set("ss5:unlocked","1");
+ var u=S.js("ss5:user",null);
+ if(u&&$("#shname")&&!$("#shname").value)$("#shname").value=u.n;
+ renderHeader();
+ try{nbRegister()}catch(e){}
+}
+(function gateInit(){
+ var u=S.js("ss5:user",null);
+ var showErr=function(id,m){$(id).textContent=m;$(id).style.display="block"};
+ /* مفتوح قبل كده على الجهاز ده: ندخل على طول */
+ if(u&&S.get("ss5:unlocked")==="1"){closeGate();return}
+ document.body.style.overflow="hidden";
+ var shared=null,ownerMode=false;
+ var showLock=function(name,owner){
+  ownerMode=owner;
+  $("#gsetup").style.display="none";$("#glock").style.display="block";
+  $("#glname").textContent=name;
+  $("#gback").style.display=owner?"block":"none";
+  $("#glp").value="";$("#e2").style.display="none";
+  setTimeout(function(){$("#glp").focus()},250);
+ };
+ var go=function(){
+  var pw=$("#glp").value;
+  if(!pw)return;
+  if(ownerMode){
+   if(!shared||!window.crypto||!crypto.subtle){showErr("#e2","مقدرتش أتأكد من كلمة السر دلوقتي");return}
+   authCheck(pw,shared).then(function(ok){
+    if(ok){S.jset("ss5:user",{n:shared.n,ph:"",p:hash32(pw)});closeGate()}
+    else{showErr("#e2","كلمة السر غلط، جرّب تاني");$("#glp").value="";$("#glp").focus()}
+   }).catch(function(){showErr("#e2","حصلت مشكلة، جرّب تاني")});
+   return;
+  }
+  var u2=S.js("ss5:user",null);
+  if(u2&&hash32(pw)===u2.p){closeGate();return}
+  /* مش مطابقة للي على الجهاز: نجرّب النسخة المشتركة (لو فيه نت) */
+  var fin=function(w){
+   if(w&&window.crypto&&crypto.subtle){
+    return authCheck(pw,w).then(function(ok){
+     if(ok){u2.p=hash32(pw);S.jset("ss5:user",u2);closeGate()}
+     else bad()
+    });
+   }
+   bad();
+  };
+  var bad=function(){showErr("#e2","كلمة السر غلط، جرّب تاني");$("#glp").value="";$("#glp").focus()};
+  (shared?Promise.resolve(shared):authGet()).then(function(w){shared=w;return fin(w)}).catch(bad);
+ };
+ $("#gopen").onclick=go;
+ $("#glp").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+ $("#gbackbtn").onclick=function(){$("#glock").style.display="none";$("#gsetup").style.display="block"};
+ if(u){
+  showLock(u.n,false);
+  authGet().then(function(w){shared=w}).catch(function(){});
+ }else{
+  $("#glock").style.display="none";$("#gsetup").style.display="block";
+  /* لو فيه كلمة سر مشتركة، نعرض زرار المالك. ومش بنوقّف حد لو النت واقع */
+  authGet().then(function(w){
+   if(!w)return;shared=w;
+   $("#gowner").style.display="block";
+   $("#gownerbtn").onclick=function(){showLock(w.n,true)};
+  }).catch(function(){});
+  $("#gcreate").onclick=function(){
+   var n=$("#gn").value.trim(),ph=$("#gph").value.replace(/[^0-9]/g,""),pw=$("#gp").value;
+   var err=function(m){$("#e1").textContent=m;$("#e1").style.display="block"};
+   if(!n){err("اكتب اسمك");return}
+   if(ph.length<8){err("رقم الموبايل مش مظبوط");return}
+   if(pw.length<4){err("كلمة السر 4 حروف على الأقل");return}
+   S.jset("ss5:user",{n:n,ph:ph,p:hash32(pw)});
+   closeGate();
+  };
+ }
+})();
+/* ---- تفعيل كلمة السر لكل الأجهزة (للمالك) ---- */
+(function(){
+ var say=function(m,ok){var e=$("#aerr");e.textContent=m;e.style.color=ok?"#0f6b4f":"#8f2b22";e.style.display="block"};
+ $("#alock").onclick=function(){S.del("ss5:unlocked");location.reload()};
+ $("#apub").onclick=function(){
+  var u=S.js("ss5:user",null);
+  var nw=$("#anew").value,old=$("#aold").value;
+  if(!u){say("سجّل الأول");return}
+  if(nw.length<8){say("كلمة السر الجديدة ٨ حروف أو أرقام على الأقل");return}
+  if(!window.crypto||!crypto.subtle){say("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");return}
+  var btn=$("#apub");btn.disabled=true;
+  authGet().then(function(w){
+   if(!w)return null;
+   if(!old)throw new Error("needold");
+   return authCheck(old,w).then(function(ok){if(!ok)throw new Error("badold");return w});
+  }).then(function(){
+   var salt=crypto.getRandomValues(new Uint8Array(16)),iter=150000;
+   return kdf(nw,salt,iter).then(function(h){
+    var rec={n:u.n,salt:b64e(salt),iter:iter,h:h,t:Date.now()};
+    return fetch(AUTH_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:{owner:rec}})}).then(function(r){if(!r.ok)throw new Error("http");});
+   });
+  }).then(function(){
+   u.p=hash32(nw);S.jset("ss5:user",u);
+   $("#anew").value="";$("#aold").value="";
+   say("تمام، كلمة السر دلوقتي شغالة على أي موبايل",true);
+  }).catch(function(e){
+   if(e&&e.message==="needold")say("فيه كلمة سر متفعلة قبل كده، اكتب الحالية الأول");
+   else if(e&&e.message==="badold")say("كلمة السر الحالية غلط");
+   else say("مفيش نت أو حصلت مشكلة، جرّب تاني");
+  }).then(function(){btn.disabled=false});
+ };
+})();
+</script>
 </body>
 </html>
