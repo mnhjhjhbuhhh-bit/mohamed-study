@@ -1,0 +1,665 @@
+/* ============ لغة + مظهر ============ */
+var EN2={
+"المنتدى":"Forum","الفيديوهات":"Videos","اكتب في المنتدى":"Write in the forum","الكل هيشوف":"Everyone sees it","رسالتك":"Your message",
+"اكتب رسالتك هنا...":"Write your message here...","ابعت":"Send","حدّث المنتدى":"Refresh forum","لسه مفيش رسائل. كن أول واحد يكتب!":"No messages yet. Be the first to write!",
+"النشر في المنتدى مقفول دلوقتي.":"Posting in the forum is closed right now.","اكتب رسالة (٣ حروف على الأقل)":"Write a message (at least 3 characters)",
+"الرسالة اتبعتت":"Message sent","مقدرتش أبعت الرسالة. اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.":"Could not send the message. Check your internet and try again. What you wrote is still there.",
+"تحذف الرسالة دي؟":"Delete this message?","للمالك فقط":"Owner only","أضف فيديو":"Add a video","عنوان الفيديو":"Video title",
+"اسم الملف أو الرابط":"File name or link","مثلاً: video1.mp4 أو رابط يوتيوب":"For example: video1.mp4 or a YouTube link",
+"الملف لازم يتحط جنب index.html في GitHub بنفس الاسم بالظبط. أو الصق رابط يوتيوب أو رابط فيديو مباشر.":"Upload the file next to index.html on GitHub with exactly the same name. Or paste a YouTube link or a direct video link.",
+"انشر الفيديو":"Publish video","لسه مفيش فيديوهات.":"No videos yet.","شغّل":"Play","الفيديو ده مش بيشتغل. اتأكد إنه اترفع جنب index.html بنفس الاسم، أو إن الرابط شغال.":"This video does not play. Make sure it was uploaded next to index.html with the same name, or that the link works.",
+"افتح الرابط":"Open link","اكتب عنوان للفيديو":"Write a title for the video","اكتب اسم الملف أو الرابط":"Enter the file name or link",
+"الرابط أو الاسم مش مدعوم. استخدم رابط يوتيوب، أو رابط https لفيديو mp4/webm، أو اسم ملف زي video1.mp4":"Link or name not supported. Use a YouTube link, an https link to an mp4/webm video, or a file name like video1.mp4",
+"الفيديو اتنشر":"Video published","مقدرتش أنشر الفيديو، جرّب تاني.":"Could not publish the video, try again.","تحذف الفيديو ده؟":"Delete this video?",
+"ملف":"File","يوتيوب":"YouTube","رابط":"Link",
+"حدّث":"Refresh","بحمّل...":"Loading...","اتحدّث":"Updated","مفيش نت أو الخدمة واقفة دلوقتي":"No internet or the service is down right now",
+"الخدمة مشغولة النهاردة، جرّب بعد شوية":"The service is busy today, try again in a while","(آخر نسخة محفوظة)":"(last saved copy)",
+"الصورة والاسم":"Photo and name","غيّر الاسم":"Change name","اسمك الجديد":"Your new name","احفظ الاسم":"Save name","اتغير الاسم":"Name changed",
+"غيّر الصورة":"Change photo","امسح الصورة":"Remove photo","الصورة دي مش شغالة، جرّب صورة تانية":"This photo does not work, try another one","الصورة اتحفظت على جهازك":"Photo saved on your device",
+"الصورة بتتحفظ على جهازك بس ومش بتتبعت لأي حد.":"The photo is saved on your device only and is not sent to anyone.",
+"تقدمي":"My progress","جلسات تركيز":"Focus sessions","دقايق تركيز":"Focus minutes","أيام متواصلة":"Day streak","أيام ذاكرت فيها":"Days studied","حصص اتعلّم عليها":"Slots ticked",
+"كلمات اتراجعت":"Words reviewed","كلمات ثبتت":"Words mastered","أخطاء في الدفتر":"Mistakes saved","امتحانات سلّمتها":"Exams submitted","متوسط درجاتك":"Your average score",
+"الأرقام دي من استخدامك على الجهاز ده بس.":"These numbers come from your use on this device only.",
+"الإعدادات":"Settings","اللغة":"Language","الشكل":"Appearance","نهار":"Light","ليل":"Dark","تلقائي":"Auto",
+"وضع المالك":"Owner mode","اكتب كلمة سر المالك":"Type the owner password","افتح وضع المالك":"Unlock owner mode","اطلع من وضع المالك":"Exit owner mode",
+"إنت في وضع المالك. تقدر تضيف فيديوهات وتعمل امتحانات وتتحكم في الإعدادات.":"You are in owner mode. You can add videos, create exams and control the settings.",
+"مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).":"No owner password is active yet. Activate it from the Password for all devices card in the Names tab (open the app with ?names=1).",
+"كلمة سر المالك غلط":"Wrong owner password","وضع المالك اتفتح":"Owner mode unlocked","وضع المالك اتقفل":"Owner mode closed",
+"تحكم المالك":"Owner controls","المنتدى شغال":"Forum is on","الناس تقدر تكتب في المنتدى":"People can post in the forum","الفيديوهات شغالة":"Videos are on","الامتحانات شغالة":"Exams are on",
+"احفظ الإعدادات للكل":"Save settings for everyone","الإعدادات اتحفظت للكل":"Settings saved for everyone","مقدرتش أحفظ الإعدادات، جرّب تاني.":"Could not save the settings, try again.",
+"الإعدادات دي بتتطبق على كل اللي معاهم التطبيق.":"These settings apply to everyone who has the app.",
+"أنشئ امتحان جديد":"Create a new exam","امتحانات المعلم":"Teacher exams","لسه مفيش امتحانات.":"No exams yet.","عنوان الامتحان":"Exam title","أضف سؤال":"Add a question",
+"السؤال":"Question","الاختيار":"Option","الإجابة الصح":"Correct answer","انشر الامتحان":"Publish exam","احذف السؤال":"Remove question",
+"اكتب عنوان للامتحان":"Write a title for the exam","أضف سؤال واحد على الأقل":"Add at least one question","اكتب نص كل سؤال":"Write the text of every question",
+"كل سؤال محتاج اختيارين على الأقل":"Every question needs at least two options","اختار الإجابة الصح لكل سؤال":"Pick the correct answer for every question","الإجابة الصح لازم تبقى مكتوبة":"The correct answer must have text",
+"الامتحان اتنشر":"Exam published","مقدرتش أنشر الامتحان، جرّب تاني.":"Could not publish the exam, try again.","تحذف الامتحان ده؟":"Delete this exam?",
+"سلّم الامتحان":"Submit exam","فيه أسئلة لسه مجاوبتهاش. تسلّم كده؟":"Some questions are unanswered. Submit anyway?","الإجابات هتظهر أول ما تسلّم.":"Answers appear as soon as you submit.",
+"افتح التطبيق من كروم عشان تقدر تمتحن":"Open the app in Chrome to take the exam","درجتك":"Your score","إجابتك":"Your answer","الإجابة الصح هي":"The correct answer is","تمام":"Correct","غلط":"Wrong","اتسلّم":"Submitted",
+"رجوع للامتحانات":"Back to exams","سؤال":"Question","امتحان":"Exam","من":"From","بواسطة":"By",
+"أسئلة":"questions","بقلم":"by"
+};
+Object.assign(EN,EN2);
+var LANG=S.get("ss5:lang")==="en"?"en":"ar";
+var THEME=S.get("ss5:theme")||"light";
+var AR_RE=/[\u0600-\u06FF]/;
+var PH=Object.keys(EN).filter(function(k){return k.length>=5}).sort(function(a,b){return b.length-a.length});
+function T(s){
+ if(LANG!=="en"||!s||!AR_RE.test(s))return s;
+ var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];
+ if(Object.prototype.hasOwnProperty.call(EN,core))return m[1]+EN[core]+m[3];
+ var r=core;
+ EN_RULES.forEach(function(x){r=r.replace(x[0],x[1])});
+ for(var i=0;i<PH.length&&AR_RE.test(r);i++){var k=PH[i];if(r.indexOf(k)>=0)r=r.split(k).join(EN[k])}
+ return m[1]+r+m[3];
+}
+var TR_NODES=new Set(),TR_ORIG=new WeakMap(),TR_VAL=new WeakMap(),TR_OBS=null;
+var TR_ATTRS=["placeholder","aria-label","title","alt"];
+function trSkip(n){var p=n.nodeType===3?n.parentNode:n;return !p||!p.closest||!!p.closest("[data-notr],script,style")}
+function trText(n){
+ var v=n.nodeValue;if(!AR_RE.test(v)&&!TR_ORIG.has(n))return;
+ if(trSkip(n))return;
+ if(TR_ORIG.has(n)&&v===TR_VAL.get(n))return;
+ TR_ORIG.set(n,v);var t=T(v);TR_VAL.set(n,t);TR_NODES.add(n);
+ if(t!==v)n.nodeValue=t;
+}
+function trEl(el){
+ if(el.nodeType!==1||trSkip(el))return;
+ TR_ATTRS.forEach(function(a){
+  var v=el.getAttribute&&el.getAttribute(a);
+  if(v&&AR_RE.test(v)){if(!el.hasAttribute("data-o-"+a))el.setAttribute("data-o-"+a,v);var t=T(el.getAttribute("data-o-"+a));if(t!==v)el.setAttribute(a,t)}
+ });
+}
+function trTree(root){
+ if(root.nodeType===3){trText(root);return}
+ if(root.nodeType!==1)return;
+ trEl(root);
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,null),n;
+ while((n=w.nextNode())){if(n.nodeType===3)trText(n);else trEl(n)}
+}
+function trStart(){
+ trTree(document.body);
+ if(TR_OBS)return;
+ TR_OBS=new MutationObserver(function(ms){
+  ms.forEach(function(m){
+   if(m.type==="childList")m.addedNodes.forEach(trTree);
+   else if(m.type==="characterData")trText(m.target);
+   else if(m.type==="attributes"){
+    var a=m.attributeName,el=m.target;
+    if(el.hasAttribute("data-o-"+a)&&el.getAttribute(a)===T(el.getAttribute("data-o-"+a)))return;
+    el.removeAttribute("data-o-"+a);trEl(el);
+   }
+  });
+ });
+ TR_OBS.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TR_ATTRS});
+}
+function trStop(){
+ if(TR_OBS){TR_OBS.disconnect();TR_OBS=null}
+ TR_NODES.forEach(function(n){var o=TR_ORIG.get(n);if(o!==undefined&&n.isConnected&&n.nodeValue===TR_VAL.get(n))n.nodeValue=o});
+ TR_NODES.clear();
+ TR_ATTRS.forEach(function(a){$$("[data-o-"+a+"]").forEach(function(el){el.setAttribute(a,el.getAttribute("data-o-"+a));el.removeAttribute("data-o-"+a)})});
+}
+var _alert=window.alert.bind(window),_confirm=window.confirm.bind(window);
+window.alert=function(m){return _alert(T(String(m)))};
+window.confirm=function(m){return _confirm(T(String(m)))};
+function applyLang(){
+ var en=LANG==="en";
+ document.documentElement.lang=en?"en":"ar";document.documentElement.dir=en?"ltr":"rtl";
+ document.title=en?"Mohamed El-Shahat Study App":"تطبيق محمد الشحات للمذاكرة";
+ trStop();if(en)trStart();
+}
+function applyTheme(){
+ var dark=THEME==="dark"||(THEME==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+ document.documentElement.classList.toggle("dark",dark);
+ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#0b1a16":"#0b3b30");
+}
+function setLang(l){LANG=l==="en"?"en":"ar";S.set("ss5:lang",LANG);applyLang();renderMe();renderHeader();renderVideosList();renderForumCached();renderExList()}
+function setTheme(t){THEME=t;S.set("ss5:theme",t);applyTheme();renderMe()}
+applyTheme();
+
+/* ============ مخزن مشترك ============ */
+var API_BASE="https://api.restful-api.dev/objects/";
+var IDS={forum:"ff808181a2289a8e01a237737b7658a4",videos:"ff808181a2289a8e01a237737cd658a5",exams:"ff808181a2289a8e01a237737e3e58a6",cfg:"ff808181a2289a8e01a237737f9558a7"};
+function sKey(k){return "ss5:c:"+k}
+function sFetch(k,opt){
+ opt=opt||{};
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
+ if(ctl)opt.signal=ctl.signal;
+ return fetch(API_BASE+IDS[k],opt).then(function(r){clearTimeout(tm);if(!r.ok){var e=new Error("http");e.status=r.status;throw e}return r.json()},function(e){clearTimeout(tm);throw e});
+}
+function sCached(k){var c=S.js(sKey(k),null);return c&&c.d?c.d:null}
+function sGet(k,force){
+ var c=S.js(sKey(k),null);
+ if(!force&&c&&c.d&&Date.now()-c.t<120000)return Promise.resolve(c.d);
+ return sFetch(k).then(function(o){var d=(o&&o.data)||{};S.jset(sKey(k),{t:Date.now(),d:d});return d});
+}
+function sUpdate(k,fn){
+ return sFetch(k).then(function(o){
+  var nd=fn((o&&o.data)||{});
+  return sFetch(k,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-"+k,data:nd})}).then(function(){S.jset(sKey(k),{t:Date.now(),d:nd});return nd});
+ });
+}
+function errMsg(e){return e&&e.status===429?"الخدمة مشغولة النهاردة، جرّب بعد شوية":"مفيش نت أو الخدمة واقفة دلوقتي"}
+function dstr(d){
+ try{var x=new Date(d);if(isNaN(x))return "";return x.toLocaleString(LANG==="en"?"en-GB":"ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}
+}
+function mkErr(id,msg,ok){var e=$(id);e.textContent=msg;e.className="mserr"+(ok?" ok":"");e.style.display="block"}
+function elx(tag,cls,txt,notr){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(notr)e.setAttribute("data-notr","1");return e}
+function lastTime(key,ms){var t=+S.get(key)||0;if(Date.now()-t<ms)return false;S.set(key,String(Date.now()));return true}
+
+/* ============ المالك والإعدادات ============ */
+function isOwner(){return S.get("ss5:owner")==="1"}
+var CFG_DEF={forum:true,post:true,videos:true,exams:true};
+function cfg(){var d=sCached("cfg");var c=(d&&d.cfg)||{};return Object.assign({},CFG_DEF,c)}
+function applyCfg(){
+ var o=isOwner(),c=cfg();
+ var fv=c.forum||o,vv=c.videos||o;
+ $("#csub-forum").style.display=fv?"":"none";$("#csub-videos").style.display=vv?"":"none";
+ var tab=$$("nav button").filter(function(b){return b.dataset.tab==="comm"})[0];
+ if(tab)tab.style.display=(fv||vv)?"":"none";
+ if(!fv&&vv)commSub("videos");else if(fv&&!vv)commSub("forum");
+ $("#exbox").style.display=(c.exams||o)?"":"none";
+ var canPost=c.post||o;
+ $("#fcompose").style.display=canPost?"":"none";$("#fclosed").style.display=canPost?"none":"block";
+ $$(".ownerbox").forEach(function(x){x.style.display=o?"block":"none"});
+ if(o||/[?&]names=1/.test(location.search)||S.js("ss5:nbshow",false))$("#nbtab").style.display="flex";
+ $("#cfgforum").checked=!!c.forum;$("#cfgpost").checked=!!c.post;$("#cfgvideos").checked=!!c.videos;$("#cfgexams").checked=!!c.exams;
+}
+function loadCfg(){
+ var c=S.js(sKey("cfg"),null);
+ if(!c||Date.now()-c.t>600000)sGet("cfg",true).then(applyCfg).catch(function(){});
+}
+function setOwner(v){
+ if(v)S.set("ss5:owner","1");else S.del("ss5:owner");
+ applyCfg();renderMe();renderVideosList();renderForumCached();renderExList();
+}
+$("#oopen").onclick=function(){
+ var pw=$("#opw").value;if(!pw)return;
+ if(!window.crypto||!crypto.subtle){mkErr("#oerr","المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");return}
+ var b=$("#oopen");b.disabled=true;
+ authGet().then(function(w){
+  if(!w){mkErr("#oerr","مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).");return}
+  return authCheck(pw,w).then(function(ok){
+   if(ok){$("#opw").value="";setOwner(true);showToast("وضع المالك اتفتح")}
+   else mkErr("#oerr","كلمة سر المالك غلط");
+  });
+ }).catch(function(e){mkErr("#oerr",errMsg(e))}).then(function(){b.disabled=false});
+};
+$("#oexit").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
+$("#cfgsave").onclick=function(){
+ if(!isOwner())return;
+ var nc={forum:$("#cfgforum").checked,post:$("#cfgpost").checked,videos:$("#cfgvideos").checked,exams:$("#cfgexams").checked};
+ var b=$("#cfgsave");b.disabled=true;
+ sUpdate("cfg",function(){return {cfg:nc}}).then(function(){applyCfg();mkErr("#cfgerr","الإعدادات اتحفظت للكل",true)}).catch(function(){mkErr("#cfgerr","مقدرتش أحفظ الإعدادات، جرّب تاني.")}).then(function(){b.disabled=false});
+};
+
+/* ============ المنتدى ============ */
+function commSub(s){
+ $("#c-forum").style.display=s==="forum"?"block":"none";$("#c-videos").style.display=s==="videos"?"block":"none";
+ $("#csub-forum").classList.toggle("on",s==="forum");$("#csub-videos").classList.toggle("on",s==="videos");
+ if(s==="forum")loadForum();else loadVideos();
+}
+$("#csub-forum").onclick=function(){commSub("forum")};
+$("#csub-videos").onclick=function(){commSub("videos")};
+var FSTAT="";
+function renderForum(items,note){
+ var box=$("#flist");box.innerHTML="";
+ var arr=(Array.isArray(items)?items:[]).slice().sort(function(a,b){return (Date.parse(b.d)||0)-(Date.parse(a.d)||0)});
+ if(!arr.length)box.appendChild(elx("div","card empty","لسه مفيش رسائل. كن أول واحد يكتب!"));
+ arr.forEach(function(p){
+  var c=elx("div","card post");
+  var h=elx("div","ph");h.appendChild(elx("b","",String(p.n||"").slice(0,40),1));h.appendChild(elx("span","",dstr(p.d)));
+  c.appendChild(h);c.appendChild(elx("div","pt",String(p.t||"").slice(0,500),1));
+  if(isOwner()){var x=elx("button","del","×");x.title="حذف";x.onclick=function(){delPost(p.id)};c.appendChild(x)}
+  box.appendChild(c);
+ });
+ $("#fstatus").textContent=note||"";
+}
+function renderForumCached(){var d=sCached("forum");renderForum(d?d.items:[],FSTAT)}
+function loadForum(force){
+ $("#fstatus").textContent="بحمّل...";
+ sGet("forum",force).then(function(d){FSTAT="اتحدّث";renderForum(d.items,FSTAT)}).catch(function(e){
+  var c=sCached("forum");FSTAT=errMsg(e)+(c?" (آخر نسخة محفوظة)":"");renderForum(c?c.items:[],FSTAT);
+ });
+}
+$("#frefresh").onclick=function(){loadForum(true)};
+$("#fsend").onclick=function(){
+ var name=$("#fname").value.trim().slice(0,40),text=$("#ftext").value.trim().slice(0,500);
+ if(!name)return mkErr("#ferr","اكتب اسمك");
+ if(text.length<3)return mkErr("#ferr","اكتب رسالة (٣ حروف على الأقل)");
+ if(!isOwner()&&!cfg().post)return mkErr("#ferr","النشر في المنتدى مقفول دلوقتي.");
+ if(Date.now()-(+S.get("ss5:lastpost")||0)<20000)return mkErr("#ferr","استنى شوية وجرّب تاني");
+ $("#ferr").style.display="none";
+ var b=$("#fsend");b.disabled=true;
+ var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),n:name,t:text,d:new Date().toISOString()};
+ sUpdate("forum",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>500)l=l.slice(l.length-500);return {items:l}}).then(function(nd){
+  S.set("ss5:lastpost",String(Date.now()));$("#ftext").value="";FSTAT="اتحدّث";renderForum(nd.items,FSTAT);showToast("الرسالة اتبعتت");
+ }).catch(function(){mkErr("#ferr","مقدرتش أبعت الرسالة. اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.")}).then(function(){b.disabled=false});
+};
+function delPost(id){
+ if(!isOwner()||!confirm("تحذف الرسالة دي؟"))return;
+ sUpdate("forum",function(d){return {items:(d.items||[]).filter(function(x){return x.id!==id})}}).then(function(nd){renderForum(nd.items,FSTAT)}).catch(function(e){$("#fstatus").textContent=errMsg(e)});
+}
+
+/* ============ الفيديوهات ============ */
+function parseVideo(v){
+ v=String(v||"").trim();
+ var y=v.match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+ if(y)return {k:"yt",v:y[1]};
+ if(/^https:\/\/[^\s"'<>]+\.(mp4|webm|mov|m4v|ogv|ogg)(\?[^\s"'<>]*)?$/i.test(v))return {k:"url",v:v};
+ if(/^[A-Za-z0-9_\-. ()\u0600-\u06FF]+\.(mp4|webm|mov|m4v|ogv|ogg)$/i.test(v)&&v.indexOf("..")<0)return {k:"file",v:v};
+ return null;
+}
+function vidSrc(x){return x.k==="file"?encodeURI(x.v):x.v}
+function playVideo(x,host){
+ host.innerHTML="";host.classList.add("playing");
+ if(x.k==="yt"){
+  var f=document.createElement("iframe");
+  f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(x.v)+"?rel=0&playsinline=1&autoplay=1";
+  f.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen");
+  f.setAttribute("allowfullscreen","");f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("title","video");
+  host.appendChild(f);
+ }else{
+  var v=document.createElement("video");v.controls=true;v.playsInline=true;v.autoplay=true;v.preload="metadata";v.src=vidSrc(x);
+  v.onerror=function(){host.innerHTML="";host.classList.remove("playing");host.appendChild(elx("div","vmsg","الفيديو ده مش بيشتغل. اتأكد إنه اترفع جنب index.html بنفس الاسم، أو إن الرابط شغال."));if(x.k==="url"){var a=elx("a","btn ghost sm","افتح الرابط");a.href=x.v;a.target="_blank";a.rel="noopener noreferrer";host.appendChild(a)}};
+  host.appendChild(v);
+ }
+}
+function renderVideos(items,note){
+ var box=$("#vidlist");box.innerHTML="";
+ var arr=(Array.isArray(items)?items:[]).slice().sort(function(a,b){return (Date.parse(b.d)||0)-(Date.parse(a.d)||0)});
+ if(!arr.length)box.appendChild(elx("div","card empty","لسه مفيش فيديوهات."));
+ arr.forEach(function(it){
+  var x=parseVideo(it.k==="yt"?"https://youtu.be/"+it.v:it.v);if(!x)return;
+  var c=elx("div","card vid");
+  var h=elx("div","h2");h.appendChild(elx("span","",String(it.t||"").slice(0,100),1));
+  h.appendChild(elx("small","",x.k==="file"?"ملف":x.k==="yt"?"يوتيوب":"رابط"));
+  c.appendChild(h);
+  var host=elx("div","vhost");
+  var pb=elx("button","vplay","شغّل");pb.onclick=function(){playVideo(x,host)};host.appendChild(pb);
+  c.appendChild(host);
+  if(isOwner()){var d=elx("button","btn ghost sm","حذف");d.style.marginTop="8px";d.onclick=function(){delVideo(it.id)};c.appendChild(d)}
+  box.appendChild(c);
+ });
+ $("#vstatus").textContent=note||"";
+}
+var VSTAT="";
+function renderVideosList(){var d=sCached("videos");renderVideos(d?d.items:[],VSTAT)}
+function loadVideos(force){
+ $("#vstatus").textContent="بحمّل...";
+ sGet("videos",force).then(function(d){VSTAT="اتحدّث";renderVideos(d.items,VSTAT)}).catch(function(e){
+  var c=sCached("videos");VSTAT=errMsg(e)+(c?" (آخر نسخة محفوظة)":"");renderVideos(c?c.items:[],VSTAT);
+ });
+}
+$("#vrefresh").onclick=function(){loadVideos(true)};
+$("#vsend").onclick=function(){
+ if(!isOwner())return;
+ var t=$("#vtitle").value.trim().slice(0,100),raw=$("#vsrc").value.trim();
+ if(t.length<2)return mkErr("#verr","اكتب عنوان للفيديو");
+ if(!raw)return mkErr("#verr","اكتب اسم الملف أو الرابط");
+ var x=parseVideo(raw);
+ if(!x)return mkErr("#verr","الرابط أو الاسم مش مدعوم. استخدم رابط يوتيوب، أو رابط https لفيديو mp4/webm، أو اسم ملف زي video1.mp4");
+ $("#verr").style.display="none";
+ var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),t:t,k:x.k,v:x.v,d:new Date().toISOString()};
+ if(x.k==="yt")item.v=x.v;
+ var b=$("#vsend");b.disabled=true;
+ sUpdate("videos",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>200)l=l.slice(l.length-200);return {items:l}}).then(function(nd){
+  $("#vtitle").value="";$("#vsrc").value="";VSTAT="اتحدّث";renderVideos(nd.items,VSTAT);mkErr("#verr","الفيديو اتنشر",true);
+ }).catch(function(){mkErr("#verr","مقدرتش أنشر الفيديو، جرّب تاني.")}).then(function(){b.disabled=false});
+};
+function delVideo(id){
+ if(!isOwner()||!confirm("تحذف الفيديو ده؟"))return;
+ sUpdate("videos",function(d){return {items:(d.items||[]).filter(function(x){return x.id!==id})}}).then(function(nd){renderVideos(nd.items,VSTAT)}).catch(function(e){$("#vstatus").textContent=errMsg(e)});
+}
+
+/* ============ امتحانات المعلم ============ */
+function hAns(id,qi,oi){
+ var enc=new TextEncoder().encode(id+"|"+qi+"|"+oi+"|stadyapp");
+ return crypto.subtle.digest("SHA-256",enc).then(function(b){var a=new Uint8Array(b),h="";for(var i=0;i<8;i++)h+=("0"+a[i].toString(16)).slice(-2);return h});
+}
+function exRes(id){return S.js("ss5:exres:"+id,null)}
+var EXSTAT="";
+function renderExList(){
+ var d=sCached("exams"),box=$("#exlist");box.innerHTML="";
+ var arr=(d&&Array.isArray(d.items)?d.items:[]).slice().sort(function(a,b){return (Date.parse(b.d)||0)-(Date.parse(a.d)||0)});
+ $("#excount").textContent=arr.length?String(arr.length):"";
+ if(!arr.length)box.appendChild(elx("div","empty","لسه مفيش امتحانات."));
+ arr.forEach(function(ex){
+  var r=exRes(ex.id);
+  var el=elx("div","subjcard");
+  var col=SUBJ[ex.s]||"#0f6b4f";
+  var dot=elx("div","dot",ICON[ex.s]||"?");dot.style.background=col+"22";dot.style.color=col;
+  var t=elx("div","t");t.appendChild(elx("span","",String(ex.title||"").slice(0,100),1));
+  var n=elx("div","n");n.appendChild(document.createTextNode(String((ex.qs||[]).length)+" أسئلة"));
+  if(ex.by){n.appendChild(document.createTextNode(" · بقلم "));n.appendChild(elx("span","",String(ex.by).slice(0,40),1))}
+  t.appendChild(n);
+  el.appendChild(dot);el.appendChild(t);
+  if(r){var s=elx("span","exdone",r.score+"/"+r.n);el.appendChild(s)}
+  else{var ar2=elx("span","","‹");ar2.style.cssText="color:#9bb;font-size:20px";el.appendChild(ar2)}
+  el.onclick=function(){openExam(ex)};
+  box.appendChild(el);
+  if(isOwner()){var dl=elx("button","btn ghost sm","حذف");dl.style.cssText="margin:-3px 0 9px";dl.onclick=function(){delExam(ex.id)};box.appendChild(dl)}
+ });
+ $("#exstatus").textContent=EXSTAT;
+}
+function loadExams(force){
+ $("#exstatus").textContent="بحمّل...";
+ sGet("exams",force).then(function(){EXSTAT="اتحدّث";renderExList()}).catch(function(e){var c=sCached("exams");EXSTAT=errMsg(e)+(c?" (آخر نسخة محفوظة)":"");renderExList()});
+}
+$("#exrefresh").onclick=function(){loadExams(true)};
+function delExam(id){
+ if(!isOwner()||!confirm("تحذف الامتحان ده؟"))return;
+ sUpdate("exams",function(d){return {items:(d.items||[]).filter(function(x){return x.id!==id})}}).then(function(){renderExList()}).catch(function(e){$("#exstatus").textContent=errMsg(e)});
+}
+function exClose(){$("#exrun").style.display="none";$("#exrun").innerHTML="";$("#qhome").style.display="";renderExList();window.scrollTo({top:0})}
+function exHead(ex){
+ var b=elx("button","btn ghost sm","رجوع للامتحانات");b.onclick=exClose;b.style.marginBottom="10px";
+ var h=elx("div","card");var t=elx("div","h2");t.appendChild(elx("span","",String(ex.title||"").slice(0,100),1));t.appendChild(elx("small","",ex.s||""));h.appendChild(t);
+ var w=document.createDocumentFragment();w.appendChild(b);w.appendChild(h);return w;
+}
+function openExam(ex){
+ var run=$("#exrun");run.innerHTML="";$("#qhome").style.display="none";run.style.display="block";
+ run.appendChild(exHead(ex));
+ var r=exRes(ex.id);
+ if(r)return showExResult(ex,r,run);
+ if(!window.crypto||!crypto.subtle){run.appendChild(elx("div","note","افتح التطبيق من كروم عشان تقدر تمتحن"));return}
+ run.appendChild(elx("div","note","الإجابات هتظهر أول ما تسلّم."));
+ var ans=[];
+ (ex.qs||[]).forEach(function(q,qi){
+  var c=elx("div","card");
+  c.appendChild(elx("div","qmeta","سؤال "+(qi+1)+" / "+ex.qs.length));
+  c.appendChild(elx("div","qtext",String(q.q||""),1));
+  var btns=[];
+  (q.o||[]).forEach(function(o,oi){
+   var b=elx("button","opt",String(o),1);
+   b.onclick=function(){ans[qi]=oi;btns.forEach(function(x,i){x.classList.toggle("sel",i===oi)})};
+   btns.push(b);c.appendChild(b);
+  });
+  run.appendChild(c);
+ });
+ var sb=elx("button","btn wide","سلّم الامتحان");
+ sb.onclick=function(){
+  var un=0;for(var i=0;i<ex.qs.length;i++)if(ans[i]==null)un++;
+  if(un&&!confirm("فيه أسئلة لسه مجاوبتهاش. تسلّم كده؟"))return;
+  sb.disabled=true;
+  gradeExam(ex,ans).then(function(r){S.jset("ss5:exres:"+ex.id,r);run.innerHTML="";run.appendChild(exHead(ex));showExResult(ex,r,run);window.scrollTo({top:0});renderExList()}).catch(function(){sb.disabled=false;alert("حصلت مشكلة، جرّب تاني")});
+ };
+ run.appendChild(sb);
+}
+function gradeExam(ex,ans){
+ return Promise.all((ex.qs||[]).map(function(q,qi){
+  return Promise.all((q.o||[]).map(function(_,oi){return hAns(ex.id,qi,oi)})).then(function(hs){return hs.indexOf(q.a)});
+ })).then(function(keys){
+  var score=0;keys.forEach(function(k,i){if(ans[i]!=null&&ans[i]===k)score++});
+  var A=[];for(var i=0;i<ex.qs.length;i++)A.push(ans[i]==null?-1:ans[i]);
+ return {score:score,n:ex.qs.length,ans:A,keys:keys,t:Date.now()};
+ });
+}
+function showExResult(ex,r,run){
+ var sc=elx("div","card score");sc.appendChild(elx("div","msg","درجتك"));sc.appendChild(elx("div","big",r.score+" / "+r.n));run.appendChild(sc);
+ (ex.qs||[]).forEach(function(q,qi){
+  var c=elx("div","card");
+  c.appendChild(elx("div","qmeta","سؤال "+(qi+1)+" / "+ex.qs.length));
+  c.appendChild(elx("div","qtext",String(q.q||""),1));
+  var key=r.keys?r.keys[qi]:-1,ch=r.ans?r.ans[qi]:-1;
+  (q.o||[]).forEach(function(o,oi){
+   var b=elx("button","opt"+(oi===key?" ok":(oi===ch?" bad":"")),String(o),1);b.disabled=true;c.appendChild(b);
+  });
+  run.appendChild(c);
+ });
+}
+/* إنشاء امتحان (المالك) */
+var QB=[];
+function addQBlock(){
+ if(QB.length>=30)return;
+ var wrap=elx("div","card qblock");
+ var q=document.createElement("textarea");q.rows=2;q.maxLength=300;q.placeholder="السؤال";
+ wrap.appendChild(q);
+ var gname="cor"+Date.now()+QB.length,opts=[],radios=[];
+ for(var i=0;i<4;i++){
+  var row=elx("div","orow");
+  var rd=document.createElement("input");rd.type="radio";rd.name=gname;rd.value=String(i);rd.className="rad";rd.setAttribute("aria-label","الإجابة الصح");
+  var inp=document.createElement("input");inp.maxLength=150;inp.placeholder="الاختيار "+(i+1);
+  row.appendChild(rd);row.appendChild(inp);wrap.appendChild(row);opts.push(inp);radios.push(rd);
+ }
+ var rm=elx("button","btn ghost sm","احذف السؤال");rm.style.marginTop="6px";
+ var blk={el:wrap,q:q,opts:opts,radios:radios};
+ rm.onclick=function(){QB=QB.filter(function(x){return x!==blk});wrap.remove()};
+ wrap.appendChild(rm);QB.push(blk);$("#exqs").appendChild(wrap);
+}
+$("#exnew").onclick=function(){var f=$("#exform");var open=f.style.display==="none";f.style.display=open?"block":"none";if(open&&!QB.length)addQBlock()};
+$("#exaddq").onclick=addQBlock;
+$("#expub").onclick=function(){
+ if(!isOwner())return;
+ var title=$("#extitle").value.trim().slice(0,100);
+ if(title.length<3)return mkErr("#exerr","اكتب عنوان للامتحان");
+ if(!QB.length)return mkErr("#exerr","أضف سؤال واحد على الأقل");
+ var qs=[];
+ for(var i=0;i<QB.length;i++){
+  var b=QB[i],qt=b.q.value.trim();
+  if(qt.length<2)return mkErr("#exerr","اكتب نص كل سؤال");
+  var o=[],ci=-1,sel=-1;
+  b.radios.forEach(function(r,k){if(r.checked)sel=k});
+  if(sel<0)return mkErr("#exerr","اختار الإجابة الصح لكل سؤال");
+  for(var k=0;k<4;k++){
+   var tx=b.opts[k].value.trim();
+   if(tx){o.push(tx);if(k===sel)ci=o.length-1}
+   else if(k===sel)return mkErr("#exerr","الإجابة الصح لازم تبقى مكتوبة");
+  }
+  if(o.length<2)return mkErr("#exerr","كل سؤال محتاج اختيارين على الأقل");
+  qs.push({q:qt,o:o,ci:ci});
+ }
+ if(!window.crypto||!crypto.subtle)return mkErr("#exerr","افتح التطبيق من كروم عشان تقدر تمتحن");
+ $("#exerr").style.display="none";
+ var id=String(Date.now());
+ var btn=$("#expub");btn.disabled=true;
+ Promise.all(qs.map(function(q,qi){return hAns(id,qi,q.ci).then(function(h){return {q:q.q,o:q.o,a:h}})})).then(function(fq){
+  var u=S.js("ss5:user",null);
+  var item={id:id,title:title,s:$("#exsubj").value,by:(u&&u.n)||"",d:new Date().toISOString(),qs:fq};
+  return sUpdate("exams",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>60)l=l.slice(l.length-60);return {items:l}});
+ }).then(function(){
+  $("#extitle").value="";$("#exqs").innerHTML="";QB=[];$("#exform").style.display="none";EXSTAT="اتحدّث";renderExList();showToast("الامتحان اتنشر");
+ }).catch(function(){mkErr("#exerr","مقدرتش أنشر الامتحان، جرّب تاني.")}).then(function(){btn.disabled=false});
+};
+
+/* ============ حسابي ============ */
+function progress(){
+ var sess=0,tick=0,min=0,days=0;
+ try{for(var i=0;i<localStorage.length;i++){
+  var k=localStorage.key(i);
+  if(k.indexOf("ss5:sess:")===0)sess+=(+localStorage.getItem(k)||0);
+  else if(k.indexOf("ss5:d:")===0){var v=JSON.parse(localStorage.getItem(k));if(v&&(v.t>0||v.m>0)){days++;min+=v.m||0;tick+=v.t||0}}
+ }}catch(e){}
+ var st=srs(),reviewed=0,mastered=0;
+ Object.keys(st).forEach(function(w){reviewed++;if(st[w]&&st[w].box>=4)mastered++});
+ var ex=0,sum=0,cnt=0;
+ try{for(var j=0;j<localStorage.length;j++){var kk=localStorage.key(j);if(kk.indexOf("ss5:exres:")===0){var r=JSON.parse(localStorage.getItem(kk));if(r&&r.n){cnt++;sum+=r.score/r.n}}}}catch(e){}
+ return {sess:sess,tick:tick,min:Math.round(min),days:days,reviewed:reviewed,mastered:mastered,mist:S.js("ss5:mistakes",[]).length,exams:cnt,avg:cnt?Math.round(sum/cnt*100):null,streak:streak()};
+}
+function renderMe(){
+ var u=S.js("ss5:user",null),nm=(u&&u.n)||"";
+ var av=$("#meav");av.innerHTML="";
+ var ph=S.get("ss5:photo");
+ if(ph&&/^data:image\/(jpeg|png|webp);base64,/.test(ph)){var im=document.createElement("img");im.src=ph;im.alt="";av.appendChild(im)}
+ else av.textContent=(nm||"?").trim().charAt(0).toUpperCase();
+ $("#menm").textContent=nm;$("#menm").setAttribute("data-notr","1");
+ $("#menewname").value=$("#menewname").value||nm;
+ var p=progress(),g=$("#megrid");g.innerHTML="";
+ [["جلسات تركيز",p.sess],["دقايق تركيز",p.min],["أيام متواصلة",p.streak],["أيام ذاكرت فيها",p.days],["حصص اتعلّم عليها",p.tick],["كلمات اتراجعت",p.reviewed+" / "+VOCAB.length],["كلمات ثبتت",p.mastered],["أخطاء في الدفتر",p.mist],["امتحانات سلّمتها",p.exams],["متوسط درجاتك",p.avg==null?"-":p.avg+"%"]].forEach(function(x){
+  var c=elx("div","s");c.appendChild(elx("b","",String(x[1])));c.appendChild(elx("span","",x[0]));g.appendChild(c);
+ });
+ $("#lang-ar").classList.toggle("on",LANG==="ar");$("#lang-en").classList.toggle("on",LANG==="en");
+ ["light","dark","auto"].forEach(function(t){$("#th-"+t).classList.toggle("on",THEME===t)});
+ var o=isOwner();
+ $("#ologin").style.display=o?"none":"block";$("#oin").style.display=o?"block":"none";
+}
+$("#lang-ar").onclick=function(){setLang("ar")};$("#lang-en").onclick=function(){setLang("en")};
+$("#th-light").onclick=function(){setTheme("light")};$("#th-dark").onclick=function(){setTheme("dark")};$("#th-auto").onclick=function(){setTheme("auto")};
+$("#mesave").onclick=function(){
+ var n=$("#menewname").value.trim().slice(0,40);
+ if(!n)return mkErr("#meerr","اكتب اسمك");
+ var u=S.js("ss5:user",null)||{n:"",ph:"",p:""};u.n=n;S.jset("ss5:user",u);
+ renderHeader();renderMe();mkErr("#meerr","اتغير الاسم",true);
+};
+$("#mephoto").onclick=function(){$("#mefile").click()};
+$("#mefile").onchange=function(){
+ var f=this.files&&this.files[0];this.value="";
+ if(!f||!/^image\//.test(f.type))return;
+ var fr=new FileReader();
+ fr.onerror=function(){mkErr("#meerr","الصورة دي مش شغالة، جرّب صورة تانية")};
+ fr.onload=function(){
+  var im=new Image();
+  im.onerror=function(){mkErr("#meerr","الصورة دي مش شغالة، جرّب صورة تانية")};
+  im.onload=function(){
+   try{
+    var s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=192;
+    c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,192,192);
+    S.set("ss5:photo",c.toDataURL("image/jpeg",0.8));renderMe();mkErr("#meerr","الصورة اتحفظت على جهازك",true);
+   }catch(e){mkErr("#meerr","الصورة دي مش شغالة، جرّب صورة تانية")}
+  };
+  im.src=fr.result;
+ };
+ fr.readAsDataURL(f);
+};
+$("#mephoto2").onclick=function(){S.del("ss5:photo");renderMe()};
+
+/* تابات جديدة */
+$$("nav button").forEach(function(b){b.addEventListener("click",function(){
+ var t=b.dataset.tab;
+ if(t==="comm"){if(!$("#fname").value)$("#fname").value=(S.js("ss5:user",null)||{}).n||"";var f=$("#csub-forum").classList.contains("on")||$("#c-forum").style.display!=="none";commSub(f?"forum":"videos")}
+ if(t==="me")renderMe();
+ if(t==="quiz")loadExams();
+})});
+(function modInit(){
+ var q=new URLSearchParams(location.search).get("t");
+ if(q==="comm"||q==="me")setTab(q);
+ $("#fname").value=(S.js("ss5:user",null)||{}).n||"";
+ Object.keys(SUBJ).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;$("#exsubj").appendChild(o)});
+ applyCfg();renderMe();renderForumCached();renderVideosList();renderExList();
+ applyLang();loadCfg();
+})();
+
+/* ============ قفل التطبيق ============ */
+function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
+const AUTH_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236f343015561";
+function authGet(){
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},7000);
+ return fetch(AUTH_URL,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http");return r.json()},function(e){clearTimeout(tm);throw e})
+  .then(function(o){var w=o&&o.data&&o.data.owner;return (w&&w.salt&&w.h&&w.iter)?w:null});
+}
+function b64e(buf){var a=new Uint8Array(buf),t="";for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t)}
+function b64d(t){var b=atob(t),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function kdf(pw,salt,iter){
+ var enc=new TextEncoder();
+ return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){
+  return crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},k,256)}).then(b64e);
+}
+function authCheck(pw,w){return kdf(pw,b64d(w.salt),w.iter).then(function(h){return h===w.h})}
+function closeGate(){
+ $("#gate").style.display="none";
+ document.body.style.overflow="";
+ S.set("ss5:unlocked","1");
+ var u=S.js("ss5:user",null);
+ if(u&&$("#shname")&&!$("#shname").value)$("#shname").value=u.n;
+ renderHeader();
+ try{nbRegister()}catch(e){}
+}
+(function gateInit(){
+ var u=S.js("ss5:user",null);
+ var showErr=function(id,m){$(id).textContent=m;$(id).style.display="block"};
+ /* مفتوح قبل كده على الجهاز ده: ندخل على طول */
+ if(u&&S.get("ss5:unlocked")==="1"){closeGate();return}
+ document.body.style.overflow="hidden";
+ var shared=null,ownerMode=false;
+ var showLock=function(name,owner){
+  ownerMode=owner;
+  $("#gsetup").style.display="none";$("#glock").style.display="block";
+  $("#glname").textContent=name;
+  $("#gback").style.display=owner?"block":"none";
+  $("#glp").value="";$("#e2").style.display="none";
+  setTimeout(function(){$("#glp").focus()},250);
+ };
+ var go=function(){
+  var pw=$("#glp").value;
+  if(!pw)return;
+  if(ownerMode){
+   if(!shared||!window.crypto||!crypto.subtle){showErr("#e2","مقدرتش أتأكد من كلمة السر دلوقتي");return}
+   authCheck(pw,shared).then(function(ok){
+    if(ok){S.jset("ss5:user",{n:shared.n,ph:"",p:hash32(pw)});closeGate()}
+    else{showErr("#e2","كلمة السر غلط، جرّب تاني");$("#glp").value="";$("#glp").focus()}
+   }).catch(function(){showErr("#e2","حصلت مشكلة، جرّب تاني")});
+   return;
+  }
+  var u2=S.js("ss5:user",null);
+  if(u2&&hash32(pw)===u2.p){closeGate();return}
+  /* مش مطابقة للي على الجهاز: نجرّب النسخة المشتركة (لو فيه نت) */
+  var fin=function(w){
+   if(w&&window.crypto&&crypto.subtle){
+    return authCheck(pw,w).then(function(ok){
+     if(ok){u2.p=hash32(pw);S.jset("ss5:user",u2);closeGate()}
+     else bad()
+    });
+   }
+   bad();
+  };
+  var bad=function(){showErr("#e2","كلمة السر غلط، جرّب تاني");$("#glp").value="";$("#glp").focus()};
+  (shared?Promise.resolve(shared):authGet()).then(function(w){shared=w;return fin(w)}).catch(bad);
+ };
+ $("#gopen").onclick=go;
+ $("#glp").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+ $("#gbackbtn").onclick=function(){$("#glock").style.display="none";$("#gsetup").style.display="block"};
+ if(u){
+  showLock(u.n,false);
+  authGet().then(function(w){shared=w}).catch(function(){});
+ }else{
+  $("#glock").style.display="none";$("#gsetup").style.display="block";
+  /* لو فيه كلمة سر مشتركة، نعرض زرار المالك. ومش بنوقّف حد لو النت واقع */
+  authGet().then(function(w){
+   if(!w)return;shared=w;
+   $("#gowner").style.display="block";
+   $("#gownerbtn").onclick=function(){showLock(w.n,true)};
+  }).catch(function(){});
+  $("#gcreate").onclick=function(){
+   var n=$("#gn").value.trim(),ph=$("#gph").value.replace(/[^0-9]/g,""),pw=$("#gp").value;
+   var err=function(m){$("#e1").textContent=m;$("#e1").style.display="block"};
+   if(!n){err("اكتب اسمك");return}
+   if(ph.length<8){err("رقم الموبايل مش مظبوط");return}
+   if(pw.length<4){err("كلمة السر 4 حروف على الأقل");return}
+   S.jset("ss5:user",{n:n,ph:ph,p:hash32(pw)});
+   closeGate();
+  };
+ }
+})();
+/* ---- تفعيل كلمة السر لكل الأجهزة (للمالك) ---- */
+(function(){
+ var say=function(m,ok){var e=$("#aerr");e.textContent=m;e.style.color=ok?"#0f6b4f":"#8f2b22";e.style.display="block"};
+ $("#alock").onclick=function(){S.del("ss5:unlocked");location.reload()};
+ $("#apub").onclick=function(){
+  var u=S.js("ss5:user",null);
+  var nw=$("#anew").value,old=$("#aold").value;
+  if(!u){say("سجّل الأول");return}
+  if(nw.length<8){say("كلمة السر الجديدة ٨ حروف أو أرقام على الأقل");return}
+  if(!window.crypto||!crypto.subtle){say("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");return}
+  var btn=$("#apub");btn.disabled=true;
+  authGet().then(function(w){
+   if(!w)return null;
+   if(!old)throw new Error("needold");
+   return authCheck(old,w).then(function(ok){if(!ok)throw new Error("badold");return w});
+  }).then(function(){
+   var salt=crypto.getRandomValues(new Uint8Array(16)),iter=150000;
+   return kdf(nw,salt,iter).then(function(h){
+    var rec={n:u.n,salt:b64e(salt),iter:iter,h:h,t:Date.now()};
+    return fetch(AUTH_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:{owner:rec}})}).then(function(r){if(!r.ok)throw new Error("http");});
+   });
+  }).then(function(){
+   u.p=hash32(nw);S.jset("ss5:user",u);
+   $("#anew").value="";$("#aold").value="";
+   say("تمام، كلمة السر دلوقتي شغالة على أي موبايل",true);
+  }).catch(function(e){
+   if(e&&e.message==="needold")say("فيه كلمة سر متفعلة قبل كده، اكتب الحالية الأول");
+   else if(e&&e.message==="badold")say("كلمة السر الحالية غلط");
+   else say("مفيش نت أو حصلت مشكلة، جرّب تاني");
+  }).then(function(){btn.disabled=false});
+ };
+})();
