@@ -120,13 +120,7 @@ applyTheme();
 var API_BASE="https://api.restful-api.dev/objects/";
 var IDS={forum:"ff808181a2289a8e01a237737b7658a4",videos:"ff808181a2289a8e01a237737cd658a5",exams:"ff808181a2289a8e01a237737e3e58a6",cfg:"ff808181a2289a8e01a237737f9558a7"};
 function sKey(k){return "ss5:c:"+k}
-function sFetch(k,opt){
- opt=opt||{};
- var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
- var tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
- if(ctl)opt.signal=ctl.signal;
- return fetch(API_BASE+IDS[k],opt).then(function(r){clearTimeout(tm);if(!r.ok){var e=new Error("http");e.status=r.status;throw e}return r.json()},function(e){clearTimeout(tm);throw e});
-}
+function sFetch(k,opt){return netFetch(API_BASE+IDS[k],opt||{})}
 function sCached(k){var c=S.js(sKey(k),null);return c&&c.d?c.d:null}
 function sGet(k,force){
  var c=S.js(sKey(k),null);
@@ -205,7 +199,7 @@ $("#cfgsave").onclick=function(){
  if(!isOwner())return;
  var nc={forum:$("#cfgforum").checked,post:$("#cfgpost").checked,videos:$("#cfgvideos").checked,exams:$("#cfgexams").checked};
  var b=$("#cfgsave");b.disabled=true;
- sUpdate("cfg",function(){return {cfg:nc}}).then(function(){applyCfg();mkErr("#cfgerr","الإعدادات اتحفظت للكل",true)}).catch(function(){mkErr("#cfgerr","مقدرتش أحفظ الإعدادات، جرّب تاني.")}).then(function(){b.disabled=false});
+ sUpdate("cfg",function(d){return Object.assign({},d,{cfg:nc})}).then(function(){applyCfg();mkErr("#cfgerr","الإعدادات اتحفظت للكل",true)}).catch(function(){mkErr("#cfgerr","مقدرتش أحفظ الإعدادات، جرّب تاني.")}).then(function(){b.disabled=false});
 };
 
 /* ============ المنتدى ============ */
@@ -1011,4 +1005,96 @@ function closeGate(){
  $("#meownbtn").onclick=openPin;
  $("#meownout").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
  refresh();
+})();
+
+/* ---- لغة إنجليزية: إضافة كلمات + قاموس ---- */
+(function(){
+ var MAXW=300,KEY="ss5:mywords";
+ var mine=function(){var a=S.js(KEY,[]);return Array.isArray(a)?a:[]};
+ var saveMine=function(a){S.jset(KEY,a)};
+ var norm=function(s){return String(s||"").trim().replace(/\s+/g," ")};
+ var lc=function(s){return norm(s).toLowerCase()};
+ var inVocab=function(w){return VOCAB.some(function(x){return lc(x.w)===lc(w)})};
+ var addToVocab=function(x){if(!x||!x.w||!x.m||inVocab(x.w))return;VOCAB.push({g:6,w:norm(x.w),m:norm(x.m),ex:norm(x.ex),tr:"",uid:x.id,by:x.by})};
+ mine().forEach(addToVocab);
+ var err=function(t,ok){mkErr("#vadderr",t,ok)};
+ var refresh=function(){try{renderVocab()}catch(e){}drawDict()};
+ /* كلمات من الكل: بتتدمج من الكاش المشترك */
+ var mergeShared=function(){
+  var c=sCached("cfg"),sh=(c&&Array.isArray(c.words))?c.words:[];
+  var m=mine(),changed=false;
+  sh.forEach(function(x){
+   if(!x||!x.id||!x.w||!x.m)return;
+   if(!m.some(function(y){return y.id===x.id})){m.push({id:x.id,w:x.w,m:x.m,ex:x.ex||"",by:x.by||"",t:x.t||0,sync:1});changed=true}
+   addToVocab(x);
+  });
+  if(changed)saveMine(m);
+  if(changed)refresh();
+  /* كلمات اتحفظت على الجهاز بس ولسه ما اترفعتش */
+  if(m.some(function(y){return !y.sync})&&!window.__wsyncing){window.__wsyncing=true;pushWords().catch(function(){}).then(function(){window.__wsyncing=false})}
+ };
+ var pushWords=function(){
+  return sUpdate("cfg",function(d){
+   var sh=Array.isArray(d.words)?d.words.slice():[];
+   mine().forEach(function(y){if(!sh.some(function(x){return x.id===y.id}))sh.push({id:y.id,w:y.w,m:y.m,ex:y.ex||"",by:y.by||"",t:y.t||0})});
+   sh=sh.slice(-MAXW);
+   return Object.assign({},d,{words:sh});
+  }).then(function(nd){
+   var m=mine();m.forEach(function(y){y.sync=1});saveMine(m);return nd;
+  });
+ };
+ var _ac=applyCfg;
+ applyCfg=function(){_ac();try{mergeShared()}catch(e){}};
+ try{mergeShared()}catch(e){}
+ /* فتح/قفل الكروت */
+ var show=function(id,on){$(id).style.display=on?"block":"none"};
+ $("#vaddbtn").onclick=function(){show("#vdictcard",0);show("#vaddcard",1);$("#vadderr").style.display="none";setTimeout(function(){$("#vaw").focus()},100)};
+ $("#vaclose").onclick=function(){show("#vaddcard",0)};
+ $("#vdictbtn").onclick=function(){show("#vaddcard",0);show("#vdictcard",1);drawDict();setTimeout(function(){$("#vdq").focus()},100)};
+ $("#vdclose").onclick=function(){show("#vdictcard",0)};
+ $("#vdq").addEventListener("input",drawDict);
+ $("#vasave").onclick=function(){
+  var w=norm($("#vaw").value),m=norm($("#vam").value),ex=norm($("#vae").value);
+  if(!w)return err("اكتب الكلمة بالإنجليزي");
+  if(!/[A-Za-z]/.test(w))return err("الكلمة لازم تكون بالإنجليزي");
+  if(!m)return err("اكتب معناها بالعربي");
+  if(inVocab(w))return err("الكلمة دي موجودة في القاموس قبل كده");
+  var arr=mine();
+  if(arr.length>=MAXW)return err("وصلت لأقصى عدد كلمات مضافة ("+MAXW+"). احذف كلمة الأول.");
+  var x={id:"w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),w:w,m:m,ex:ex,by:devId(),t:Date.now()};
+  arr.push(x);saveMine(arr);addToVocab(x);
+  $("#vaw").value="";$("#vam").value="";$("#vae").value="";
+  refresh();
+  var b=$("#vasave");b.disabled=true;
+  pushWords().then(function(){err("الكلمة اتحفظت وهتظهر على باقي أجهزتك",true)}).catch(function(e){err("الكلمة اتحفظت على الجهاز ده، بس لسه ما اترفعتش. "+errMsg(e)+" هنحاول ترفعها تاني لوحدنا.",true)}).then(function(){b.disabled=false});
+ };
+ function drawDict(){
+  var host=$("#vdlist");if(!host||$("#vdictcard").style.display==="none")return;
+  var q=lc($("#vdq").value);
+  var arr=VOCAB.slice().sort(function(a,b){return a.w.toLowerCase()<b.w.toLowerCase()?-1:1});
+  if(q)arr=arr.filter(function(x){return x.w.toLowerCase().indexOf(q)>-1||x.m.indexOf(q)>-1});
+  $("#vdcount").textContent=arr.length+" كلمة";
+  host.innerHTML="";
+  if(!arr.length){var e=document.createElement("div");e.className="empty";e.textContent="مفيش كلمة بالشكل ده";host.appendChild(e);return}
+  arr.slice(0,120).forEach(function(x){
+   var r=document.createElement("div");r.style.cssText="padding:8px 2px;border-bottom:1px solid rgba(120,140,135,.25)";
+   var t=document.createElement("div");t.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:baseline";
+   var wEl=document.createElement("b");wEl.dir="ltr";wEl.textContent=x.w;
+   var mEl=document.createElement("span");mEl.textContent=x.m;mEl.style.textAlign="left";
+   t.appendChild(wEl);t.appendChild(mEl);r.appendChild(t);
+   if(x.ex){var ee=document.createElement("div");ee.dir="ltr";ee.style.cssText="font-size:12px;opacity:.7;margin-top:2px";ee.textContent=x.ex;r.appendChild(ee)}
+   if(x.uid&&(x.by===devId()||isOwner())){
+    var d=document.createElement("button");d.type="button";d.className="btn ghost sm";d.textContent="احذف";d.style.cssText="margin-top:6px;padding:4px 12px";
+    d.onclick=function(){delWord(x)};r.appendChild(d)
+   }
+   host.appendChild(r);
+  });
+  if(arr.length>120){var more=document.createElement("div");more.className="empty";more.textContent="فيه كلمات أكتر. اكتب في البحث عشان تضيّق.";host.appendChild(more)}
+ }
+ function delWord(x){
+  var i=VOCAB.indexOf(x);if(i>-1)VOCAB.splice(i,1);
+  saveMine(mine().filter(function(y){return y.id!==x.uid}));
+  refresh();
+  sUpdate("cfg",function(d){return Object.assign({},d,{words:(Array.isArray(d.words)?d.words:[]).filter(function(y){return y.id!==x.uid})})}).catch(function(){});
+ }
 })();
