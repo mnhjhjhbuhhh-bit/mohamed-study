@@ -938,6 +938,7 @@ function closeGate(){
  };
  var closeS=function(){m.style.display="none";document.body.style.overflow=""};
  $("#setbtn").onclick=openS;
+ $("#mesetbtn").onclick=openS;
  $("#setclose").onclick=closeS;
  $("#setlogout").onclick=function(){$("#setlogconf").style.display="block"};
  $("#setlogyes").onclick=function(){
@@ -962,4 +963,14 @@ function closeGate(){
    else say("مقدرتش أغيّر الكود، اتأكد من النت وجرّب تاني");
   }).then(function(){b.disabled=false});
  };
+})();
+
+/* ---- مدخل واضح لوضع المالك في حسابي ---- */
+(function(){
+ var refresh=function(){var o=isOwner();$("#meownbtn").style.display=o?"none":"";$("#meownin").style.display=o?"block":"none"};
+ var _so=setOwner;
+ setOwner=function(v){_so(v);refresh()};
+ $("#meownbtn").onclick=openPin;
+ $("#meownout").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
+ refresh();
 })();
