@@ -351,6 +351,19 @@ zoQSTDJ2f//Z"><h1>تطبيق محمد الشحات للمذاكرة</h1></div><s
       </div>
       <div id="oin" style="display:none">
         <div class="note">إنت في وضع المالك. تقدر تضيف فيديوهات وتعمل امتحانات وتتحكم في الإعدادات.</div>
+        <div class="card ownerbox" id="adminbox" style="margin-bottom:10px">
+          <div class="h2">لوحة الإدارة <span class="obadge">للمالك فقط</span></div>
+          <div id="admerr" class="mserr"></div>
+          <div class="h2" style="font-size:13.5px">في انتظار الموافقة <small id="admcount"></small></div>
+          <div id="admpend"></div>
+          <button class="btn ghost wide sm" id="admrefresh" type="button" style="margin:6px 0 10px">حدّث القايمة</button>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">لحذف ملخص: افتح تاب ملخصات وهتلاقي زرار حذف على كل ملخص.</div>
+          <div class="h2" style="font-size:13.5px">تغيير الباسورد</div>
+          <input id="pinnew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="كود جديد (٤ أرقام على الأقل)" autocomplete="off">
+          <div style="height:6px"></div>
+          <button class="btn ghost wide sm" id="pinchg" type="button" style="margin-bottom:12px">تغيير الباسورد</button>
+          <button class="btn wide sm" id="admexit" type="button" style="background:#c0392b">خروج من وضع الإدارة</button>
+        </div>
         <div class="card ownerbox" style="margin-bottom:10px">
           <div class="h2">تحكم المالك <span class="obadge">للمالك فقط</span></div>
           <div id="cfgerr" class="mserr"></div>
@@ -743,6 +756,40 @@ qTQIHweDgBQQoZVkPVQQp+/XCKu2wLAJ49hkxm1IoUPnOA4BBsdxfTAZXbzVce95ykKdpNj2OXPQHrlC
   <button data-tab="names" id="nbtab"><span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 010 5.6M18 14.8c1.7.7 3 2.3 3 5.2"/></svg></span>الأسماء</button>
 </nav>
 
+<div id="accwall" style="display:none">
+  <div class="gcard">
+    <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+    <h2 id="accttl">في انتظار موافقة محمد</h2>
+    <p class="gs" id="acctxt">اسمك وصل لمحمد. دوس اتأكد دلوقتي كل شوية، أو ارجع بعدين، وأول ما يوافق التطبيق هيفتح.</p>
+    <div class="err" id="accerr"></div>
+    <button class="btn wide" id="accchk" type="button">اتأكد دلوقتي</button>
+  </div>
+</div>
+<div id="pinm" style="display:none">
+  <div class="gcard">
+    <h2>دخول الإدارة</h2>
+    <p class="gs">اكتب كود الإدارة</p>
+    <div class="err" id="pinerr"></div>
+    <input id="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••" autocomplete="off" style="text-align:center;letter-spacing:8px;font-size:20px">
+    <div style="height:12px"></div>
+    <button class="btn wide" id="pinok" type="button">دخول</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost wide sm" id="pinno" type="button">إلغاء</button>
+  </div>
+</div>
+<button id="amarfab" type="button">اسأل عمار</button>
+<div id="amarsheet" style="display:none">
+  <div class="gcard">
+    <h2>اسأل عمار</h2>
+    <p class="gs">اكتب سؤالك وهيتفتح واتساب والسؤال مكتوب جاهز.</p>
+    <div class="err" id="amarerr"></div>
+    <textarea id="amarq" rows="4" maxlength="800" placeholder="اكتب سؤالك هنا..."></textarea>
+    <div style="height:12px"></div>
+    <button class="btn wide" id="amarsend" type="button">ابعت على واتساب</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost wide sm" id="amarclose" type="button">إغلاق</button>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script src="app1.js"></script>
