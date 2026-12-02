@@ -106,7 +106,7 @@ rLU0x+xFhxtkbb117l7a4blhc6s5IzjausMq/pvXDALq6CmTQDg9M9a65152QXSV3e3VzAVlmZl66dgP
 WbGH8xV4cEkarYqc53x1IrDcJpb835j0xV1hI3I19+lZOJklF3PXO3tTt6FRyB1LFM5x0qm6HX1FZbd2E67+lbpwNI9qS7QxXZnVAVPbamP4Zv8AmWa2kzANaMdJPdD2+R/Wlnh/5pR8602EjwcSleNtLAah70k16iNF0x5niFzbHUAcjf2pXaWaOZ4ejxtgk9PQ01Ws
 heCCQ4zIoLAdN6XPiaNYOKRNHkGRDq9cdP1rmi60WmtWC7m6kEvhYs/99uvy8vlW0SyLbLzTkkZoQxJm386J3O0Cf+0UWIhk+ELv8PemHOFuF0jy1jdf3Hzr3xNY8niBlTBjuBzRgbZ6MPrv86FWTMkccikhkGoHyIORTr8SRrJwYTMBrjmXTjtq2I9v6U13GheM+eSR
 GN9tgavXTPAYpAfQ+Rq+dRp6Cs4GncdamOBbuGS0ugwGGRgfemyCRb/h80QO88BIoTxJFlsy7jxIBg/Or/hVz4Rt4XIHtTdVmQLh/lLdxvVdyxSbUmNgNPvWu4RUvZo1HhWZgPasN+dLAjqNNdnYEf8ARc/F7qSNgHVNW/gXf6mpWjD8Kh1bkZO9DG21Adia22X/AOMv
-zoQSTDJ2f//Z"><h1>تطبيق محمد الشحات للمذاكرة</h1></div><span class="sub">تالتة ثانوي</span></div>
+zoQSTDJ2f//Z"><h1>تطبيق محمد الشحات للمذاكرة</h1></div><span class="sub">تالتة ثانوي</span><button id="setbtn" type="button" aria-label="الإعدادات" title="الإعدادات">⚙</button></div>
   <div class="hprog"><span id="hgreet">يلا نبدأ</span><span id="hcount">٠ من ٣٥</span></div>
   <div class="bar"><i id="hbar"></i></div>
 </header>
@@ -763,6 +763,28 @@ qTQIHweDgBQQoZVkPVQQp+/XCKu2wLAJ49hkxm1IoUPnOA4BBsdxfTAZXbzVce95ykKdpNj2OXPQHrlC
     <p class="gs" id="acctxt">اسمك وصل لمحمد. دوس اتأكد دلوقتي كل شوية، أو ارجع بعدين، وأول ما يوافق التطبيق هيفتح.</p>
     <div class="err" id="accerr"></div>
     <button class="btn wide" id="accchk" type="button">اتأكد دلوقتي</button>
+  </div>
+</div>
+<div id="setm" style="display:none">
+  <div class="gcard">
+    <h2>الإعدادات</h2>
+    <p class="gs" id="setwho"></p>
+    <button class="btn wide" id="setlogout" type="button">تسجيل الخروج</button>
+    <div id="setlogconf" style="display:none;margin-top:8px">
+      <p class="gs" style="margin-bottom:8px">هيتمسح اسمك من الجهاز ده وترجع لشاشة التسجيل. مذاكرتك المحفوظة مش هتتمسح.</p>
+      <button class="btn wide sm" id="setlogyes" type="button">أيوه، اخرج</button>
+    </div>
+    <hr style="border:0;border-top:1px solid #dfe8e5;margin:16px 0">
+    <h2 style="font-size:14.5px">كود المالك</h2>
+    <p class="gs">لتغيير الكود لازم تكتب الكود الحالي الأول. الكود الجديد بيشتغل على كل الأجهزة.</p>
+    <div class="err" id="seterr"></div>
+    <input id="setold" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="الكود الحالي" autocomplete="off" style="text-align:center">
+    <div style="height:8px"></div>
+    <input id="setnew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="كود جديد (٤ أرقام على الأقل)" autocomplete="off" style="text-align:center">
+    <div style="height:12px"></div>
+    <button class="btn wide" id="setsave" type="button">احفظ الكود الجديد</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost wide sm" id="setclose" type="button">إغلاق</button>
   </div>
 </div>
 <div id="pinm" style="display:none">
