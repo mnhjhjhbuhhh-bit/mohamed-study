@@ -231,7 +231,7 @@ header h1{cursor:default}
 html.dark #accwall .gcard,html.dark #pinm .gcard,html.dark #amarsheet .gcard{background:#16221f;color:var(--ink)}
 html.dark #amarsheet textarea{background:#1c2b27;color:var(--ink);border-color:#2f4a40}
 
-#setbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:32px;height:28px;font-size:16px;line-height:1;cursor:pointer;flex:none;padding:0}
+#setbtn{background:rgba(255,255,255,.3);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;width:42px;height:38px;font-size:22px;line-height:1;cursor:pointer;flex:none;padding:0;display:flex;align-items:center;justify-content:center}
 .hrow h1{overflow:hidden;text-overflow:ellipsis}
 .hid{flex:1}
 #setm{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#0b3b30,#12604f 55%,#157a5f);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
