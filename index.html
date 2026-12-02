@@ -8,7 +8,7 @@
 <title>مجتهد</title>
 <meta name="apple-mobile-web-app-title" content="مجتهد">
 <meta name="application-name" content="مجتهد">
-<link rel="stylesheet" href="style.css?v=20261203b">
+<link rel="stylesheet" href="style.css?v=20261203c">
 </head>
 <body>
 <script>try{var _l=localStorage.getItem("ss5:lang"),_t=localStorage.getItem("ss5:theme"),_h=document.documentElement;if(_l==="en"){_h.lang="en";_h.dir="ltr"}if(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))_h.classList.add("dark")}catch(e){}</script>
@@ -900,9 +900,9 @@ function sbGetDoc(id){return sbReq("/rest/v1/docs?id=eq."+encodeURIComponent(id)
 function sbPutDoc(id,data){return sbReq("/rest/v1/docs?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:id,data:data}])}).then(function(){return {id:id,data:data}})}
 function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(rows){return Array.isArray(rows)?rows:[]})}
 </script>
-<script>window.BUILD="20261203b";</script>
-<script src="app1.js?v=20261203b"></script>
-<script src="app2.js?v=20261203b"></script>
-<script src="app3.js?v=20261203b"></script>
+<script>window.BUILD="20261203c";</script>
+<script src="app1.js?v=20261203c"></script>
+<script src="app2.js?v=20261203c"></script>
+<script src="app3.js?v=20261203c"></script>
 </body>
 </html>

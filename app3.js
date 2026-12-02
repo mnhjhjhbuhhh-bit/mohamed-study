@@ -1101,7 +1101,7 @@ function closeGate(){
  try{accBackgroundCheck()}catch(e){}
 }
 /* ============ بصمة البناء ============ */
-var BUILD="20261203b";
+var BUILD="20261203c";
 (function(){
  /* لو الصفحة نفسها نسخة قديمة متخزنة في المتصفح، نجبرها تتنزّل من جديد بالبصمة الجديدة */
  try{
@@ -1117,8 +1117,8 @@ var SESS_KEY="ss5:auth";
 function authBase(){return SB_URL+"/auth/v1"}
 function authCall(path,opt,token){
  opt=opt||{};
- var h={"Content-Type":"application/json"};
- if(token)h.Authorization="Bearer "+token;
+ var _s=sessGet();
+ var h={"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+(token||(_s&&_s.at)||SB_KEY)};
  var o={method:opt.method||"POST",headers:h,noretry:true};
  if(opt.body)o.body=JSON.stringify(opt.body);
  return netFetch(authBase()+path,o);
@@ -1159,6 +1159,7 @@ function sessValid(){
 function normEmail(v){return String(v||"").trim().toLowerCase()}
 function authErrMsg(e){
  var b=String((e&&e.body)||"");
+ if(/No API key|Invalid API key|apikey/i.test(b))return "إعدادات السيرفر محتاجة تحديث. ابعت الرسالة دي لمحمد.";
  if(/already registered|already been registered|User already exists/i.test(b))return "already";
  if(/Email not confirmed/i.test(b))return "unconfirmed";
  if(/Invalid login credentials/i.test(b))return "badpass";
