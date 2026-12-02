@@ -172,6 +172,8 @@ function loadCfg(){
 function setOwner(v){
  if(v)S.set("ss5:owner","1");else S.del("ss5:owner");
  applyCfg();renderMe();renderVideosList();renderForumCached();renderExList();
+ try{renderSummaries()}catch(e){}
+ if(v){ADM_DATA=null;renderAdmin();admLoad()}
 }
 $("#oopen").onclick=function(){
  var pw=$("#opw").value;if(!pw)return;
@@ -278,6 +280,7 @@ function renderVideos(items,note){
   var host=elx("div","vhost");
   var pb=elx("button","vplay","شغّل");pb.onclick=function(){playVideo(x,host)};host.appendChild(pb);
   c.appendChild(host);
+  if(x.k==="yt"){var ya=elx("a","btn ghost sm","افتح في يوتيوب");ya.href="https://www.youtube.com/watch?v="+encodeURIComponent(x.v);ya.target="_blank";ya.rel="noopener noreferrer";ya.style.cssText="margin:8px 6px 0 0;display:inline-block;text-decoration:none";c.appendChild(ya)}
   if(isOwner()){var d=elx("button","btn ghost sm","حذف");d.style.marginTop="8px";d.onclick=function(){delVideo(it.id)};c.appendChild(d)}
   box.appendChild(c);
  });
@@ -539,6 +542,258 @@ $$("nav button").forEach(function(b){b.addEventListener("click",function(){
  applyLang();loadCfg();
 })();
 
+/* ============ موافقة الدخول + الإدارة + اسأل عمار ============ */
+var ACC_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a23860555a5bbe";
+/* الرقم السري للمالك: بنخزّن بس بصمة PBKDF2. لتغييره: غيّر OWNER_PIN_HASH بس (السالت OWNER_PIN_SALT) */
+var OWNER_PIN_SALT="stadyapp-pin-v1";
+var OWNER_PIN_HASH="Sx9KFD8///fDHhxWL9ObzHWTTMe64hsSI1KTGfAumRM=";
+/* الرقم الافتراضي OWNER_PIN_HASH بيشتغل لحد ما المالك يغيّره من لوحة الإدارة. الرقم المتغيّر بيتخزن (بصمة بس) على كائن كلمة السر المشترك فيشتغل على كل الأجهزة */
+function pinRecGet(){
+ var cached=S.js("ss5:pinrec",null);
+ return authFetchAll().then(function(o){
+  var r=(o&&o.data&&o.data.pin&&o.data.pin.salt&&o.data.pin.h&&o.data.pin.iter)?o.data.pin:{none:1};
+  S.jset("ss5:pinrec",r);return r;
+ },function(e){if(cached)return cached;throw e});
+}
+function authFetchAll(opt){
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},9000);
+ opt=opt||{};if(ctl)opt.signal=ctl.signal;
+ return fetch(AUTH_URL,opt).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("http");return r.json()},function(e){clearTimeout(tm);throw e});
+}
+function checkOwnerPin(pin){
+ if(!window.crypto||!crypto.subtle)return Promise.reject(new Error("nocrypto"));
+ return pinRecGet().then(function(r){
+  if(r.none)return kdf(String(pin),new TextEncoder().encode(OWNER_PIN_SALT),100000).then(function(h){return h===OWNER_PIN_HASH});
+  return kdf(String(pin),b64d(r.salt),r.iter).then(function(h){return h===r.h});
+ });
+}
+function pinSave(pin){
+ var salt=crypto.getRandomValues(new Uint8Array(16)),iter=100000;
+ return kdf(pin,salt,iter).then(function(h){
+  var rec={salt:b64e(salt),iter:iter,h:h,t:Date.now()};
+  return authFetchAll().then(function(o){
+   var d=(o&&o.data)||{};d.pin=rec;
+   return authFetchAll({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:d})});
+  }).then(function(){S.jset("ss5:pinrec",rec)});
+ });
+}
+function nameKey(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
+function devId(){var d=S.get("ss5:devid");if(!d){d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);S.set("ss5:devid",d)}return d}
+function accFetch(opt){
+ var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+ var tm=setTimeout(function(){if(ctl)ctl.abort()},10000);
+ opt=opt||{};if(ctl)opt.signal=ctl.signal;
+ return fetch(ACC_URL,opt).then(function(r){clearTimeout(tm);if(!r.ok){var e=new Error("http");e.status=r.status;throw e}return r.json()},function(e){clearTimeout(tm);throw e});
+}
+function accNorm(o){var d=(o&&o.data)||{};return {pending:Array.isArray(d.pending)?d.pending:[],approved:Array.isArray(d.approved)?d.approved:[],rejected:Array.isArray(d.rejected)?d.rejected:[]}}
+function accUpdate(fn){
+ return accFetch().then(function(o){
+  var d=accNorm(o);d=fn(d)||d;
+  return accFetch({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-access",data:d})}).then(function(){return d});
+ });
+}
+function accState(){return S.get("ss5:access")}
+function accSetState(s){S.set("ss5:access",s)}
+function accErrMsg(e){return e&&e.status===429?"الخدمة مشغولة دلوقتي، هنحاول تاني لوحدنا":"مفيش نت دلوقتي. اسمك محفوظ على جهازك وهنحاول نبعته تاني لوحدنا"}
+/* مقارنة حالة الجهاز بالقايمة المشتركة */
+function accEval(d,u){
+ var k=nameKey(u.n),id=devId();
+ var rj=d.rejected.some(function(x){return x&&(x.k===k||x.id===id)});
+ if(rj)return "rejected";
+ var ap=d.approved.some(function(x){return x&&(x.k===k||x.id===id)});
+ return ap?"ok":null;
+}
+function accSync(){
+ var u=S.js("ss5:user",null);if(!u||!u.n)return Promise.resolve(accState());
+ var st=accState();
+ return accFetch().then(function(o){
+  var d=accNorm(o),r=accEval(d,u);
+  if(r){accSetState(r);return r}
+  if(st==="ok"||st===null)return st||"ok"; /* جهاز قديم أو اتوافق عليه */
+  var k=nameKey(u.n),id=devId();
+  if(d.pending.some(function(x){return x&&(x.id===id||x.k===k)})){S.set("ss5:accsent","1");return "pending"}
+  d.pending.push({id:id,n:String(u.n).slice(0,40),k:k,t:Date.now()});
+  return accFetch({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-access",data:d})}).then(function(){S.set("ss5:accsent","1");return "pending"});
+ });
+}
+var ACC_TIMER=null;
+function showWall(){
+ document.body.style.overflow="hidden";
+ $("#gate").style.display="none";
+ $("#accwall").style.display="flex";
+ var rj=accState()==="rejected";
+ $("#accttl").textContent=rj?"مقدرناش نفتحلك التطبيق":"في انتظار موافقة محمد";
+ $("#acctxt").textContent=rj?"محمد مش موافق على الاسم ده دلوقتي. لو شايف إن ده غلط كلّمه.":"اسمك وصل لمحمد. دوس اتأكد دلوقتي كل شوية، أو ارجع بعدين، وأول ما يوافق التطبيق هيفتح.";
+ $("#accchk").style.display=rj?"none":"";
+ clearInterval(ACC_TIMER);
+ if(!rj)ACC_TIMER=setInterval(function(){if(!document.hidden)accPoll()},180000); /* الخدمة المجانية محدودة الطلبات، فمش بنسأل كتير */
+}
+function accPoll(){
+ var er=$("#accerr");
+ accSync().then(function(s){
+  er.style.display="none";
+  if(s==="ok"){clearInterval(ACC_TIMER);$("#accwall").style.display="none";closeGate()}
+  else if(s==="rejected"){showWall()}
+ }).catch(function(e){er.textContent=accErrMsg(e);er.style.display="block"});
+}
+$("#accchk").onclick=accPoll;
+/* أنا مسجّل ومتوافق عليّ، بس ممكن المالك يكون حذفني: نتأكد كل فترة */
+function accBackgroundCheck(){
+ var u=S.js("ss5:user",null);if(!u||isOwner())return;
+ if(!lastTime("ss5:acccheck",300000))return;
+ accSync().then(function(s){if(s==="rejected")showWall()}).catch(function(){});
+}
+/* تسجيل اسم جديد: بيروح للانتظار مش للوحة الأسماء */
+function accNewUser(){
+ accSetState("pending");S.jset("ss5:nbdone",true);S.set("ss5:unlocked","1");
+ showWall();
+ accPoll();
+}
+/* ---- الرقم السري للمالك ---- */
+var PIN_FAILS=0,PIN_LOCK=0;
+function openPin(){$("#pinerr").style.display="none";$("#pinin").value="";$("#pinm").style.display="flex";setTimeout(function(){$("#pinin").focus()},200)}
+function pinErr(m){$("#pinerr").textContent=m;$("#pinerr").style.display="block"}
+$("#pinno").onclick=function(){$("#pinm").style.display="none"};
+function pinGo(){
+ var p=$("#pinin").value.trim();
+ if(!/^\d{4,12}$/.test(p))return pinErr("اكتب ٤ أرقام أو أكتر");
+ if(Date.now()<PIN_LOCK)return pinErr("حاولت كتير، استنى دقيقة");
+ checkOwnerPin(p).then(function(ok){
+  if(!ok){PIN_FAILS++;if(PIN_FAILS>=5){PIN_LOCK=Date.now()+60000;PIN_FAILS=0}$("#pinin").value="";return pinErr("الرقم غلط")}
+  PIN_FAILS=0;$("#pinm").style.display="none";
+  if(!S.js("ss5:user",null)){S.jset("ss5:user",{n:"محمد",ph:"",p:""});S.jset("ss5:nbdone",true)}
+  accSetState("ok");clearInterval(ACC_TIMER);
+  $("#accwall").style.display="none";
+  setOwner(true);
+  if($("#gate").style.display!=="none")closeGate();
+  document.body.style.overflow="";
+  try{setTab("me")}catch(e){}
+  showToast("وضع الإدارة اتفتح");
+ }).catch(function(){pinErr("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم")});
+}
+$("#pinok").onclick=pinGo;
+$("#pinin").addEventListener("keydown",function(e){if(e.key==="Enter")pinGo()});
+document.addEventListener("click",function(e){
+ var t=e.target&&e.target.closest?e.target.closest("header h1,#gate h2,#accwall h2"):null;
+ if(t)openPin();
+});
+/* ---- لوحة الإدارة ---- */
+function admErr(m,ok){mkErr("#admerr",m,ok)}
+function admRow(host,name,btns){
+ var r=elx("div","admrow");r.appendChild(elx("b","",name,1));
+ btns.forEach(function(b){var x=elx("button","btn sm"+(b.ghost?" ghost":""),b.t);x.type="button";x.onclick=b.f;r.appendChild(x)});
+ host.appendChild(r);
+}
+var ADM_DATA=null;
+function renderAdmin(){
+ if(!isOwner())return;
+ var host=$("#admpend");
+ var d=ADM_DATA;
+ host.innerHTML="";
+ if(!d){host.appendChild(elx("div","empty","بحمّل..."));return}
+ $("#admcount").textContent=d.pending.length+" طلب";
+ if(!d.pending.length)host.appendChild(elx("div","empty","مفيش طلبات جديدة."));
+ d.pending.forEach(function(p){
+  admRow(host,p.n,[{t:"موافقة",f:function(){admApprove(p)}},{t:"رفض",ghost:1,f:function(){admReject(p)}}]);
+ });
+ host.appendChild(elx("div","h2","الناس اللي على التطبيق",0)).style.cssText="font-size:13.5px;margin-top:12px";
+ var people=(d.board||[]).slice();
+ if(!people.length)host.appendChild(elx("div","empty","لسه مفيش حد."));
+ people.forEach(function(x){
+  admRow(host,String(x.n||""),[{t:"حذف",ghost:1,f:function(){admRemove(x)}}]);
+ });
+ var bl=d.rejected||[];
+ if(bl.length){
+  host.appendChild(elx("div","h2","المحظورين",0)).style.cssText="font-size:13.5px;margin-top:12px";
+  bl.forEach(function(x){admRow(host,String(x.n||x.k||""),[{t:"استرجاع",ghost:1,f:function(){admUnblock(x)}}])});
+ }
+}
+function admLoad(){
+ if(!isOwner())return;
+ var acc,names;
+ Promise.all([accFetch().then(accNorm),nbFetch().then(nbList)]).then(function(r){
+  ADM_DATA={pending:r[0].pending,approved:r[0].approved,rejected:r[0].rejected,board:r[1]};
+  admErr("اتحدّثت",true);renderAdmin();
+ }).catch(function(e){admErr(accErrMsg(e).replace("هنحاول تاني لوحدنا","جرّب تاني").replace("اسمك محفوظ على جهازك وهنحاول نبعته تاني لوحدنا","القايمة اللي قدامك آخر نسخة"));renderAdmin()});
+}
+function nbUpdate(fn){
+ return nbFetch().then(function(o){
+  var l=fn(nbList(o));
+  return nbFetch({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-names",data:{names:l}})}).then(function(){S.jset("ss5:nbcache",l);return l});
+ });
+}
+function admApprove(p){
+ admErr("بنوافق...",true);
+ accUpdate(function(d){
+  d.pending=d.pending.filter(function(x){return x.id!==p.id});
+  d.rejected=d.rejected.filter(function(x){return x.k!==p.k});
+  if(!d.approved.some(function(x){return x.k===p.k&&x.id===p.id}))d.approved.push({id:p.id,n:p.n,k:p.k,t:Date.now()});
+ }).then(function(){
+  return nbUpdate(function(l){if(!l.some(function(x){return nameKey(x.n)===p.k}))l.push({n:p.n,t:Date.now()});return l}).catch(function(){admErr("اتوافق على الاسم، بس مقدرتش أضيفه للوحة الأسماء. جرّب تاني.")});
+ }).then(function(){admErr("تمت الموافقة على "+p.n,true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
+}
+function admReject(p){
+ accUpdate(function(d){
+  d.pending=d.pending.filter(function(x){return x.id!==p.id});
+  if(!d.rejected.some(function(x){return x.k===p.k}))d.rejected.push({id:p.id,n:p.n,k:p.k,t:Date.now()});
+ }).then(function(){admErr("اترفض "+p.n+" ومش هيتسأل تاني",true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
+}
+function admRemove(x){
+ var k=nameKey(x.n);
+ if(!confirm("تحذف "+x.n+" من التطبيق؟ هيتشال من لوحة الأسماء ومش هيعرف يدخل تاني لحد ما ترجّعه."))return;
+ var withSums=confirm("تحذف الملخصات اللي كتبها "+x.n+" كمان؟\nموافق = احذفها، إلغاء = سيبها");
+ accUpdate(function(d){
+  d.approved=d.approved.filter(function(a){return a.k!==k});
+  d.pending=d.pending.filter(function(a){return a.k!==k});
+  if(!d.rejected.some(function(a){return a.k===k}))d.rejected.push({id:"",n:x.n,k:k,t:Date.now(),removed:true});
+ }).then(function(){
+  return nbUpdate(function(l){return l.filter(function(y){return nameKey(y.n)!==k})});
+ }).then(function(){
+  if(!withSums)return;
+  return sumUpdate(function(l){return l.filter(function(s){return nameKey(s.by)!==k})});
+ }).then(function(){admErr("اتحذف "+x.n,true);admLoad();try{renderSummaries()}catch(e){}}).catch(function(e){admErr("مقدرتش أحذف، جرّب تاني. "+accErrMsg(e).split(".")[0])});
+}
+function admUnblock(x){
+ accUpdate(function(d){d.rejected=d.rejected.filter(function(a){return a.k!==x.k})}).then(function(){admErr("اترجّع "+(x.n||""),true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
+}
+$("#admrefresh").onclick=admLoad;
+$("#pinchg").onclick=function(){
+ var p=$("#pinnew").value.trim();
+ if(!isOwner())return;
+ if(!/^\d{4,12}$/.test(p))return admErr("الكود الجديد ٤ أرقام على الأقل (أرقام بس)");
+ if(!window.crypto||!crypto.subtle)return admErr("المتصفح ده مش بيدعم التشفير، افتح التطبيق من كروم");
+ var b=$("#pinchg");b.disabled=true;
+ pinSave(p).then(function(){$("#pinnew").value="";admErr("الكود اتغيّر وهيشتغل على كل الأجهزة",true)}).catch(function(){admErr("مقدرتش أغيّر الكود، اتأكد من النت وجرّب تاني. الكود القديم لسه شغال.")}).then(function(){b.disabled=false});
+};
+$("#admexit").onclick=function(){setOwner(false);showToast("خرجت من وضع الإدارة")};
+/* ---- حذف ملخص (للكل) ---- */
+function sumUpdate(fn){
+ return fetch(SUM_URL).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(o){
+  var l=o&&o.data&&o.data.items;if(!Array.isArray(l))l=[];
+  var nl=fn(l);
+  return fetch(SUM_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-summaries",data:{items:nl}})}).then(function(r){if(!r.ok)throw new Error("http");S.jset("ss5:sumcache",nl);try{renderSummaries()}catch(e){}return nl});
+ });
+}
+function deleteSummary(raw,btn){
+ if(!isOwner()||!raw)return;
+ if(!confirm("تحذف الملخص ده؟ هيتحذف عند الكل."))return;
+ var same=function(a){return raw.id?a.id===raw.id:(a.t===raw.t&&a.b===raw.b&&a.d===raw.d)};
+ btn.disabled=true;
+ sumUpdate(function(l){return l.filter(function(a){return !same(a)})}).then(function(){showToast("الملخص اتحذف")}).catch(function(){btn.disabled=false;showToast("مقدرتش أحذف الملخص، جرّب تاني")});
+}
+/* ---- اسأل عمار ---- */
+function amarLink(q){return "https://wa.me/?text="+encodeURIComponent(q)}
+$("#amarfab").onclick=function(){$("#amarerr").style.display="none";$("#amarsheet").style.display="flex";setTimeout(function(){$("#amarq").focus()},200)};
+$("#amarclose").onclick=function(){$("#amarsheet").style.display="none"};
+$("#amarsend").onclick=function(){
+ var q=$("#amarq").value.trim().slice(0,800);
+ if(!q){$("#amarerr").textContent="اكتب سؤالك الأول";$("#amarerr").style.display="block";return}
+ var url=amarLink(q);
+ var w=null;try{w=window.open(url,"_blank")}catch(e){}
+ if(!w)location.href=url;
+};
+
 /* ============ قفل التطبيق ============ */
 function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
 const AUTH_URL="https://api.restful-api.dev/objects/ff808181a2289a8e01a236f343015561";
@@ -557,6 +812,12 @@ function kdf(pw,salt,iter){
 }
 function authCheck(pw,w){return kdf(pw,b64d(w.salt),w.iter).then(function(h){return h===w.h})}
 function closeGate(){
+ if(!isOwner()){
+  var _as=accState();
+  if(_as===null)accSetState("ok"); /* جهاز قديم: كان داخل قبل نظام الموافقة */
+  else if(_as!=="ok"){S.set("ss5:unlocked","1");showWall();return}
+ }
+ $("#accwall").style.display="none";
  $("#gate").style.display="none";
  document.body.style.overflow="";
  S.set("ss5:unlocked","1");
@@ -564,6 +825,7 @@ function closeGate(){
  if(u&&$("#shname")&&!$("#shname").value)$("#shname").value=u.n;
  renderHeader();
  try{nbRegister()}catch(e){}
+ try{accBackgroundCheck()}catch(e){}
 }
 (function gateInit(){
  var u=S.js("ss5:user",null);
@@ -586,7 +848,7 @@ function closeGate(){
   if(ownerMode){
    if(!shared||!window.crypto||!crypto.subtle){showErr("#e2","مقدرتش أتأكد من كلمة السر دلوقتي");return}
    authCheck(pw,shared).then(function(ok){
-    if(ok){S.jset("ss5:user",{n:shared.n,ph:"",p:hash32(pw)});closeGate()}
+    if(ok){S.jset("ss5:user",{n:shared.n,ph:"",p:hash32(pw)});accSetState("ok");closeGate()}
     else{showErr("#e2","كلمة السر غلط، جرّب تاني");$("#glp").value="";$("#glp").focus()}
    }).catch(function(){showErr("#e2","حصلت مشكلة، جرّب تاني")});
    return;
@@ -627,7 +889,7 @@ function closeGate(){
    if(ph.length<8){err("رقم الموبايل مش مظبوط");return}
    if(pw.length<4){err("كلمة السر 4 حروف على الأقل");return}
    S.jset("ss5:user",{n:n,ph:ph,p:hash32(pw)});
-   closeGate();
+   accNewUser();
   };
  }
 })();
@@ -650,7 +912,7 @@ function closeGate(){
    var salt=crypto.getRandomValues(new Uint8Array(16)),iter=150000;
    return kdf(nw,salt,iter).then(function(h){
     var rec={n:u.n,salt:b64e(salt),iter:iter,h:h,t:Date.now()};
-    return fetch(AUTH_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:{owner:rec}})}).then(function(r){if(!r.ok)throw new Error("http");});
+    return authFetchAll().then(function(o){var d=(o&&o.data)||{};d.owner=rec;return authFetchAll({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:d})})});
    });
   }).then(function(){
    u.p=hash32(nw);S.jset("ss5:user",u);
