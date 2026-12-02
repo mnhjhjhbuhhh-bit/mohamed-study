@@ -1107,6 +1107,24 @@ function sessSave(r){
  S.jset(SESS_KEY,rec);return rec;
 }
 function sessGet(){return S.js(SESS_KEY,null)}
+function sessFillUser(r){
+ if(!r||!r.at)return Promise.resolve(r);
+ if(r.u&&r.u.id&&r.u.email)return Promise.resolve(r);
+ return authCall("/user",{method:"GET"},r.at).then(function(u){
+  if(!u||!u.id)return r;
+  r.u={id:u.id,email:u.email||"",name:(u.user_metadata&&u.user_metadata.name)||""};
+  S.jset(SESS_KEY,r);return r;
+ }).catch(function(){return r});
+}
+function sessFromHash(){
+ var h=String(location.hash||"");
+ if(h.indexOf("access_token=")<0)return false;
+ var q={};h.replace(/^#/,"").split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)||"")});
+ if(!q.access_token)return false;
+ S.jset(SESS_KEY,{at:q.access_token,rt:q.refresh_token||"",exp:Date.now()+((+(q.expires_in||3600))*1000),u:{id:"",email:"",name:""}});
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+ return true;
+}
 function sessClear(){S.del(SESS_KEY)}
 function sessValid(){
  var r=sessGet();
@@ -1179,12 +1197,30 @@ function authLogout(){
   });
  };
 
- if(S.get("ss5:unlocked")==="1"&&sessGet()){closeGate();return}
+ var hadHash=sessFromHash();
+ var cur=sessGet();
+ if(!hadHash&&cur&&cur.at){
+  /* جلسة محفوظة: نفتح على طول، ونتحقق منها في الخلفية */
+  S.set("ss5:unlocked","1");closeGate();
+  sessValid().then(function(r){
+   if(r)return sessFillUser(r);
+   sessClear();S.set("ss5:unlocked","0");
+   document.body.style.overflow="hidden";$("#gate").style.display="flex";show("setup");
+  }).catch(function(){});
+  return;
+ }
  document.body.style.overflow="hidden";
  show("setup");
  $("#gowner").style.display="block";
 
- sessValid().then(function(r){if(r)return afterAuth(r)}).catch(function(){});
+ sessValid().then(function(r){
+  if(!r)return;
+  return sessFillUser(r).then(function(r2){
+   if(hadHash&&r2&&r2.u&&r2.u.id)return afterAuth(r2);
+   if(hadHash)return;
+   return afterAuth(r2);
+  });
+ }).catch(function(){});
 
  $("#gownerbtn").onclick=function(){openPin()};
  $("#gtosignin").onclick=function(){$("#gsem").value=$("#gem").value;show("signin");go("#gsem")};
