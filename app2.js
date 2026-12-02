@@ -398,7 +398,7 @@ const EN={
 "اعمل كلمة سر جديدة (٨ حروف أو أرقام على الأقل) وتشتغل على أي موبايل. نسخة مشفرة منها بس بتتحفظ أونلاين.":"Make a new password (at least 8 characters) that works on any phone. Only an encrypted copy is stored online.",
 "كلمة السر الحالية (لو كنت فعّلتها قبل كده)":"Current password (if you already activated one)","سيبها فاضية لو أول مرة":"Leave empty if this is the first time",
 "كلمة السر الجديدة":"New password","٨ على الأقل":"At least 8","فعّل لكل الأجهزة":"Activate for all devices","اقفل التطبيق على الجهاز ده":"Lock the app on this device",
-"الجدول":"Plan","مذاكرة":"Study","الكلمات":"Words","امتحانات":"Exams","ملخصات":"Notes","الأسماء":"Names","المجتمع":"Forum","حسابي":"Me",
+"الجدول":"Plan","مذاكرة":"Study","لغة إنجليزية":"English","أضف كلمة":"Add a word","القاموس":"Dictionary","الكلمات":"Words","امتحانات":"Exams","ملخصات":"Notes","الأسماء":"Names","المجتمع":"Forum","حسابي":"Me",
 "تمام يا بطل، خطوة كمان وخلصت":"Nice one champ, one more step and you're done","شغل صح، كمّل كده":"Good work, keep going",
 "إنت النهاردة أحسن من امبارح":"You're better today than yesterday","كده الفرق بيبان":"You can see the difference now","دوس، إنت قدها":"Push on, you can do it",
 "المذاكرة بتتعب، بس بتفرق":"Studying is tiring, but it counts","حبة حبة والمنهج بيخلص":"Bit by bit the syllabus gets done","كل علامة بتقربك من هدفك":"Every tick brings you closer to your goal",
