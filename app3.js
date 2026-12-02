@@ -1101,7 +1101,7 @@ function closeGate(){
  try{accBackgroundCheck()}catch(e){}
 }
 /* ============ بصمة البناء ============ */
-var BUILD="20261203d";
+var BUILD="20261203e";
 (function(){
  /* لو الصفحة نفسها نسخة قديمة متخزنة في المتصفح، نجبرها تتنزّل من جديد بالبصمة الجديدة */
  try{
@@ -1167,8 +1167,11 @@ function authErrMsg(e){
  if(/Password should be at least/i.test(b))return "كلمة السر قصيرة. ٦ حروف أو أرقام على الأقل.";
  return errMsg(e);
 }
+function appUrl(){try{return location.origin+location.pathname.replace(/index\.html$/,"")}catch(e){return ""}}
 function authSignUp(email,pass,name){
- return authCall("/signup",{body:{email:email,password:pass,data:{name:name||""}}}).then(function(r){
+ var b={email:email,password:pass,data:{name:name||""}};
+ var u=appUrl();if(u)b.email_redirect_to=u;
+ return authCall("/signup",{body:b}).then(function(r){
   if(r&&r.access_token)return {session:sessSave(r)};
   return {session:null,user:(r&&r.user)||null};
  });
