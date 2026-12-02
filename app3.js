@@ -925,3 +925,41 @@ function closeGate(){
   }).then(function(){btn.disabled=false});
  };
 })();
+/* ---- الإعدادات: تسجيل الخروج + تغيير كود المالك ---- */
+(function(){
+ var m=$("#setm");
+ var say=function(t,ok){var e=$("#seterr");e.textContent=t;e.className="err"+(ok?" ok":"");e.style.display="block"};
+ var openS=function(){
+  var u=S.js("ss5:user",null);
+  $("#setwho").textContent=u&&u.n?("داخل باسم: "+u.n):"";
+  $("#seterr").style.display="none";$("#setold").value="";$("#setnew").value="";
+  $("#setlogconf").style.display="none";
+  m.style.display="flex";document.body.style.overflow="hidden";
+ };
+ var closeS=function(){m.style.display="none";document.body.style.overflow=""};
+ $("#setbtn").onclick=openS;
+ $("#setclose").onclick=closeS;
+ $("#setlogout").onclick=function(){$("#setlogconf").style.display="block"};
+ $("#setlogyes").onclick=function(){
+  ["ss5:user","ss5:unlocked","ss5:access","ss5:accsent","ss5:owner","ss5:acccheck"].forEach(function(k){S.del(k)});
+  try{clearInterval(ACC_TIMER)}catch(e){}
+  location.reload();
+ };
+ $("#setsave").onclick=function(){
+  var o=$("#setold").value.trim(),n=$("#setnew").value.trim();
+  if(!/^\d{4,12}$/.test(o))return say("اكتب الكود الحالي (أرقام)");
+  if(!/^\d{4,12}$/.test(n))return say("الكود الجديد ٤ أرقام أو أكتر");
+  if(!window.crypto||!crypto.subtle)return say("المتصفح ده مش بيدعم التشفير");
+  if(Date.now()<PIN_LOCK)return say("حاولت كتير، استنى دقيقة");
+  var b=$("#setsave");b.disabled=true;
+  checkOwnerPin(o).then(function(ok){
+   if(!ok){PIN_FAILS++;if(PIN_FAILS>=5){PIN_LOCK=Date.now()+60000;PIN_FAILS=0}throw new Error("bad")}
+   PIN_FAILS=0;return pinSave(n);
+  }).then(function(){
+   $("#setold").value="";$("#setnew").value="";say("الكود اتغيّر وهيشتغل على كل الأجهزة",true);
+  }).catch(function(e){
+   if(e&&e.message==="bad")say("الكود الحالي غلط");
+   else say("مقدرتش أغيّر الكود، اتأكد من النت وجرّب تاني");
+  }).then(function(){b.disabled=false});
+ };
+})();
