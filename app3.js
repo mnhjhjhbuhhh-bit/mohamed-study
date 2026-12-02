@@ -1166,7 +1166,11 @@ function authLogout(){
   }
   S.jset("ss5:user",u);
   S.set("ss5:unlocked","1");
-  return ownerSync().catch(function(){return false}).then(function(){return accSync()}).then(function(st){
+  return ownerSync().catch(function(){return false}).then(function(own){
+   if(own)return udPull().then(function(){closeGate()}); /* المالك بيدخل على طول، من غير انتظار موافقة */
+   return accSync();
+  }).then(function(st){
+   if(st===undefined)return; /* المالك: قفلنا البوابة فوق */
    if(st==="rejected"){showWall();return}
    if(st==="ok"){return udPull().then(function(){closeGate()})}
    showWall();accPoll();
