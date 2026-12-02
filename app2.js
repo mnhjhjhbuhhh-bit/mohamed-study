@@ -364,8 +364,8 @@ function nbLoad(){
 })();
 
 const EN={
-"تطبيق محمد الشحات للمذاكرة":"Mohamed's Study App",
-"أهلاً بيك في تطبيق محمد الشحات للمذاكرة":"Welcome to Mohamed El-Shahat's Study App",
+"مجتهد":"Mujtahid",
+"أهلاً بيك في مجتهد":"Welcome to Mujtahid",
 "اكتب بياناتك مرة واحدة، وبعد كده التطبيق هيفتح بكلمة السر.":"Enter your details once. After that the app opens with your password.",
 "الاسم":"Name","اسمك":"Your name","رقم الموبايل":"Mobile number","كلمة السر":"Password",
 "4 حروف أو أرقام على الأقل":"At least 4 letters or numbers","ابدأ":"Start",
