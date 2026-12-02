@@ -1089,6 +1089,18 @@ function closeGate(){
  try{nbRegister()}catch(e){}
  try{accBackgroundCheck()}catch(e){}
 }
+/* ============ بصمة البناء ============ */
+var BUILD="20261203a";
+(function(){
+ /* لو الصفحة نفسها نسخة قديمة متخزنة في المتصفح، نجبرها تتنزّل من جديد بالبصمة الجديدة */
+ try{
+  if(window.BUILD===BUILD)return;
+  if(/[?&]v=/.test(location.search))return;
+  if(sessionStorage.getItem("ss5:reloaded")===BUILD)return;
+  sessionStorage.setItem("ss5:reloaded",BUILD);
+  location.replace(location.pathname+"?v="+BUILD);
+ }catch(e){}
+})();
 /* ============ حسابات الإيميل (سوبابيز Auth) ============ */
 var SESS_KEY="ss5:auth";
 function authBase(){return SB_URL+"/auth/v1"}
