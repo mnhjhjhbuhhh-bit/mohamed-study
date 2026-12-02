@@ -104,7 +104,7 @@ window.confirm=function(m){return _confirm(T(String(m)))};
 function applyLang(){
  var en=LANG==="en";
  document.documentElement.lang=en?"en":"ar";document.documentElement.dir=en?"ltr":"rtl";
- document.title=en?"Mohamed El-Shahat Study App":"تطبيق محمد الشحات للمذاكرة";
+ document.title=en?"Mujtahid":"مجتهد";
  trStop();if(en)trStart();
 }
 function applyTheme(){
