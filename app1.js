@@ -457,10 +457,11 @@ function renderVocab(){
  const mk=(n,l)=>{const b=document.createElement("button");b.className="dchip"+(vg===n?" on":"");b.textContent=l;b.onclick=()=>{vg=n;renderVocab()};return b};
  gb.appendChild(mk(0,"الكل"));
  for(let i=1;i<=5;i++)gb.appendChild(mk(i,"مجموعة "+ar(i)));
+ if(VOCAB.some(w=>w.g===6))gb.appendChild(mk(6,"كلماتي"));
  const box=$("#vlist");box.innerHTML="";
  VOCAB.filter(w=>vg===0||w.g===vg).forEach(w=>{
   const el=document.createElement("div");el.className="word";
-  el.innerHTML='<div class="w">'+w.w+'<span>مجموعة '+ar(w.g)+'</span></div><div class="m">'+w.m+'</div>'+
+  el.innerHTML='<div class="w">'+w.w+'<span>'+(w.g===6?'كلماتي':'مجموعة '+ar(w.g))+'</span></div><div class="m">'+w.m+'</div>'+
    '<div class="ex"><b>'+w.ex+'</b><br>'+w.tr+'</div>';
   el.onclick=()=>el.classList.toggle("open");
   box.appendChild(el);
@@ -488,7 +489,7 @@ function drawFC(){
  }
  const w=FC.list[FC.i];
  box.innerHTML='<div class="card"><div class="qmeta"><span>كارت '+ar(FC.i+1)+" من "+ar(FC.list.length)+
-  '</span><span>مجموعة '+ar(w.g)+'</span></div>'+
+  '</span><span>'+(w.g===6?'كلماتي':'مجموعة '+ar(w.g))+'</span></div>'+
   '<div class="fc" id="fc"><div class="inner"><div class="face"><div class="big">'+w.w+
   '</div><div class="sm">دوس تقلب الكارت</div></div><div class="face back"><div class="big" style="font-size:18px">'+w.m+
   '</div><div class="sm">'+w.ex+'<br>'+w.tr+'</div></div></div></div>'+
