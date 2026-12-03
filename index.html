@@ -567,16 +567,16 @@ function sbGetDoc(id){return sbReq("/rest/v1/docs?id=eq."+encodeURIComponent(id)
 function sbPutDoc(id,data){return sbReq("/rest/v1/docs?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:id,data:data}])}).then(function(){return {id:id,data:data}})}
 function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(rows){return Array.isArray(rows)?rows:[]})}
 </script>
-<script>window.BUILD="20261203t";</script>
+<script>window.BUILD="20261203u";</script>
 <script src="app1.js?v=20261203t"></script>
-<script src="app2.js?v=20261203s"></script>
-<script src="app3.js?v=20261203i"></script>
+<script src="app2.js?v=20261203u"></script>
+<script src="app3.js?v=20261203u"></script>
 <script src="dict.js?v=20261203i"></script>
 <script src="feat.js?v=20261203i"></script>
 <script src="native.js?v=20261203i"></script>
 <script src="pdfs.js?v=20261203t"></script>
 <script src="glossary.js?v=20261203l"></script>
-<script src="qbank.js?v=20261203n"></script>
+<script src="qbank.js?v=20261203u"></script>
 <script src="guard.js?v=20261203r"></script>
 </body>
 </html>
