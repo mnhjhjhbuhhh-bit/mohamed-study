@@ -68,15 +68,29 @@
     };
   }
 
+  function urlOf(f) {
+    if (f && f.u) return String(f.u);
+    return "";
+  }
+  function getBytes(f) {
+    var u = urlOf(f);
+    if (u) {
+      return fetch(u, { cache: "force-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.arrayBuffer();
+      }).then(function (ab) { return new Uint8Array(ab); });
+    }
+    return sbGetDoc("sumfile-" + f.id).then(function (r) {
+      if (!r || !r.data || !r.data.d) throw new Error("missing");
+      return b64ToBytes(r.data.d);
+    });
+  }
   function openPdf(f) {
-    if (!f || !f.id) return;
+    if (!f || (!f.id && !f.u)) return;
     var ov = overlay(f.n || "ملف PDF");
     ov.status("بفتح الملف...");
     Promise.all([
-      sbGetDoc("sumfile-" + f.id).then(function (r) {
-        if (!r || !r.data || !r.data.d) throw new Error("missing");
-        return b64ToBytes(r.data.d);
-      }),
+      getBytes(f),
       loadLib()
     ]).then(function (a) {
       return a[1].getDocument({ data: a[0] }).promise;
@@ -100,7 +114,17 @@
       }
       next();
     }).catch(function (e) {
-      ov.fail("مقدرتش أفتح الملف. اتأكد من النت وجرّب تاني.");
+      var u = urlOf(f);
+      if (u) {
+        ov.fail("مقدرتش أعرض الملف جوه التطبيق. بننزّله لك بدل كده...");
+        try {
+          var a = document.createElement("a");
+          a.href = u; a.download = f.n || "ملف.pdf"; a.target = "_blank";
+          document.body.appendChild(a); a.click(); a.remove();
+        } catch (x) { try { window.open(u, "_blank"); } catch (y) {} }
+      } else {
+        ov.fail("مقدرتش أفتح الملف. اتأكد من النت وجرّب تاني.");
+      }
     });
   }
 
