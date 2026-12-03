@@ -22,8 +22,9 @@ function drawQ(){
  }
  const q=Q.list[Q.i];
  box.innerHTML='<div class="card"><div class="qmeta"><span>سؤال '+ar(Q.i+1)+" من "+ar(Q.list.length)+
-  '</span><span>'+Q.title+'</span></div><div class="qtext">'+q.q+'</div><div id="opts"></div>'+
+  '</span><span>'+Q.title+'</span></div><div class="qtext">'+(q.q||(q.img?"سؤال بصورة":""))+'</div><div id="opts"></div>'+
   '<div class="why" id="why"></div><button class="btn wide" id="next" style="display:none">التالي</button></div>';
+ if(window.qImgAttach)window.qImgAttach(box.querySelector(".card"),q);
  const ob=$("#opts");
  q.o.forEach((txt,idx)=>{
   const b=document.createElement("button");b.className="opt";b.textContent=txt;
