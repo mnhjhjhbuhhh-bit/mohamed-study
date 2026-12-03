@@ -21,10 +21,10 @@ var EN2={
 "كلمات اتراجعت":"Words reviewed","كلمات ثبتت":"Words mastered","أخطاء في الدفتر":"Mistakes saved","امتحانات سلّمتها":"Exams submitted","متوسط درجاتك":"Your average score",
 "الأرقام دي من استخدامك على الجهاز ده بس.":"These numbers come from your use on this device only.",
 "الإعدادات":"Settings","اللغة":"Language","الشكل":"Appearance","نهار":"Light","ليل":"Dark","تلقائي":"Auto",
-"وضع المالك":"Owner mode","اكتب كلمة سر المالك":"Type the owner password","افتح وضع المالك":"Unlock owner mode","اطلع من وضع المالك":"Exit owner mode",
+"وضع المالك":"Owner mode",
 "إنت في وضع المالك. تقدر تضيف فيديوهات وتعمل امتحانات وتتحكم في الإعدادات.":"You are in owner mode. You can add videos, create exams and control the settings.",
 "مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).":"No owner password is active yet. Activate it from the Password for all devices card in the Names tab (open the app with ?names=1).",
-"كلمة سر المالك غلط":"Wrong owner password","وضع المالك اتفتح":"Owner mode unlocked","وضع المالك اتقفل":"Owner mode closed",
+"وضع المالك اتفتح":"Owner mode on","وضع المالك اتقفل":"Owner mode off",
 "تحكم المالك":"Owner controls","المنتدى شغال":"Forum is on","الناس تقدر تكتب في المنتدى":"People can post in the forum","الفيديوهات شغالة":"Videos are on","الامتحانات شغالة":"Exams are on",
 "احفظ الإعدادات للكل":"Save settings for everyone","الإعدادات اتحفظت للكل":"Settings saved for everyone","مقدرتش أحفظ الإعدادات، جرّب تاني.":"Could not save the settings, try again.",
 "الإعدادات دي بتتطبق على كل اللي معاهم التطبيق.":"These settings apply to everyone who has the app.",
@@ -204,18 +204,6 @@ function setOwner(v){
  try{renderSummaries()}catch(e){}
  if(v){ADM_DATA=null;renderAdmin();admLoad()}
 }
-$("#oopen").onclick=function(){
- var pw=$("#opw").value;if(!pw)return;
- var b=$("#oopen");b.disabled=true;
- authGet().then(function(w){
-  if(!w){mkErr("#oerr","مفيش كلمة سر مالك متفعلة لسه. فعّلها من كارت كلمة السر لكل الأجهزة في تاب الأسماء (افتح التطبيق بـ ?names=1).");return}
-  return authCheck(pw,w).then(function(ok){
-   if(ok){$("#opw").value="";setOwner(true);showToast(window.__ownStale?"وضع المالك اتفتح (من نسخة محفوظة، مفيش اتصال دلوقتي)":"وضع المالك اتفتح")}
-   else mkErr("#oerr","كلمة سر المالك غلط");
-  });
- }).catch(function(e){mkErrRetry("#oerr",e,function(){$("#oopen").onclick()})}).then(function(){b.disabled=false});
-};
-$("#oexit").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
 $("#cfgsave").onclick=function(){
  if(!isOwner())return;
  var nc={forum:$("#cfgforum").checked,post:$("#cfgpost").checked,videos:$("#cfgvideos").checked,exams:$("#cfgexams").checked};
@@ -520,8 +508,6 @@ function renderMe(){
  });
  $("#lang-ar").classList.toggle("on",LANG==="ar");$("#lang-en").classList.toggle("on",LANG==="en");
  ["light","dark","auto"].forEach(function(t){$("#th-"+t).classList.toggle("on",THEME===t)});
- var o=isOwner();
- $("#ologin").style.display=o?"none":"block";$("#oin").style.display=o?"block":"none";
 }
 $("#lang-ar").onclick=function(){setLang("ar")};$("#lang-en").onclick=function(){setLang("en")};
 $("#th-light").onclick=function(){setTheme("light")};$("#th-dark").onclick=function(){setTheme("dark")};$("#th-auto").onclick=function(){setTheme("auto")};
@@ -570,17 +556,7 @@ $$("nav button").forEach(function(b){b.addEventListener("click",function(){
 })();
 
 /* ============ موافقة الدخول + الإدارة + اسأل عمار ============ */
-/* الرقم السري للمالك: بنخزّن بس بصمة PBKDF2. لتغييره: غيّر OWNER_PIN_HASH بس (السالت OWNER_PIN_SALT) */
-var OWNER_PIN_SALT="stadyapp-pin-v1";
-var OWNER_PIN_HASH="Sx9KFD8///fDHhxWL9ObzHWTTMe64hsSI1KTGfAumRM=";
-/* الرقم الافتراضي OWNER_PIN_HASH بيشتغل لحد ما المالك يغيّره من لوحة الإدارة. الرقم المتغيّر بيتخزن (بصمة بس) على كائن كلمة السر المشترك فيشتغل على كل الأجهزة */
-function pinRecGet(){
- var cached=S.js("ss5:pinrec",null);
- return authFetchAll().then(function(o){
-  var r=(o&&o.data&&o.data.pin&&o.data.pin.salt&&o.data.pin.h&&o.data.pin.iter)?o.data.pin:{none:1};
-  S.jset("ss5:pinrec",r);return r;
- },function(e){if(cached)return cached;throw e});
-}
+/* وضع المالك بيتقرر من السيرفر بس (is_owner). مفيش كود ولا بصمة على الجهاز. */
 function netErr(kind,status,msg){var e=new Error(msg||kind);e.kind=kind;e.status=status||0;return e}
 /* طلب للسيرفر: 3 محاولات بفاصل، وكل فشل له نوع: net / timeout / limit / server / http / internal */
 function netFetch(url,opt){
@@ -608,26 +584,6 @@ function netFetch(url,opt){
   });
  };
  return run(0);
-}
-function authFetchAll(opt){
- if(opt&&opt.method&&opt.method!=="GET")return docPut(AUTH_ID,bodyData(opt)).then(function(d){return {id:AUTH_ID,data:d}});
- return docGet(AUTH_ID).then(function(d){return {id:AUTH_ID,data:d}});
-}
-function checkOwnerPin(pin){
- return pinRecGet().then(function(r){
-  if(r.none)return kdf(String(pin),utf8(OWNER_PIN_SALT),100000).then(function(h){return h===OWNER_PIN_HASH});
-  return kdf(String(pin),b64d(r.salt),r.iter).then(function(h){return h===r.h});
- });
-}
-function pinSave(pin){
- var salt=randBytes(16),iter=100000;
- return kdf(pin,salt,iter).then(function(h){
-  var rec={salt:b64e(salt),iter:iter,h:h,t:Date.now()};
-  return authFetchAll().then(function(o){
-   var d=(o&&o.data)||{};d.pin=rec;
-   return authFetchAll({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:d})});
-  }).then(function(){S.jset("ss5:pinrec",rec)});
- });
 }
 function nameKey(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
 function devId(){var d=S.get("ss5:devid");if(!d){d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);S.set("ss5:devid",d)}return d}
@@ -734,21 +690,20 @@ function accNewUser(){
 /* ---- صاحب التطبيق: السيرفر هو اللي بيقول مين المالك ---- */
 var OWNER_EMAIL="mnhjhjhbuhhh@gmail.com";
 function sbUserHdr(){var s=sessGet();return {"apikey":SB_KEY,"Authorization":"Bearer "+(s&&s.at?s.at:SB_KEY),"Content-Type":"application/json"}}
-function ownerClaim(){
+/* فحص المالك على السيرفر: الدالة is_owner بترجّع true لحساب المالك بس. لو الدالة مش متاحة، بنقرأ صف المالك (اللي بيقرأه المالك بس). */
+function ownerCheck(){
  var s=udAuth();if(!s)return Promise.resolve(false);
- return netFetch(SB_URL+"/rest/v1/rpc/claim_owner",{method:"POST",noretry:true,headers:sbUserHdr(),body:"{}"})
-  .then(function(r){return r===true||r==="true"}).catch(function(){return false});
-}
-function ownerRecognized(){
- var s=udAuth();if(!s)return Promise.resolve(false);
- return netFetch(SB_URL+"/rest/v1/owner?id=eq."+encodeURIComponent(s.u.id)+"&select=id",{noretry:true,headers:sbUserHdr()})
-  .then(function(r){return Array.isArray(r)&&r.length>0}).catch(function(){return false});
+ return netFetch(SB_URL+"/rest/v1/rpc/is_owner",{method:"POST",noretry:true,headers:sbUserHdr(),body:"{}"})
+  .then(function(r){return r===true||r==="true"})
+  .catch(function(){return ownerRecognized()});
 }
 function ownerSync(){
- var s=udAuth();if(!s)return Promise.resolve(false);
- var em=normEmail(s.u.email);
- var p=(em===OWNER_EMAIL)?ownerClaim().then(function(){return ownerRecognized()}):ownerRecognized();
- return p.then(function(ok){if(ok){setOwner(true);S.set("ss5:accsent","1")}else if(isOwner()&&!S.get("ss5:ownerpin")){/* مفيش نت */}return ok}).catch(function(){return false});
+ var s=udAuth();if(!s){setOwner(false);return Promise.resolve(false)}
+ return ownerCheck().then(function(ok){
+  if(ok){setOwner(true);S.set("ss5:accsent","1")}
+  else setOwner(false); /* مش المالك: واجهة الإدارة تتخفي بهدوء */
+  return ok;
+ }).catch(function(){return isOwner()}); /* مفيش نت: نسيب آخر حالة من السيرفر زي ما هي */
 }
 /* ---- بيانات الحساب على السيرفر (userdata) ---- */
 var UD_LAST="";
@@ -785,55 +740,6 @@ function udPull(){
 setInterval(function(){if(udAuth()&&!document.hidden)udPut(false)},120000);
 window.addEventListener("pagehide",function(){try{udPut(false)}catch(e){}});
 
-/* ---- دخول كود الإدارة: بيفضل على الجهاز ٣٠ يوم ---- */
-var ADMIN_KEY="ss5:admin",ADMIN_DAYS=30;
-function adminSet(){S.jset(ADMIN_KEY,{t:Date.now(),exp:Date.now()+ADMIN_DAYS*86400000})}
-function adminGet(){
- var r=S.js(ADMIN_KEY,null);
- if(!r||!r.exp)return false;
- if(Date.now()>r.exp){S.del(ADMIN_KEY);return false}
- return true;
-}
-function adminClear(){S.del(ADMIN_KEY)}
-/* ---- الرقم السري للمالك ---- */
-var PIN_FAILS=0,PIN_LOCK=0;
-function openPin(){$("#pinerr").style.display="none";var _pd=document.getElementById("pindiag");if(_pd)_pd.style.display="none";$("#pinin").value="";$("#pinm").style.display="flex";setTimeout(function(){$("#pinin").focus()},200)}
-function pinErr(m){$("#pinerr").textContent=m;$("#pinerr").style.display="block"}
-function pinDiag(e){
- var el=document.getElementById("pindiag");
- if(!el){el=document.createElement("div");el.id="pindiag";el.style.cssText="font-size:10px;line-height:1.4;opacity:.65;word-break:break-all;margin-top:6px;text-align:left;direction:ltr";
-  var host=$("#pinerr");if(host&&host.parentNode)host.parentNode.insertBefore(el,host.nextSibling)}
- el.textContent=capInfo(e);el.style.display="block";
-}
-$("#pinno").onclick=function(){$("#pinm").style.display="none"};
-function pinGo(){
- var p=$("#pinin").value.trim();
- if(!/^\d{4,12}$/.test(p))return pinErr("اكتب ٤ أرقام أو أكتر");
- if(Date.now()<PIN_LOCK)return pinErr("حاولت كتير، استنى دقيقة");
- checkOwnerPin(p).then(function(ok){
-  if(!ok){PIN_FAILS++;if(PIN_FAILS>=5){PIN_LOCK=Date.now()+60000;PIN_FAILS=0}$("#pinin").value="";return pinErr("الرقم غلط")}
-  PIN_FAILS=0;$("#pinm").style.display="none";
-  adminSet();S.set("ss5:unlocked","1");
-  if(!S.js("ss5:user",null)){S.jset("ss5:user",{n:"محمد",ph:"",p:""});S.jset("ss5:nbdone",true)}
-  accSetState("ok");clearInterval(ACC_TIMER);
-  $("#accwall").style.display="none";
-  setOwner(true);
-  if($("#gate").style.display!=="none")closeGate();
-  document.body.style.overflow="";
-  try{setTab("me")}catch(e){}
-  showToast("وضع الإدارة اتفتح");
- }).catch(function(e){
-  /* أي فشل هنا لازم يقول السبب الحقيقي، مش "افتح كروم" */
-  var m=(e&&(e.kind||e.status))?errMsg(e):"مقدرتش أتحقق من الكود دلوقتي. جرّب تاني بعد شوية.";
-  pinErr(m);pinDiag(e);
- });
-}
-$("#pinok").onclick=pinGo;
-$("#pinin").addEventListener("keydown",function(e){if(e.key==="Enter")pinGo()});
-document.addEventListener("click",function(e){
- var t=e.target&&e.target.closest?e.target.closest("header h1,#gate h2,#accwall h2"):null;
- if(t)openPin();
-});
 /* ---- لوحة الإدارة ---- */
 function admErr(m,ok){mkErr("#admerr",m,ok)}
 function admRow(host,name,btns){
@@ -934,14 +840,6 @@ function admUnblock(x){
  accUpdate(function(d){d.rejected=d.rejected.filter(function(a){return a.k!==x.k})}).then(function(){admErr("اترجّع "+(x.n||""),true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
 }
 $("#admrefresh").onclick=admLoad;
-$("#pinchg").onclick=function(){
- var p=$("#pinnew").value.trim();
- if(!isOwner())return;
- if(!/^\d{4,12}$/.test(p))return admErr("الكود الجديد ٤ أرقام على الأقل (أرقام بس)");
- var b=$("#pinchg");b.disabled=true;
- pinSave(p).then(function(){$("#pinnew").value="";admErr("الكود اتغيّر وهيشتغل على كل الأجهزة",true)}).catch(function(){admErr("مقدرتش أغيّر الكود، اتأكد من النت وجرّب تاني. الكود القديم لسه شغال.")}).then(function(){b.disabled=false});
-};
-$("#admexit").onclick=function(){setOwner(false);showToast("خرجت من وضع الإدارة")};
 /* ---- حذف ملخص (للكل) ---- */
 function sumUpdate(fn){
  return fetch(SUM_URL).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(o){
@@ -971,14 +869,6 @@ $("#amarsend").onclick=function(){
 
 /* ============ قفل التطبيق ============ */
 function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
-function authGet(){
- var pick=function(o){var w=o&&o.data&&o.data.owner;return (w&&w.salt&&w.h&&w.iter)?w:null};
- return docGet(AUTH_ID).then(function(d){return {id:AUTH_ID,data:d}}).then(function(o){var w=pick(o);S.jset("ss5:ownrec",{w:w,t:Date.now()});window.__ownStale=false;return w},function(e){
-  var c=S.js("ss5:ownrec",null);
-  if(c&&c.w&&e&&(e.kind==="net"||e.kind==="timeout"||e.kind==="limit"||e.kind==="server")){window.__ownStale=true;return c.w}
-  throw e;
- });
-}
 /* ============ تشفير بديل من غير WebCrypto ============
    الأبك بيفتح الملفات من داخل التطبيق (file://) والـWebView بيعتبرها مش secure context،
    فساعتها crypto.subtle مش موجود. عشان كده فيه تنفيذ SHA-256/PBKDF2 بالجافاسكريبت هنا،
@@ -1086,7 +976,6 @@ function kdf(pw,salt,iter){
  }
  return pbkdf2js(pb,salt,iter).then(b64e);
 }
-function authCheck(pw,w){return kdf(pw,b64d(w.salt),w.iter).then(function(h){return h===w.h})}
 function closeGate(){
  if(!isOwner()){
   var _as=accState();
@@ -1200,7 +1089,7 @@ function authLogout(){
 
 (function gateInit(){
  var gerr=function(id,m){var e=$(id);e.textContent=m;e.className="err";e.style.display=m?"block":"none"};
- var cards={setup:"#gsetup",code:"#gcode",signin:"#gsignin",owner:"#glock"};
+ var cards={setup:"#gsetup",code:"#gcode",signin:"#gsignin"};
  var show=function(k){Object.keys(cards).forEach(function(n){$(cards[n]).style.display=(n===k)?"block":"none"})};
  var pendingEmail="";
  var go=function(id){setTimeout(function(){try{$(id).focus()}catch(e){}},200)};
@@ -1228,14 +1117,11 @@ function authLogout(){
 
  var hadHash=sessFromHash();
  var cur=sessGet();
- if(!hadHash&&adminGet()){
-  S.set("ss5:unlocked","1");setOwner(true);accSetState("ok");closeGate();return;
- }
  if(!hadHash&&cur&&cur.at){
   /* جلسة محفوظة: نفتح على طول، ونتحقق منها في الخلفية */
   S.set("ss5:unlocked","1");closeGate();
   sessValid().then(function(r){
-   if(r)return sessFillUser(r);
+   if(r)return sessFillUser(r).then(function(r2){ownerSync().catch(function(){});return r2});
    sessClear();S.set("ss5:unlocked","0");
    document.body.style.overflow="hidden";$("#gate").style.display="flex";show("setup");
   }).catch(function(){});
@@ -1243,7 +1129,6 @@ function authLogout(){
  }
  document.body.style.overflow="hidden";
  show("setup");
- $("#gowner").style.display="block";
 
  sessValid().then(function(r){
   if(!r)return;
@@ -1254,7 +1139,6 @@ function authLogout(){
   });
  }).catch(function(){});
 
- $("#gownerbtn").onclick=function(){openPin()};
  $("#gtosignin").onclick=function(){$("#gsem").value=$("#gem").value;show("signin");go("#gsem")};
  $("#gsigninback").onclick=function(){show("setup")};
  $("#gcodeback").onclick=function(){show("setup")};
@@ -1329,52 +1213,8 @@ function authLogout(){
   }).then(function(){b.disabled=false});
  };
 
- $("#gopen").onclick=function(){
-  var pw=$("#glp").value;
-  if(!pw)return;
-  authGet().then(function(w){
-   if(!w){gerr("#e2","مفيش كود إدارة متفعل لسه.");return}
-   return authCheck(pw,w).then(function(ok){
-    if(ok){$("#glp").value="";setOwner(true);accSetState("ok");closeGate()}
-    else gerr("#e2","كود الإدارة غلط");
-   });
-  }).catch(function(e){gerr("#e2",errMsg(e))});
- };
- $("#glp").addEventListener("keydown",function(e){if(e.key==="Enter")$("#gopen").onclick()});
- $("#gbackbtn").onclick=function(){show("setup")};
 })();
-/* ---- تفعيل كلمة السر لكل الأجهزة (للمالك) ---- */
-(function(){
- var say=function(m,ok){var e=$("#aerr");e.textContent=m;e.style.color=ok?"#0f6b4f":"#8f2b22";e.style.display="block"};
- $("#alock").onclick=function(){S.del("ss5:unlocked");location.reload()};
- $("#apub").onclick=function(){
-  var u=S.js("ss5:user",null);
-  var nw=$("#anew").value,old=$("#aold").value;
-  if(!u){say("سجّل الأول");return}
-  if(nw.length<8){say("كلمة السر الجديدة ٨ حروف أو أرقام على الأقل");return}
-  var btn=$("#apub");btn.disabled=true;
-  authGet().then(function(w){
-   if(!w)return null;
-   if(!old)throw new Error("needold");
-   return authCheck(old,w).then(function(ok){if(!ok)throw new Error("badold");return w});
-  }).then(function(){
-   var salt=randBytes(16),iter=150000;
-   return kdf(nw,salt,iter).then(function(h){
-    var rec={n:u.n,salt:b64e(salt),iter:iter,h:h,t:Date.now()};
-    return authFetchAll().then(function(o){var d=(o&&o.data)||{};d.owner=rec;return authFetchAll({method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"stadyapp-auth",data:d})})});
-   });
-  }).then(function(){
-   u.p=hash32(nw);S.jset("ss5:user",u);
-   $("#anew").value="";$("#aold").value="";
-   say("تمام، كلمة السر دلوقتي شغالة على أي موبايل",true);
-  }).catch(function(e){
-   if(e&&e.message==="needold")say("فيه كلمة سر متفعلة قبل كده، اكتب الحالية الأول");
-   else if(e&&e.message==="badold")say("كلمة السر الحالية غلط");
-   else say("مفيش نت أو حصلت مشكلة، جرّب تاني");
-  }).then(function(){btn.disabled=false});
- };
-})();
-/* ---- الإعدادات: تسجيل الخروج + تغيير كود المالك ---- */
+/* ---- الإعدادات: تسجيل الخروج ---- */
 (function(){
  var m=$("#setm");
  var say=function(t,ok){var e=$("#seterr");e.textContent=t;e.className="err"+(ok?" ok":"");e.style.display="block"};
@@ -1382,8 +1222,8 @@ function authLogout(){
   var u=S.js("ss5:user",null);
   $("#setwho").textContent=(sessGet()&&sessGet().u&&sessGet().u.email)
    ?("داخل بحساب: "+((u&&u.n)||"")+" · "+sessGet().u.email)
-   :(u&&u.n?("داخل بكود الإدارة · "+u.n):"داخل بكود الإدارة");
-  $("#seterr").style.display="none";$("#setold").value="";$("#setnew").value="";
+   :(u&&u.n?("مش داخل بحساب · "+u.n):"مش داخل بحساب");
+  $("#seterr").style.display="none";
   $("#setlogconf").style.display="none";
   m.style.display="flex";document.body.style.overflow="hidden";
  };
@@ -1395,40 +1235,10 @@ function authLogout(){
  $("#setlogyes").onclick=function(){
   try{udPut(true)}catch(e){}
   try{authLogout()}catch(e){}
-  ["ss5:user","ss5:unlocked","ss5:access","ss5:accsent","ss5:owner","ss5:acccheck","ss5:auth","ss5:admin"].forEach(function(k){S.del(k)});
+  ["ss5:user","ss5:unlocked","ss5:access","ss5:accsent","ss5:owner","ss5:acccheck","ss5:auth"].forEach(function(k){S.del(k)});
   try{clearInterval(ACC_TIMER)}catch(e){}
   setTimeout(function(){location.reload()},150);
  };
- $("#setsave").onclick=function(){
-  var o=$("#setold").value.trim(),n=$("#setnew").value.trim();
-  if(!/^\d{4,12}$/.test(o))return say("اكتب الكود الحالي (أرقام)");
-  if(!/^\d{4,12}$/.test(n))return say("الكود الجديد ٤ أرقام أو أكتر");
-  if(Date.now()<PIN_LOCK)return say("حاولت كتير، استنى دقيقة");
-  var b=$("#setsave");b.disabled=true;
-  var step="verify";
-  var tryAgain=function(fn){return fn().catch(function(){return new Promise(function(r){setTimeout(r,1200)}).then(fn)})};
-  tryAgain(function(){return checkOwnerPin(o)}).then(function(ok){
-   if(!ok){PIN_FAILS++;if(PIN_FAILS>=5){PIN_LOCK=Date.now()+60000;PIN_FAILS=0}throw new Error("bad")}
-   PIN_FAILS=0;step="save";
-   return tryAgain(function(){return pinSave(n)});
-  }).then(function(){
-   $("#setold").value="";$("#setnew").value="";say("الكود اتغيّر وهيشتغل على كل الأجهزة",true);
-  }).catch(function(e){
-   if(e&&e.message==="bad")say("الكود الحالي غلط");
-   else if(step==="verify")say("مقدرتش أتأكد من الكود الحالي. "+errMsg(e));
-   else say("الكود الحالي صح، بس مقدرتش أحفظ الجديد. "+errMsg(e)+" الكود القديم لسه شغال.");
-  }).then(function(){b.disabled=false});
- };
-})();
-
-/* ---- مدخل واضح لوضع المالك في حسابي ---- */
-(function(){
- var refresh=function(){var o=isOwner();$("#meownbtn").style.display=o?"none":"";$("#meownin").style.display=o?"block":"none"};
- var _so=setOwner;
- setOwner=function(v){_so(v);refresh()};
- $("#meownbtn").onclick=openPin;
- $("#meownout").onclick=function(){setOwner(false);showToast("وضع المالك اتقفل")};
- refresh();
 })();
 
 /* ---- لغة إنجليزية: إضافة كلمات + قاموس ---- */
@@ -1537,10 +1347,6 @@ function authLogout(){
   var merge=function(x){if(x&&typeof x==="object"&&!Array.isArray(x))o=Object.assign(o,x)};
   var SHORT={};SHORT[IDS.forum]="forum";SHORT[IDS.videos]="videos";SHORT[IDS.exams]="exams";SHORT[IDS.cfg]="cfg";
   if(SHORT[id]){var c=sCached(SHORT[id]);if(c)merge(c)}
-  if(id===AUTH_ID){
-   var ow=S.js("ss5:ownrec",null);if(ow&&ow.w)merge({owner:ow.w});
-   var pr=S.js("ss5:pinrec",null);if(pr&&!pr.none&&pr.h)merge({pin:pr});
-  }
   if(id===NAMES_ID){var l=S.js("ss5:nbcache",null);if(Array.isArray(l)&&l.length)merge({names:l})}
   if(id===SUM_ID){var s2=S.js("ss5:sumcache",null);if(Array.isArray(s2)&&s2.length)merge({items:s2})}
   return o;
