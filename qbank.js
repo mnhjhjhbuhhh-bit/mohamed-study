@@ -30,7 +30,7 @@
     Object.keys(QUIZ).forEach(function (k) { delete QUIZ[k]; });
     DB.groups.forEach(function (g) {
       QUIZ[g.n] = (g.qs || []).map(function (q) {
-        return { q: q.q, o: (q.o || []).slice(), a: q.a | 0, why: q.why || "" };
+        return { q: q.q, o: (q.o || []).slice(), a: q.a | 0, why: q.why || "", img: q.img || "" };
       });
     });
     try { if (typeof renderQuizHome === "function") renderQuizHome(); } catch (e) {}
@@ -160,7 +160,8 @@
     (g.qs || []).forEach(function (q, qi) {
       var c = mk("div", "card qblock");
       c.appendChild(mk("div", "qmeta", "سؤال " + num(qi + 1) + " من " + num(g.qs.length)));
-      c.appendChild(mk("div", "qtext", q.q));
+      c.appendChild(mk("div", "qtext", q.q || (q.img ? "سؤال بصورة" : "")));
+      qImgAttach(c, q);
       (q.o || []).forEach(function (o, oi) {
         var b = mk("button", "opt" + (oi === q.a ? " ok" : ""), o);
         b.type = "button"; b.disabled = true; c.appendChild(b);
@@ -190,11 +191,91 @@
     panel.appendChild(backBtn("رجوع للمواد", function () { VIEW = { m: "groups", gi: 0, qi: -1 }; render(); }));
   }
 
+  /* ---------- صور الأسئلة ---------- */
+  function imgKey(id) { return "ss5:qimg:" + id; }
+  function imgLocal(id) { try { return S.get(imgKey(id)); } catch (e) { return null; } }
+  function imgSetLocal(id, data) { try { S.set(imgKey(id), data); } catch (e) {} }
+  function imgDocId(id) { return "qimg-" + id; }
+  function qImgGet(id) {
+    return new Promise(function (res) {
+      if (!id) return res(null);
+      var c = imgLocal(id);
+      if (c) return res(c);
+      sbGetDoc(imgDocId(id)).then(function (r) {
+        if (r && r.data && r.data.d) { var u = "data:image/jpeg;base64," + r.data.d; imgSetLocal(id, u); res(u); }
+        else res(null);
+      }).catch(function () { res(null); });
+    });
+  }
+  window.qImgGet = qImgGet;
+  function qImgZoom(src) {
+    var ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(6,26,20,.94);display:flex;align-items:center;justify-content:center;padding:10px";
+    var im = document.createElement("img");
+    im.src = src;
+    im.style.cssText = "max-width:100%;max-height:100%;border-radius:10px";
+    ov.appendChild(im);
+    ov.onclick = function () { ov.remove(); document.body.style.overflow = ""; };
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+  }
+  window.qImgZoom = qImgZoom;
+  function qImgAttach(host, q) {
+    if (!host || !q || !q.img) return;
+    var wrap = document.createElement("div");
+    wrap.className = "qimgwrap";
+    wrap.style.cssText = "margin:8px 0;text-align:center";
+    var im = document.createElement("img");
+    im.alt = "صورة السؤال";
+    im.style.cssText = "max-width:100%;max-height:320px;border-radius:12px;border:1px solid #d7e5de;display:none;cursor:zoom-in;background:#fff";
+    im.onclick = function () { if (im.src) qImgZoom(im.src); };
+    wrap.appendChild(im);
+    var t = host.querySelector ? host.querySelector(".qtext") : null;
+    if (t && t.parentNode === host) t.parentNode.insertBefore(wrap, t.nextSibling);
+    else host.appendChild(wrap);
+    qImgGet(q.img).then(function (u) {
+      if (u) { im.src = u; im.style.display = "block"; }
+      else { wrap.parentNode && wrap.parentNode.removeChild(wrap); }
+    });
+  }
+  window.qImgAttach = qImgAttach;
+  /* تصغير الصورة قبل الحفظ: أقصى ضلع ١٢٠٠ بكسل وJPEG ٠٫٨ */
+  function compress(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onerror = function () { rej(new Error("read")); };
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var w = im.width, h = im.height, M = 1200;
+            if (w > M || h > M) { var sc = M / Math.max(w, h); w = Math.round(w * sc); h = Math.round(h * sc); }
+            var cv = document.createElement("canvas");
+            cv.width = w; cv.height = h;
+            cv.getContext("2d").drawImage(im, 0, 0, w, h);
+            res(cv.toDataURL("image/jpeg", 0.8));
+          } catch (e) { rej(e); }
+        };
+        im.onerror = function () { rej(new Error("img")); };
+        im.src = String(fr.result || "");
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function saveImg(id, dataUrl) {
+    imgSetLocal(id, dataUrl);
+    var b64 = String(dataUrl).split(",")[1] || "";
+    return sbPutDoc(imgDocId(id), { d: b64, at: new Date().toISOString(), v: 1 })
+      .then(function () { return true; })
+      .catch(function (e) { st(msg(e)); return false; });
+  }
+
   function renderForm() {
     var g = DB.groups[VIEW.gi];
     if (!g) { VIEW = { m: "groups", gi: 0, qi: -1 }; return render(); }
-    var edit = VIEW.qi >= 0, q = edit ? g.qs[VIEW.qi] : { q: "", o: ["", "", "", ""], a: 0, why: "" };
-    if (!edit) q = { q: "", o: ["", "", "", ""], a: 0, why: "" };
+    var edit = VIEW.qi >= 0, q = edit ? g.qs[VIEW.qi] : { q: "", o: ["", "", "", ""], a: 0, why: "", img: "" };
+    if (!edit) q = { q: "", o: ["", "", "", ""], a: 0, why: "", img: "" };
+    var imgId = q.img || "", imgData = null;
     var c = mk("div", "card");
     var err = mk("div", "mserr"); err.id = "qberr"; err.style.display = "none";
     c.appendChild(err);
@@ -219,11 +300,60 @@
     c.appendChild(mk("label", "lb", "ليه؟ (اختياري)"));
     var wy = document.createElement("textarea"); wy.rows = 2; wy.maxLength = 300; wy.value = q.why || ""; c.appendChild(wy);
 
+    /* ---- صورة السؤال (اختياري) ---- */
+    c.appendChild(mk("label", "lb", "صورة السؤال (اختياري)"));
+    var pv = document.createElement("div");
+    pv.style.cssText = "text-align:center;margin:6px 0";
+    var pim = document.createElement("img");
+    pim.style.cssText = "max-width:100%;max-height:220px;border-radius:12px;border:1px solid #d7e5de;display:none;cursor:zoom-in;background:#fff";
+    pim.onclick = function () { if (pim.src) qImgZoom(pim.src); };
+    pv.appendChild(pim);
+    c.appendChild(pv);
+    var picBtn = mk("button", "btn ghost wide sm", "اختار صورة من الموبايل");
+    picBtn.type = "button"; picBtn.style.marginTop = "8px";
+    var camBtn = mk("button", "btn ghost wide sm", "صوّر السؤال بالكاميرا");
+    camBtn.type = "button"; camBtn.style.marginTop = "6px";
+    var delImg = mk("button", "btn ghost wide sm", "شيل الصورة");
+    delImg.type = "button"; delImg.style.marginTop = "6px"; delImg.style.display = "none";
+    var fileIn = document.createElement("input");
+    fileIn.type = "file"; fileIn.accept = "image/*";
+    fileIn.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
+    var camIn = document.createElement("input");
+    camIn.type = "file"; camIn.accept = "image/*"; camIn.setAttribute("capture", "environment");
+    camIn.style.cssText = fileIn.style.cssText;
+    var imgNote = mk("div", "mstat", "");
+    c.appendChild(picBtn); c.appendChild(camBtn); c.appendChild(delImg); c.appendChild(fileIn); c.appendChild(camIn); c.appendChild(imgNote);
+
+    function showImg(u) {
+      if (!u) { pim.style.display = "none"; pim.removeAttribute("src"); delImg.style.display = "none"; picBtn.textContent = "اختار صورة من الموبايل"; return; }
+      pim.src = u; pim.style.display = "block";
+      delImg.style.display = "block"; picBtn.textContent = "استبدل الصورة";
+    }
+    if (imgId) qImgGet(imgId).then(showImg);
+    function pick(inp) {
+      inp.value = "";
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        imgNote.textContent = "بنضغط الصورة...";
+        compress(f).then(function (u) {
+          imgData = u; showImg(u); imgNote.textContent = "الصورة جاهزة — هتتحفظ مع السؤال";
+        }).catch(function () { imgNote.textContent = "مقدرتش أقرا الصورة دي. جرّب صورة تانية."; });
+      };
+      try { inp.click(); } catch (e) {}
+    }
+    picBtn.onclick = function () { pick(fileIn); };
+    camBtn.onclick = function () { pick(camIn); };
+    delImg.onclick = function () {
+      if (!confirm("تشيل صورة السؤال؟")) return;
+      imgData = ""; imgId = ""; showImg(null); imgNote.textContent = "الصورة اتشالت";
+    };
+
     var saveB = mk("button", "btn wide sm", edit ? "احفظ التعديل" : "أضف السؤال");
     saveB.type = "button";
     saveB.onclick = function () {
       var qt = ta.value.trim();
-      if (qt.length < 2) { err.textContent = "اكتب نص السؤال"; err.style.display = "block"; return; }
+      if (qt.length < 2 && !imgData && !imgId) { err.textContent = "اكتب نص السؤال أو حط صورة له"; err.style.display = "block"; return; }
       var sel = -1; rads.forEach(function (r, k) { if (r.checked) sel = k; });
       if (sel < 0) { err.textContent = "علّم على الإجابة الصح"; err.style.display = "block"; return; }
       var o = [], ci = -1;
@@ -233,11 +363,18 @@
         else if (k === sel) { err.textContent = "الإجابة الصح لازم تكون مكتوبة"; err.style.display = "block"; return; }
       }
       if (o.length < 2) { err.textContent = "كل سؤال محتاج اختيارين على الأقل"; err.style.display = "block"; return; }
-      var rec = { id: edit ? g.qs[VIEW.qi].id : uid(), q: qt, o: o, a: ci, why: wy.value.trim() };
+      var rec = { id: edit ? g.qs[VIEW.qi].id : uid(), q: qt, o: o, a: ci, why: wy.value.trim(), img: imgId || "" };
       if (edit) g.qs[VIEW.qi] = rec; else g.qs.push(rec);
       err.style.display = "none";
       saveB.disabled = true;
-      save().then(function () { VIEW = { m: "group", gi: VIEW.gi, qi: -1 }; render(); });
+      var chain = Promise.resolve(true);
+      if (imgData) {
+        if (!rec.img) rec.img = "qi" + rec.id;
+        chain = saveImg(rec.img, imgData);
+      }
+      chain.then(function () {
+        save().then(function () { VIEW = { m: "group", gi: VIEW.gi, qi: -1 }; render(); });
+      });
     };
     c.appendChild(saveB);
     panel.appendChild(c);
