@@ -147,7 +147,8 @@ const SUMMARIES=[
  {s:"أحياء",t:"ملخص درس التكاثر في النباتات الزهرية — مع القاموس",d:"2026-12-03",
   b:`<p>الملخص الكامل للدرس في ملف PDF: الشرح مرتّب على أجزاء الدرس، وفي آخره قاموس المصطلحات الكامل (٦١ مصطلح) بالنطق بالعربي والمعنى.</p>
   <p>دوس على الزرار اللي تحت عشان تفتح الملف أو تنزّله.</p>`,
-  f:{id:"builtin-takathur-v3",n:"ملخص التكاثر في النباتات الزهرية - مع القاموس.pdf",z:377728,u:"files/takathur-glossary-v3.pdf"}}
+  f:{id:"builtin-takathur-v3",n:"ملخص التكاثر في النباتات الزهرية - مع القاموس.pdf",z:377728,u:"files/takathur-glossary-v3.pdf",
+   pages:["files/takathur/p-01.jpg","files/takathur/p-02.jpg","files/takathur/p-03.jpg","files/takathur/p-04.jpg","files/takathur/p-05.jpg","files/takathur/p-06.jpg","files/takathur/p-07.jpg","files/takathur/p-08.jpg","files/takathur/p-09.jpg","files/takathur/p-10.jpg","files/takathur/p-11.jpg","files/takathur/p-12.jpg"]}}
 ];
 /* ============ أدوات ============ */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
