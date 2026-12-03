@@ -36,6 +36,13 @@
     try { if (typeof renderQuizHome === "function") renderQuizHome(); } catch (e) {}
   }
   function cache() { try { S.jset(CACHE, DB); } catch (e) {} }
+  /* رسالة واضحة حسب نوع المشكلة */
+  function msg(e) {
+    var s2 = e && (e.status || 0);
+    if (s2 === 401 || s2 === 403) return "محتاج تكون مسجل دخول في التطبيق عشان التعديل يتحفظ على السيرفر. التعديل محفوظ على جهازك دلوقتي.";
+    if (e && e.kind === "net") return "مفيش نت. التعديل محفوظ على جهازك وهنحاول نحفظه على السيرفر بعدين.";
+    return "السيرفر مردش. التعديل محفوظ على جهازك — دوس «احفظ» تاني لما النت يرجع.";
+  }
 
   function load() {
     var c = null;
@@ -49,7 +56,7 @@
       /* مفيش حاجة على السيرفر: نحفظ نسخة الكود مرة واحدة */
       DB = DB || snapshot();
       return sbPutDoc(DOC, DB).then(function () { cache(); apply(); st("الأسئلة اتحفظت أول مرة", true); return DB; })
-        .catch(function () { cache(); apply(); st("مقدرتش أحفظ على السيرفر، التعديل شغال على الجهاز بس لحد ما النت يرجع"); return DB; });
+        .catch(function (e) { cache(); apply(); st(msg(e)); return DB; });
     }).catch(function () {
       if (!DB) { DB = snapshot(); apply(); }
       st("مفيش نت دلوقتي — بتشوف آخر نسخة محفوظة على جهازك");
@@ -59,7 +66,7 @@
   function save() {
     cache(); apply();
     return sbPutDoc(DOC, DB).then(function () { st("اتحفظ", true); render(); return true; })
-      .catch(function () { st("التعديل محفوظ على جهازك بس — السيرفر مردش. جرّب «احفظ» تاني لما النت يرجع."); render(); return false; });
+      .catch(function (e) { st(msg(e)); render(); return false; });
   }
 
   /* ---------- الشكل ---------- */
