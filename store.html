@@ -50,6 +50,20 @@ body{font-family:"Noto Kufi Arabic","Cairo",system-ui,-apple-system,"Segoe UI",R
 .store small{display:block;font-size:12.5px;color:var(--muted)}
 .store a{margin-inline-start:auto;flex:none;font-size:13.5px;font-weight:700;color:var(--g1);text-decoration:none;border:1px solid #cfe3d6;padding:7px 12px;border-radius:11px;white-space:nowrap;background:#f4faf6}
 footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
+
+.guide{margin:14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 10px rgba(11,59,48,.06);overflow:hidden}
+.guide summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:14px;font-weight:800;color:var(--g0)}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary .gi{flex:none;width:34px;height:34px;border-radius:11px;background:#fbf3df;color:#8a6f2c;display:flex;align-items:center;justify-content:center}
+.guide summary .gi svg{width:18px;height:18px}
+.guide summary .gt{flex:1;line-height:1.4}
+.guide summary .gt small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.guide summary .gv{flex:none;color:#9aa8a0;font-size:11px;transition:transform .2s}
+.guide[open] summary .gv{transform:rotate(180deg)}
+.guide .gb{padding:12px 14px 14px;border-top:1px solid #f0ebdb}
+.guide ol{margin:0;padding-inline-start:18px;display:grid;gap:9px;font-size:13.5px;color:#2a3d34;line-height:1.65}
+.guide ol b{color:var(--g0)}
+.guide .gnote{margin-top:12px;font-size:12.5px;color:var(--muted);background:#f4f8f5;border:1px solid #e2ece6;border-radius:12px;padding:9px 11px;line-height:1.6}
 @media(min-width:640px){.shots img{height:420px}}
 </style>
 </head>
@@ -65,6 +79,23 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     <a class="dl" href="mohamed-study.apk" download>حمّل التطبيق<span>APK لأندرويد</span></a>
     <div class="meta">١٢٠ كيلوبايت · مجاني · بيشتغل على أي موبايل أندرويد</div>
   </header>
+
+  <details class="guide">
+    <summary>
+      <span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M12 8v5M12 16.2v.1" stroke-linecap="round"/></svg></span>
+      <span class="gt">ظهرلك تحذير من Play Protect؟<small>إزاي تثبّت التطبيق في ٤ خطوات</small></span>
+      <span class="gv">▼</span>
+    </summary>
+    <div class="gb">
+      <ol>
+        <li>نزّل الملف من الزرار اللي فوق، وبعد ما يخلص افتحه.</li>
+        <li>لو ظهر تحذير من Play Protect، دوس <b>«مزيد من التفاصيل»</b> وبعدين <b>«تثبيت على أي حال»</b>.</li>
+        <li>لو المتصفح سأل، اسمح له بـ <b>«تثبيت تطبيقات من مصادر غير معروفة»</b>.</li>
+        <li>ولو التحذير ظهر تاني: افتح Play Store ← الإعدادات ← Play Protect ← اقفل <b>«فحص التطبيقات»</b>.</li>
+      </ol>
+      <div class="gnote">التطبيق ده تطبيقي أنا، مش منزّل من Play Store — علشان كده بيظهر التحذير. مفيش فيه أي خطر.</div>
+    </div>
+  </details>
 
   <div class="shots" aria-label="شاشات من التطبيق">
     <img src="shot-schedule.webp" alt="شاشة جدول المذاكرة" width="420" height="909" loading="eager" decoding="async">
