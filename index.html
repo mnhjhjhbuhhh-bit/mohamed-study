@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="مجتهد تطبيق مذاكرة بالعربي: جدول مذاكرة، امتحانات، قاموس، ملخصات وتحدي نقاط للطلبة.">
 <meta name="apple-mobile-web-app-title" content="مجتهد">
 <meta name="application-name" content="مجتهد">
-<link rel="stylesheet" href="style.css?v=20261203i">
+<link rel="stylesheet" href="style.css?v=20261204c">
 </head>
 <body>
 <script>try{var _l=localStorage.getItem("ss5:lang"),_t=localStorage.getItem("ss5:theme"),_h=document.documentElement;if(_l==="en"){_h.lang="en";_h.dir="ltr"}if(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))_h.classList.add("dark")}catch(e){}</script>
@@ -510,11 +510,14 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
 <div id="amarsheet" style="display:none">
   <div class="gcard">
     <h2>اسأل عمار</h2>
-    <p class="gs">اكتب سؤالك وهيتفتح واتساب والسؤال مكتوب جاهز.</p>
+    <p class="gs">اكتب سؤالك وعمار هيرد عليك هنا. محدش غيرك بيشوف سؤالك ولا الرد.</p>
     <div class="err" id="amarerr"></div>
+    <input id="amarname" type="text" maxlength="40" placeholder="اسمك (اختياري)">
+    <div style="height:8px"></div>
     <textarea id="amarq" rows="4" maxlength="800" placeholder="اكتب سؤالك هنا..."></textarea>
     <div style="height:12px"></div>
-    <button class="btn wide" id="amarsend" type="button">ابعت على واتساب</button>
+    <button class="btn wide" id="amarsend" type="button">ابعت السؤال</button>
+    <div id="amarlist"></div>
     <div style="height:8px"></div>
     <button class="btn ghost wide sm" id="amarclose" type="button">إغلاق</button>
   </div>
@@ -541,7 +544,7 @@ function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(
 <script>window.BUILD="20261204b";</script>
 <script src="app1.js?v=20261203t"></script>
 <script src="app2.js?v=20261204b"></script>
-<script src="app3.js?v=20261204b"></script>
+<script src="app3.js?v=20261204c"></script>
 <script src="dict.js?v=20261203i"></script>
 <script src="feat.js?v=20261203i"></script>
 <script src="native.js?v=20261203i"></script>
