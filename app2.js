@@ -101,9 +101,9 @@ function sumBody(txt){
 }
 function sharedSums(){
  var l=S.js("ss5:sumcache",[]);if(!Array.isArray(l))return [];
- return l.filter(function(x){return x&&x.t&&x.b}).sort(function(a,b){
+ return l.filter(function(x){return x&&x.t&&(x.b||(x.f&&x.f.id))}).sort(function(a,b){
   var da=Date.parse(a.d)||0,db=Date.parse(b.d)||0;return db-da;
- }).map(function(x){return {s:String(x.s||"مراجعة"),t:String(x.t),b:sumBody(x.b),shared:true,d:x.d,by:x.by,id:x.id,raw:x}});
+ }).map(function(x){return {s:String(x.s||"مراجعة"),t:String(x.t),b:sumBody(x.b),shared:true,d:x.d,by:x.by,id:x.id,f:x.f||null,raw:x}});
 }
 function loadSharedSums(){
  if(Date.now()-(+S.get("ss5:sumts")||0)<120000)return;
@@ -112,6 +112,36 @@ function loadSharedSums(){
   if(Array.isArray(l)){S.jset("ss5:sumcache",l);S.set("ss5:sumts",String(Date.now()));renderSummaries()}
  }).catch(function(){/* مفيش نت: بنفضل نعرض آخر نسخة محفوظة */});
 }
+var PDF_CAP=3*1024*1024;
+function arNum(s){return String(s).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+function fSize(z){z=+z||0;if(z<1024*1024)return arNum(Math.max(1,Math.round(z/1024)))+" كيلو";return arNum((z/(1024*1024)).toFixed(1))+" ميجا"}
+function fName(n){n=String(n||"ملف.pdf");return n.length>26?n.slice(0,23)+"...":n}
+function uploadPdf(file,itemId,by){
+ return new Promise(function(res,rej){
+  var fr=new FileReader();
+  fr.onerror=function(){rej(new Error("read"))};
+  fr.onload=function(){
+   try{
+    var b64=String(fr.result||"").split(",")[1]||"";
+    if(!b64)return rej(new Error("read"));
+    var nm=String(file.name||"ملف.pdf").slice(0,80);
+    sbPutDoc("sumfile-"+itemId,{n:nm,m:"application/pdf",z:file.size,d:b64,by:by||"",at:new Date().toISOString()})
+     .then(function(){res({id:itemId,n:nm,z:file.size})}).catch(rej);
+   }catch(e){rej(e)}
+  };
+  fr.readAsDataURL(file);
+ });
+}
+(function(){
+ var inp=document.getElementById("sfpdf");if(!inp)return;
+ inp.addEventListener("change",function(){
+  var f=inp.files&&inp.files[0],er=$("#sferr"),nm=document.getElementById("sfpdfname");
+  if(!f){if(nm)nm.textContent="";return}
+  if(f.size>PDF_CAP){er.textContent="الملف "+fSize(f.size)+" — الحد ٣ ميجا. اختار ملف أصغر.";er.style.display="block";inp.value="";if(nm)nm.textContent="";return}
+  if(!/\.pdf$/i.test(f.name||"")&&f.type!=="application/pdf"){er.textContent="اختار ملف PDF بس.";er.style.display="block";inp.value="";if(nm)nm.textContent="";return}
+  er.style.display="none";if(nm)nm.textContent="الملف: "+fName(f.name)+" · "+fSize(f.size);
+ });
+})();
 function renderSummaries(){
  const box=$("#sumlist");box.innerHTML="";
  const ALL=sharedSums().concat(SUMMARIES);
@@ -126,6 +156,14 @@ function renderSummaries(){
    (s.demo?'<div class="note" style="margin:10px 0 0">دي مجرد مثال على الشكل. ابعتلي الدرس وأنا ألخصه بنفس الطريقة.</div>':'')+
    '</div>';
   el.querySelector(".h").onclick=()=>el.classList.toggle("open");
+  if(s.f&&s.f.id){
+   var ar=el.querySelector(".h .ar");
+   if(ar){var chip=document.createElement("span");chip.textContent="PDF";chip.style.cssText="font-size:10.5px;font-weight:800;color:#0f6b4f;background:#eaf4ee;border:1px solid #cfe3d6;border-radius:8px;padding:1px 6px;margin-inline-start:6px;flex:none";ar.parentNode.insertBefore(chip,ar)}
+   var fb=document.createElement("button");fb.type="button";fb.className="btn ghost wide sm";fb.style.marginTop="10px";
+   fb.textContent="افتح الـ PDF · "+fName(s.f.n)+" · "+fSize(s.f.z);
+   fb.onclick=function(ev){ev.stopPropagation();if(typeof openPdf==="function")openPdf(s.f);else showToast("مقدرتش أفتح الملف")};
+   el.querySelector(".b").appendChild(fb);
+  }
   if(s.shared&&typeof isOwner==="function"&&isOwner()){
    var bd=el.querySelector(".b"),db=document.createElement("button");
    db.type="button";db.className="btn ghost sm sumdel";db.textContent="حذف";
@@ -175,13 +213,20 @@ $("#sumshare").onclick=()=>{
       title=$("#sftitle").value.trim().slice(0,80),text=$("#sftext").value.trim().slice(0,4000);
   if(!name)return fail("اكتب اسمك");
   if(title.length<3)return fail("اكتب عنوان للملخص");
-  if(text.length<20)return fail("الملخص قصير قوي، اكتب أكتر شوية");
+  var pf=($("#sfpdf")&&$("#sfpdf").files&&$("#sfpdf").files[0])||null;
+  if(text.length<20&&!pf)return fail("اكتب الملخص أو ارفع ملف PDF");
+  if(pf&&pf.size>PDF_CAP)return fail("حجم الملف أكبر من ٣ ميجا. اختار ملف أصغر.");
+  if(pf&&!/\.pdf$/i.test(pf.name||"")&&pf.type!=="application/pdf")return fail("الملف لازم يكون PDF");
   if(Date.now()-last<20000)return fail("استنى شوية وجرّب تاني");
   er.style.display="none";
-  btn.disabled=true;btn.textContent="بنرفع الملخص...";
+  btn.disabled=true;btn.textContent=pf?"بنرفع الملف...":"بنرفع الملخص...";
   var item={id:String(Date.now())+"-"+Math.random().toString(36).slice(2,6),t:title,s:subj,b:text,by:name,d:new Date().toISOString()};
   var items;
-  sbGetDoc(SUMD_ID).then(function(r){
+  (pf?uploadPdf(pf,item.id,name):Promise.resolve(null)).then(function(f){
+   if(f)item.f=f;
+   btn.textContent="بنحفظ الملخص...";
+   return sbGetDoc(SUMD_ID);
+  }).then(function(r){
    var l=(r&&r.data&&r.data.items)||[];
    items=l.concat([item]);if(items.length>300)items=items.slice(items.length-300);
    return sbPutDoc(SUMD_ID,{items:items});
@@ -189,9 +234,10 @@ $("#sumshare").onclick=()=>{
    last=Date.now();
    S.jset("ss5:sumcache",items);renderSummaries();
    $("#sftitle").value="";$("#sftext").value="";$("#sumform").style.display="none";
+   try{$("#sfpdf").value="";var _pn=document.getElementById("sfpdfname");if(_pn)_pn.textContent=""}catch(e){}
    showToast("الملخص اتنشر وهيظهر للكل");
   }).catch(function(){
-   fail("مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.");
+   fail(pf?"مقدرتش أرفع الملف، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.":"مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.");
   }).then(function(){btn.disabled=false;btn.textContent="انشر الملخص"});
  };
 })();
