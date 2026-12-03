@@ -58,9 +58,10 @@ function renderQuizHome(){
  });
 }
 function addMistake(q,chosen,subj){
- const m=S.js("ss5:mistakes",[]);
+ let m=S.js("ss5:mistakes",[]);
+ m=m.filter(x=>x.q!==q.q);
  m.unshift({q:q.q,o:q.o,a:q.a,why:q.why,chosen:chosen,subj:subj,t:dayKey(new Date())});
- S.jset("ss5:mistakes",m.slice(0,60));
+ S.jset("ss5:mistakes",m.slice(0,150));
 }
 function renderMistakes(){
  const m=S.js("ss5:mistakes",[]);
@@ -69,7 +70,7 @@ function renderMistakes(){
  m.forEach((x,i)=>{
   const el=document.createElement("div");el.className="mis";
   el.innerHTML='<span class="x" data-i="'+i+'">×</span><div class="q">'+x.q+'</div>'+
-   '<div class="a">الصح: '+x.o[x.a]+'</div><div class="w">'+x.why+'</div>';
+   '<div class="a">الصح: '+x.o[x.a]+'</div><div class="w" style="opacity:.7">'+(x.subj||"")+(x.chosen?" · إجابتك: "+x.chosen:"")+'</div><div class="w">'+x.why+'</div>';
   box.appendChild(el);
  });
  $$("#mislist .x").forEach(x=>x.onclick=()=>{
@@ -219,7 +220,7 @@ function renderHonor(){
   el.innerHTML='<div style="display:flex;align-items:center;gap:9px"><span style="width:24px;height:24px;border-radius:8px;background:'+
    (i===0?"#d9a441":i===1?"#c7cfd3":i===2?"#d8a97a":"#eef2f0")+';color:'+(i<3?"#fff":"#5b6f6a")+
    ';font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center">'+medal+'</span>'+
-   '<b style="flex:1;font-size:13.5px">'+x.n+'</b><span style="font-size:12px;color:#0f6b4f;font-weight:800">'+
+   '<b style="flex:1;font-size:13.5px">'+x.n+'</b><span style="font-size:12px;color:var(--brand);font-weight:800">'+
    ar(x.d)+"/"+ar(x.t)+' حصة</span></div><div style="font-size:11.5px;color:#7a8f89;margin-top:3px">'+
    ar(x.s)+' يوم متواصل · '+ar(x.m)+' دقيقة تركيز</div>';
   box.appendChild(el);
