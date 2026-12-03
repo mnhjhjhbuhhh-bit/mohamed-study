@@ -704,8 +704,8 @@ function showWall(){
  $("#gate").style.display="none";
  $("#accwall").style.display="flex";
  var rj=accState()==="rejected";
- $("#accttl").textContent=rj?"مقدرناش نفتحلك التطبيق":"في انتظار موافقة محمد";
- $("#acctxt").textContent=rj?"محمد مش موافق على الاسم ده دلوقتي. لو شايف إن ده غلط كلّمه.":"اسمك وصل لمحمد. دوس اتأكد دلوقتي كل شوية، أو ارجع بعدين، وأول ما يوافق التطبيق هيفتح.";
+ $("#accttl").textContent=rj?"الحساب ده متوقف":"في انتظار موافقة محمد";
+ $("#acctxt").textContent=rj?"محمد وقف الحساب ده. لو شايف إن ده غلط كلّمه.":"اسمك وصل لمحمد. دوس اتأكد دلوقتي كل شوية، أو ارجع بعدين، وأول ما يوافق التطبيق هيفتح.";
  $("#accchk").style.display=rj?"none":"";
  clearInterval(ACC_TIMER);
  if(!rj)ACC_TIMER=setInterval(function(){if(!document.hidden)accPoll()},180000); /* الخدمة المجانية محدودة الطلبات، فمش بنسأل كتير */
@@ -727,9 +727,9 @@ function accBackgroundCheck(){
 }
 /* تسجيل اسم جديد: بيروح للانتظار مش للوحة الأسماء */
 function accNewUser(){
- accSetState("pending");S.jset("ss5:nbdone",true);S.set("ss5:unlocked","1");
- showWall();
- accPoll();
+ accSetState("ok");S.jset("ss5:nbdone",true);S.set("ss5:unlocked","1");
+ accSync().catch(function(){});
+ closeGate();
 }
 /* ---- صاحب التطبيق: السيرفر هو اللي بيقول مين المالك ---- */
 var OWNER_EMAIL="mnhjhjhbuhhh@gmail.com";
@@ -860,10 +860,10 @@ function renderAdmin(){
  var d=ADM_DATA;
  host.innerHTML="";
  if(!d){host.appendChild(elx("div","empty","بحمّل..."));return}
- $("#admcount").textContent=d.pending.length+" طلب";
- if(!d.pending.length)host.appendChild(elx("div","empty","مفيش طلبات جديدة."));
+ $("#admcount").textContent=d.pending.length+" حساب";
+ if(!d.pending.length)host.appendChild(elx("div","empty","مفيش حسابات جديدة."));
  d.pending.forEach(function(p){
-  admRow(host,p.n,[{t:"موافقة",f:function(){admApprove(p)}},{t:"رفض",ghost:1,f:function(){admReject(p)}}]);
+  admRow(host,p.n,[{t:"مسموح",f:function(){admApprove(p)}},{t:"منع",ghost:1,f:function(){admReject(p)}}]);
  });
  host.appendChild(elx("div","h2","الناس اللي على التطبيق",0)).style.cssText="font-size:13.5px;margin-top:12px";
  var people=(d.board||[]).slice();
@@ -905,14 +905,14 @@ function admApprove(p){
   if(!d.approved.some(function(x){return x.k===p.k&&x.id===p.id}))d.approved.push({id:p.id,n:p.n,k:p.k,t:Date.now()});
  }).then(function(){
   return nbUpdate(function(l){if(!l.some(function(x){return nameKey(x.n)===p.k}))l.push({n:p.n,t:Date.now()});return l}).catch(function(){admErr("اتوافق على الاسم، بس مقدرتش أضيفه للوحة الأسماء. جرّب تاني.")});
- }).then(function(){admErr("تمت الموافقة على "+p.n,true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
+ }).then(function(){admErr(p.n+" مسموح له بالدخول",true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
 }
 function admReject(p){
  arDecide(p.uid||p.id,"rejected");
  accUpdate(function(d){
   d.pending=d.pending.filter(function(x){return x.id!==p.id});
   if(!d.rejected.some(function(x){return x.k===p.k}))d.rejected.push({id:p.id,n:p.n,k:p.k,t:Date.now()});
- }).then(function(){admErr("اترفض "+p.n+" ومش هيتسأل تاني",true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
+ }).then(function(){admErr("اتمنع "+p.n+" من الدخول",true);admLoad()}).catch(function(e){admErr("مقدرتش أنفّذ: "+accErrMsg(e).split(".")[0])});
 }
 function admRemove(x){
  var k=nameKey(x.n);
@@ -1090,8 +1090,8 @@ function authCheck(pw,w){return kdf(pw,b64d(w.salt),w.iter).then(function(h){ret
 function closeGate(){
  if(!isOwner()){
   var _as=accState();
-  if(_as===null)accSetState("ok"); /* جهاز قديم: كان داخل قبل نظام الموافقة */
-  else if(_as!=="ok"){S.set("ss5:unlocked","1");showWall();return}
+  if(_as===null)accSetState("ok"); /* جهاز قديم */
+  else if(_as==="rejected"){S.set("ss5:unlocked","1");showWall();return} /* الحساب ممنوع */
  }
  $("#accwall").style.display="none";
  $("#gate").style.display="none";
@@ -1219,9 +1219,8 @@ function authLogout(){
    return accSync();
   }).then(function(st){
    if(st===undefined)return; /* المالك: قفلنا البوابة فوق */
-   if(st==="rejected"){showWall();return}
-   if(st==="ok"){return udPull().then(function(){closeGate()})}
-   showWall();accPoll();
+   if(st==="rejected"){showWall();return} /* صاحب التطبيق منعه */
+   return udPull().then(function(){closeGate()}); /* الدخول مفتوح من غير موافقة */
   }).catch(function(){
    closeGate();
   });
@@ -1280,13 +1279,13 @@ function authLogout(){
     var k2=authErrMsg(e);
     pendingEmail=em;$("#gcodemail").textContent=em;$("#gcodein").value="";
     if(k2==="unconfirmed"){
-     show("code");gerr("#e3","السيرفر طالب تأكيد الإيميل. لو وصلك كود اكتبه هنا، ولو مفيش كود يبقى حسابك مستني موافقة صاحب التطبيق.");
+     show("code");gerr("#e3","السيرفر طالب تأكيد الإيميل. لو وصلك كود اكتبه هنا.");
      authResend(em).catch(function(){});
     }else if(k2==="badpass"||k2==="already"){
      $("#gsem").value=em;show("signin");
      gerr("#e4","حسابك اتعمل بالفعل. اكتب كلمة السر وادخل، أو دوس نسيت كلمة السر.");
     }else{
-     show("code");gerr("#e3","حسابك اتعمل ومستني موافقة صاحب التطبيق. لو وصلك كود تأكيد على الإيميل اكتبه هنا.");
+     show("code");gerr("#e3","حسابك اتعمل. لو وصلك كود تأكيد على الإيميل اكتبه هنا، ولو مفيش كود جرّب تدخل بالإيميل وكلمة السر.");
     }
    });
   }).catch(function(e){
