@@ -1149,10 +1149,11 @@ function authLogout(){
  };
 
  $("#gcreate").onclick=function(){
-  var n=$("#gn").value.trim(),em=normEmail($("#gem").value),pw=$("#gp").value;
+  var n=$("#gn").value.trim(),em=normEmail($("#gem").value),pw=$("#gp").value,pw2=$("#gp2").value;
   if(!n)return gerr("#e1","اكتب اسمك");
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return gerr("#e1","الإيميل مش مظبوط");
   if(pw.length<6)return gerr("#e1","كلمة السر ٦ حروف أو أرقام على الأقل");
+  if(pw2!==pw)return gerr("#e1","كلمتين السر مش زي بعض. اتأكد إنك كتبت نفس الكلمة في الخانتين.");
   var b=$("#gcreate");b.disabled=true;gerr("#e1","");
   var cur=S.js("ss5:user",null)||{};
   cur.n=n;cur.em=em;S.jset("ss5:user",cur);
