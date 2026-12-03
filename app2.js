@@ -31,7 +31,7 @@ function drawQ(){
    $$("#opts .opt").forEach(x=>x.disabled=true);
    if(idx===q.a){b.classList.add("ok");Q.score++;showToast()}
    else{b.classList.add("bad");$$("#opts .opt")[q.a].classList.add("ok");addMistake(q,txt,Q.title)}
-   const wy=$("#why");wy.textContent="ليه؟ "+q.why;wy.classList.add("on");
+   const wy=$("#why");if(q.why){wy.textContent="ليه؟ "+q.why;wy.classList.add("on")}else{wy.style.display="none"}
    $("#next").style.display="block";
   };
   ob.appendChild(b);
