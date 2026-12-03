@@ -1,36 +1,84 @@
-/* قاموس المصطلحات + النطق + البحث عن أي كلمة.
+/* قاموس المصطلحات الكامل + النطق + البحث عن أي كلمة.
+   البيانات من ملخص درس التكاثر في النباتات الزهرية (قسم قاموس المصطلحات الكامل) — ٦١ مصطلح في ٥ مجموعات.
    الصوت: قاموس dictionaryapi → ملفات ويكيميديا → Google TTS → صوت الجهاز. */
 (function () {
   "use strict";
 
-  var TERMS = [
-    { a: "الزهرة", e: "Flower", p: "فلاور", m: "عضو التكاثر في النبات الزهري." },
-    { a: "السداة", e: "Stamen", p: "ستيمن", m: "العضو الذكري في الزهرة." },
-    { a: "المتك", e: "Anther", p: "أنثر", m: "الجزء اللي بتتكوّن جواه حبوب اللقاح." },
-    { a: "الخيط", e: "Filament", p: "فيلامنت", m: "الساق الصغيرة اللي شايلة المتك." },
-    { a: "حبوب اللقاح", e: "Pollen grains", p: "بولن جراينز", m: "حبيبات صغيرة جواها الأمشاج الذكرية." },
-    { a: "الميسم", e: "Stigma", p: "ستيجما", m: "سطح لزج في قمة المتاع بيستقبل حبوب اللقاح." },
-    { a: "القلم", e: "Style", p: "ستايل", m: "الجزء اللي بين الميسم والمبيض." },
-    { a: "المبيض", e: "Ovary", p: "أوفاري", m: "الجزء اللي جواه البويضات، وبعد الإخصاب بيبقى ثمرة." },
-    { a: "البويضة", e: "Ovule", p: "أوفيول", m: "جواها الكيس الجنيني، وبعد الإخصاب بتبقى بذرة." },
-    { a: "الكيس الجنيني", e: "Embryo sac", p: "إمبريو ساك", m: "المشيج الأنثوي اللي بيتكوّن جوه البويضة." },
-    { a: "التلقيح", e: "Pollination", p: "بولينيشِن", m: "انتقال حبة اللقاح من المتك للميسم." },
-    { a: "الإخصاب", e: "Fertilization", p: "فيرتيلايزيشِن", m: "اتحاد المشيج الذكري مع المشيج الأنثوي." },
-    { a: "الإخصاب المزدوج", e: "Double fertilization", p: "دبل فيرتيلايزيشِن", m: "اندماج مشيجين: واحد مع خلية البيضة والتاني مع النواتين القطبيتين." },
-    { a: "الأنبوبة اللقاحية", e: "Pollen tube", p: "بولن تيوب", m: "أنبوبة بتنمو من حبة اللقاح لحد ما توصل للبويضة." },
-    { a: "النيوسيلة", e: "Nucellus", p: "نيوسيلس", m: "النسيج اللي حوالين الكيس الجنيني جوه البويضة." },
-    { a: "النواتان القطبيتان", e: "Polar nuclei", p: "بولر نيوكلياي", m: "نواتين في وسط الكيس الجنيني، بيعملوا الإندوسبيرم." },
-    { a: "خلية البيضة", e: "Egg cell", p: "إيج سيل", m: "المشيج الأنثوي اللي بيتلقح بالمشيج الذكري." },
-    { a: "المشيج", e: "Gamete", p: "جاميت", m: "الخلية الجنسية، ذكرية أو أنثوية." },
-    { a: "الخلية الأم للأبواغ", e: "Spore mother cell", p: "سبور ماذر سيل", m: "الخلية اللي بتدخل الانقسام الميوزي عشان تطلع الأمشاج." },
-    { a: "الانقسام الميوزي", e: "Meiosis", p: "مايوزِس", m: "انقسام بينصّف عدد الكروموسومات." },
-    { a: "الانقسام الميتوزي", e: "Mitosis", p: "مايتوزِس", m: "انقسام بيحافظ على عدد الكروموسومات زي ما هو." },
-    { a: "الإندوسبيرم", e: "Endosperm", p: "إندوسبرم", m: "الغذاء المخزّن اللي بيغذّي الجنين جوه البذرة." },
-    { a: "الفلقة", e: "Cotyledon", p: "كوتيليدون", m: "الورقة الجنينية الأولى جوه البذرة." },
-    { a: "الجنين", e: "Embryo", p: "إمبريو", m: "النبات الصغير اللي بيكوّن جوه البذرة." },
-    { a: "الثمرة", e: "Fruit", p: "فروت", m: "المبيض بعد الإخصاب، وجواها البذور." },
-    { a: "البذرة", e: "Seed", p: "سيد", m: "البويضة بعد الإخصاب، وجواها الجنين." }
+  var GROUPS = [
+    { h: "أ) الزهرة وأعضاؤها", t: [
+      { a: "التكاثر", e: "Reproduction", p: "ريبرودكشن", m: "تكوين أفراد جديدة من نفس النوع" },
+      { a: "النباتات الزهرية", e: "Flowering plants", p: "فالورينج بلانتس", m: "النباتات اللي بتكوّن أزهار، وبداخل الزهرة أعضاء التذكير والتأنيث" },
+      { a: "الزهرة", e: "Flower", p: "فالور", m: "عضو التكاثر في النبات الزهري، وجواها المتك (تذكير) والمبيض (تأنيث)" },
+      { a: "السداة (ج: الأسدية)", e: "Stamen", p: "ستيمن", m: "عضو التذكير في الزهرة، وفيها المتك" },
+      { a: "المتك", e: "Anther", p: "أنثر", m: "الجزء اللي بيتكوّن فيه حبوب اللقاح، وفيه ٤ أكياس" },
+      { a: "عضو التذكير", e: "Male organ", p: "ميل أورجان", m: "المتك (بيطلع حبوب اللقاح)" },
+      { a: "كيس اللقاح", e: "Pollen sac", p: "بولن ساك", m: "واحد من الأربعة اللي جوه المتك، ومليان خلايا جرثومية أمية" },
+      { a: "المبيض", e: "Ovary", p: "أوفاري", m: "عضو التأنيث، وجواه البويضات" },
+      { a: "عضو التأنيث", e: "Female organ", p: "فيميل أورجان", m: "المبيض (جواه البويضات)" },
+      { a: "جدار المبيض", e: "Ovary wall", p: "أوفاري وول", m: "الجدار اللي بيحيط بالمبيض من برّه" },
+      { a: "الظهارة", e: "Epithelium", p: "إبيثيليوم", m: "الطبقة اللي بتبطّن المبيض من جوه" },
+      { a: "البويضة", e: "Ovule", p: "أوفيول", m: "التركيب اللي جوه المبيض وبيتكوّن جواه الكيس الجنيني، وبعد الإخصاب بتبقى بذرة" },
+      { a: "النقير (فتحة النقير)", e: "Micropyle", p: "مايكروبايل", m: "فتحة صغيرة في غلاف البويضة، ومنها بيدخل أنبوب اللقاح" },
+      { a: "العنق", e: "Funicle", p: "فيونيكل", m: "الحبل اللي بيوصل البويضة بجدار المبيض وبيوصّلها الغذاء" },
+      { a: "الغلاف", e: "Integument", p: "إنتيجيومنت", m: "الغلاف اللي بيحيط بالبويضة ويحميها" },
+      { a: "النيوسيلة", e: "Nucellus", p: "نيوسيلس", m: "نسيج غذائي جوه البويضة وخارج الكيس الجنيني، بيغذّي البويضة وهي بتنضج" },
+      { a: "الميسم", e: "Stigma", p: "ستيجما", m: "الطرف اللزج اللي بيستقبل حبوب اللقاح" },
+      { a: "القلم", e: "Style", p: "ستايل", m: "الجزء اللي بين الميسم والمبيض، وأنبوب اللقاح بيمشي جواه" },
+      { a: "الثمرة", e: "Fruit", p: "فروت", m: "ناتج نضج المبيض بعد الإخصاب، وجواها البذور" },
+      { a: "البذرة", e: "Seed", p: "سيد", m: "ناتج نضج البويضة بعد الإخصاب، وجواها الجنين" },
+      { a: "نبات البنفسج", e: "Violet plant", p: "فايولت بلانت", m: "النبات اللي المدرس ضرب بيه المثال (سداة كبيرة الحجم)" }
+    ]},
+    { h: "ب) الخلية والانقسام والكروموسومات", t: [
+      { a: "الخلية", e: "Cell", p: "سيل", m: "أصغر وحدة بناء في النبات" },
+      { a: "النواة", e: "Nucleus", p: "نوكليوس", m: "الجزء اللي جوه الخلية واللي فيه الكروموسومات" },
+      { a: "السيتوبلازم", e: "Cytoplasm", p: "سيتوبلازم", m: "المادة اللي حوالين النواة جوه الخلية" },
+      { a: "الغشاء", e: "Membrane", p: "ميمبرين", m: "الغلاف الرقيق اللي بيحيط بالخلية أو بالنواة" },
+      { a: "الكروموسوم", e: "Chromosome", p: "كروموسوم", m: "التركيب اللي شايل الجينات، وعدده بيدل على نوع الخلية" },
+      { a: "العدد المضاعف (٢ن)", e: "Diploid", p: "ديبلويد", m: "عدد الكروموسومات الكامل في الخلية الجسمية — هنا ٢ن = ١٤" },
+      { a: "العدد الأحادي (ن)", e: "Haploid", p: "هاپلويد", m: "نص العدد، اللي بيطلع بعد الميوزي — هنا ن = ٧" },
+      { a: "العدد الثلاثي (٣ن)", e: "Triploid", p: "تريبلويد", m: "ثلاثة أمثال العدد الأحادي — هنا ٣ن = ٢١، وهو عدد نواة الإندوسبرم" },
+      { a: "الانقسام الميوزي", e: "Meiosis", p: "ميوزس", m: "انقسام بيقلل عدد الكروموسومات للنص: من خلية ٢ن يعمل ٤ خلايا ن" },
+      { a: "الانقسام الميتوزي", e: "Mitosis", p: "ميتوزس", m: "انقسام بيحافظ على العدد زي ما هو، وبيزد عدد الخلايا أو الأنوية بس" },
+      { a: "الخلية الجرثومية الأمية", e: "Mother cell", p: "مذر سيل", m: "الخلية الأصل اللي لسه ما انقسمتش، عددها ٢ن، وكل واحدة بتدي ٤ حبوب لقاح" },
+      { a: "القطاع الميكروسكوبي (ق.م)", e: "Microscopic section", p: "مايكروسكوبيك سيكشن", m: "شريحة رقيقة من العضو بتتحط تحت الميكروسكوب عشان نشوف تفاصيله" },
+      { a: "النضج", e: "Maturation", p: "ماتيوريشِن", m: "المرحلة اللي العضو فيها بيكمّل تكوينه ويبقى جاهز لوظيفته" }
+    ]},
+    { h: "ج) تكوين حبوب اللقاح داخل المتك", t: [
+      { a: "حبة اللقاح", e: "Pollen grain", p: "بولن جراين", m: "الناتج النهائي (ن)، جواها نواة أنبوية ونواة مولدة وجدار سميك" },
+      { a: "حبوب اللقاح", e: "Pollen grains", p: "بولن جراينز", m: "مجموعة الحبوب اللي بيطلعها المتك" },
+      { a: "الجرثومة الصغيرة", e: "Microspore", p: "مايكروسپور", m: "كل خلية من الأربع (ن) اللي طالعين من الخلية الأمية" },
+      { a: "نواة الجرثومة الصغيرة", e: "Microspore nucleus", p: "مايكروسپور نوكليوس", m: "نواة الجرثومة الصغيرة، وعددها ن" },
+      { a: "النواة الأنبوية", e: "Tube nucleus", p: "تيوب نوكليوس", m: "النواة اللي بتوجّه أنبوب اللقاح لما الحبة تثبت" },
+      { a: "النواة المولدة", e: "Generative nucleus", p: "جينيراتِف نوكليوس", m: "النواة اللي بتنقسم ميتوزي وبتدي النواتين المذكرتين" },
+      { a: "الجدار السميك", e: "Exine", p: "إكزين", m: "الغلاف السميك اللي بيحيط بحبة اللقاح ويحميها" },
+      { a: "الجدار الفاصل", e: "Septum", p: "سيپتُم", m: "الجدار اللي بين كل حبيبن جوه الكيس، ولما يتحل الحبوب بتفصل عن بعضها" }
+    ]},
+    { h: "د) البويضة والكيس الجنيني", t: [
+      { a: "الكيس الجنيني", e: "Embryo sac", p: "إمبرو ساك", m: "التركيب (ن) اللي بيتكوّن جوه البويضة، وفيه ٧ خلايا و٨ أنوية" },
+      { a: "الخلية المركزية", e: "Central cell", p: "سنترال سيل", m: "الخلية اللي جواها النواتين القطبيتين في وسط الكيس الجنيني" },
+      { a: "النواتين القطبيتين (نواتا الكيس الجنيني)", e: "Polar nuclei", p: "بولار نوكلياي", m: "نواتين (ن) بتستقرا في وسط الكيس الجنيني، واحدة منهم بتتخصب مع نواة مذكرة" },
+      { a: "الخلايا السمتية", e: "Antipodal cells", p: "أنتيبودال سيلز", m: "٣ خلايا (ن) في الطرف العلوي من الكيس الجنيني" },
+      { a: "خلية البيضة", e: "Egg cell", p: "إج سيل", m: "المشيج المؤنث (ن)، وبتتخصب مع نواة مذكرة عشان تكون الزيجوت" },
+      { a: "نواة البيضة", e: "Egg nucleus", p: "إج نوكليوس", m: "نواة خلية البيضة، وعددها ن" },
+      { a: "الخلايا المساعدة", e: "Synergids", p: "سينيرجيدز", m: "خليتين (ن) جنب خلية البيضة بيساعدوها" },
+      { a: "المشيج المؤنث", e: "Female gamete", p: "فيميل جاميت", m: "الخلية التناسلية الأنثوية = خلية البيضة" }
+    ]},
+    { h: "هـ) التلقيح والإخصاب", t: [
+      { a: "المشيج", e: "Gamete", p: "جاميت", m: "الخلية التناسلية، سواء ذكر أو أنثى" },
+      { a: "التلقيح", e: "Pollination", p: "بولينيشِن", m: "انتقال حبة اللقاح من المتك لسطح الميسم" },
+      { a: "إنبات حبة اللقاح", e: "Pollen germination", p: "بولن جيرمينيشِن", m: "لما الحبة تنزل على الميسم وتطلع منها أنبوب اللقاح" },
+      { a: "أنبوب اللقاح", e: "Pollen tube", p: "بولن تيوب", m: "الأنبوب اللي بيطلع من حبة اللقاح وبيمشي في القلم لحد فتحة النقير" },
+      { a: "المشيج المذكر (النواة المذكرة)", e: "Male gamete", p: "ميل جاميت", m: "نواة (ن) بتتكوّن من انقسام النواة المولدة، وبتتخصب البيضة أو النواتين القطبيتين" },
+      { a: "الإخصاب", e: "Fertilization", p: "فيرتيلايزيشِن", m: "اتحاد نواة مذكرة (ن) مع نواة بيضة (ن) لتكوين زيجوت ٢ن" },
+      { a: "الإخصاب المزدوج", e: "Double fertilization", p: "دابل فيرتيلايزيشِن", m: "نواتين مذكرتين بتتخصبوا في نفس الوقت: واحدة مع البيضة وواحدة مع النواتين القطبيتين" },
+      { a: "الزيجوت", e: "Zygote", p: "زايجوت", m: "أول خلية للجنين (٢ن)، ناتجة من اتحاد نواة مذكرة مع نواة بيضة" },
+      { a: "الجنين", e: "Embryo", p: "إمبريو", m: "اللي بيتكوّن من انقسامات الزيجوت، وجواه البذرة" },
+      { a: "الإندوسبيرم", e: "Endosperm", p: "إندوسپرم", m: "نسيج غذائي (٣ن) بيتكوّن من اتحاد نواة مذكرة مع النواتين القطبيتين، وبيغذّي الجنين" },
+      { a: "نواة الإندوسبيرم", e: "Endosperm nucleus", p: "إندوسپرم نوكليوس", m: "النواة (٣ن) اللي بتدي الإندوسبيرم" }
+    ]}
   ];
+
+  function flat() { var o = []; GROUPS.forEach(function (g) { g.t.forEach(function (t) { o.push(t) }) }); return o }
 
   var CSS = '' +
     '#glsearch,#glq{width:100%;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-sizing:border-box}' +
@@ -45,10 +93,11 @@
     '.gldef{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.6;direction:ltr;text-align:right}' +
     '.glpos{display:inline-block;font-size:11px;font-weight:700;color:#6b7f76;background:#eef3ef;border:1px solid #dbe6df;border-radius:7px;padding:1px 7px;margin-inline-end:6px;direction:ltr}' +
     '#glhist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}' +
-    '#glhist button{font-family:inherit;font-size:12px;font-weight:700;color:var(--g1,#0f6b4f);background:#eef3ef;border:1px solid #d7e5dc;border-radius:99px;padding:3px 10px;cursor:pointer;direction:ltr}' +
+    '#glhist button{font-family:inherit;font-size:12px;font-weight:700;color:var(--brand);background:#eef3ef;border:1px solid #d7e5dc;border-radius:99px;padding:3px 10px;cursor:pointer;direction:ltr}' +
+    '.glgrp{font-size:13.5px;font-weight:800;color:var(--brand);margin:14px 2px 8px;padding-inline-start:8px;border-inline-start:3px solid var(--gold,#c9a24b)}' +
     '.gl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 6px rgba(11,59,48,.05)}' +
     '.glh{display:flex;align-items:center;gap:8px}' +
-    '.gla{font-size:15px;font-weight:800;color:var(--brand);flex:1;line-height:1.4}' +
+    '.gla{font-size:15px;font-weight:800;color:var(--brand);flex:1;line-height:1.45}' +
     '.gle{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}' +
     '.gle b{font-size:14.5px;color:#1b2b24;direction:ltr}' +
     '.glp{font-size:12.5px;color:#6b7f76;background:#eef3ef;border:1px solid #dbe6df;border-radius:8px;padding:1px 8px}' +
@@ -113,7 +162,7 @@
       try { a.referrerPolicy = "no-referrer" } catch (e) {}
       a.preload = "auto"; a.src = url;
       var done = false;
-      function fin(ok) { if (done) return; done = true; btn && btn.classList.remove("on", "load"); ok ? res() : rej(new Error("play")) }
+      function fin(ok) { if (done) return; done = true; if (btn) btn.classList.remove("on", "load"); ok ? res() : rej(new Error("play")) }
       a.addEventListener("playing", function () { if (btn) { btn.classList.remove("load"); btn.classList.add("on") } });
       a.addEventListener("ended", function () { fin(true) });
       a.addEventListener("error", function () { fin(false) });
@@ -131,9 +180,9 @@
         u.lang = "en-US"; u.rate = 0.9;
         var vs = window.speechSynthesis.getVoices() || [];
         for (var i = 0; i < vs.length; i++) if (/^en/i.test(vs[i].lang)) { u.voice = vs[i]; break }
-        u.onstart = function () { btn && (btn.classList.remove("load"), btn.classList.add("on")) };
-        u.onend = function () { btn && btn.classList.remove("on", "load"); res() };
-        u.onerror = function () { btn && btn.classList.remove("on", "load"); rej(new Error("speech")) };
+        u.onstart = function () { if (btn) { btn.classList.remove("load"); btn.classList.add("on") } };
+        u.onend = function () { if (btn) btn.classList.remove("on", "load"); res() };
+        u.onerror = function () { if (btn) btn.classList.remove("on", "load"); rej(new Error("speech")) };
         window.speechSynthesis.speak(u);
       } catch (e) { rej(e) }
     });
@@ -141,7 +190,7 @@
 
   function say(word, btn) {
     var w = String(word || "").trim();
-    if (!w) return Promise.resolve();
+    if (!w) return Promise.resolve(false);
     var lw = w.toLowerCase().replace(/[^a-z' -]/g, "").trim() || w.toLowerCase();
     if (btn) { btn.classList.remove("on"); btn.classList.add("load") }
     var chain = function () {
@@ -171,8 +220,7 @@
       .then(function (r) { return r.json() })
       .then(function (j) {
         var t = j && j.responseData && j.responseData.translatedText;
-        if (!t) throw new Error("no");
-        if (/^MYMEMORY WARNING|INVALID/i.test(t)) throw new Error("no");
+        if (!t || /^MYMEMORY WARNING|INVALID/i.test(t)) throw new Error("no");
         return String(t).trim();
       });
   }
@@ -228,19 +276,14 @@
     mymemory(w).then(function (t) { ar.textContent = t }).catch(function () { ar.textContent = "" });
     dictInfo(w).then(function (d) {
       def.innerHTML = "";
-      if (d.pos) { var p = el("span", "glpos", d.pos); def.appendChild(p) }
+      if (d.pos) def.appendChild(el("span", "glpos", d.pos));
       if (d.def) def.appendChild(document.createTextNode(d.def));
       if (d.ex) { var x = el("div", null, "مثال: " + d.ex); x.style.marginTop = "4px"; def.appendChild(x) }
       addBtn.style.display = "";
-    }).catch(function () {
-      def.textContent = "";
-    });
+    }).catch(function () { def.textContent = "" });
     setTimeout(function () {
-      if (!ar.textContent && !def.textContent) {
-        ar.textContent = "مفيش نتيجة للكلمة دي. اتأكد من الكتابة وجرّب تاني.";
-      } else if (!ar.textContent) {
-        ar.textContent = "(مفيش ترجمة عربي للكلمة دي من السيرفر، بص على التعريف الإنجليزي.)";
-      }
+      if (!ar.textContent && !def.textContent) ar.textContent = "مفيش نتيجة للكلمة دي. اتأكد من الكتابة وجرّب تاني.";
+      else if (!ar.textContent) ar.textContent = "(مفيش ترجمة عربي للكلمة دي من السيرفر، بص على التعريف الإنجليزي.)";
     }, 3500);
 
     addBtn.onclick = function () {
@@ -262,31 +305,39 @@
     if (!q) return true; q = q.toLowerCase();
     return (t.a + " " + t.e + " " + t.p + " " + t.m).toLowerCase().indexOf(q) >= 0;
   }
+  function card(t) {
+    var c = el("div", "gl"), h = el("div", "glh");
+    h.appendChild(el("span", "gla", t.a));
+    var b = el("button", "spk"); b.type = "button"; b.innerHTML = ICON;
+    b.setAttribute("aria-label", "انطق " + t.e);
+    b.onclick = function (ev) { ev.stopPropagation(); say(t.e, b) };
+    h.appendChild(b); c.appendChild(h);
+    var le = el("div", "gle");
+    le.appendChild(el("b", null, t.e));
+    le.appendChild(el("span", "glp", t.p));
+    c.appendChild(le);
+    c.appendChild(el("div", "glm", t.m));
+    return c;
+  }
   function render(q) {
     var box = $("#gllist"); if (!box) return;
     box.innerHTML = "";
-    var list = TERMS.filter(function (t) { return matches(t, q) });
-    if (!list.length) { box.appendChild(el("div", "card empty", "مفيش مصطلح بالاسم ده.")); return }
-    list.forEach(function (t) {
-      var c = el("div", "gl"), h = el("div", "glh");
-      h.appendChild(el("span", "gla", t.a));
-      var b = el("button", "spk"); b.type = "button"; b.innerHTML = ICON;
-      b.setAttribute("aria-label", "انطق " + t.e);
-      b.onclick = function (ev) { ev.stopPropagation(); say(t.e, b) };
-      h.appendChild(b); c.appendChild(h);
-      var le = el("div", "gle");
-      le.appendChild(el("b", null, t.e));
-      le.appendChild(el("span", "glp", t.p));
-      c.appendChild(le);
-      c.appendChild(el("div", "glm", t.m));
-      box.appendChild(c);
+    var total = 0;
+    GROUPS.forEach(function (g) {
+      var list = g.t.filter(function (t) { return matches(t, q) });
+      if (!list.length) return;
+      total += list.length;
+      if (q) box.appendChild(el("div", "glgrp", g.h));
+      else box.appendChild(el("div", "glgrp", g.h));
+      list.forEach(function (t) { box.appendChild(card(t)) });
     });
+    if (!total) box.appendChild(el("div", "card empty", "مفيش مصطلح بالاسم ده."));
   }
   function playAll() {
     var btn = $("#glplayall"); if (!btn) return;
     if (STOPALL) { STOPALL = false; btn.textContent = "اسمع كل الكلمات"; return }
     STOPALL = true; btn.textContent = "وقّف";
-    var list = TERMS.slice(), i = 0;
+    var list = flat(), i = 0;
     (function step() {
       if (!STOPALL || i >= list.length) { STOPALL = false; btn.textContent = "اسمع كل الكلمات"; return }
       var t = list[i++];
@@ -316,18 +367,18 @@
     var res = el("div"); res.id = "glres"; look.appendChild(res);
     host.appendChild(look);
 
-    var card = el("div", "card");
+    var c2 = el("div", "card");
     var h2 = el("div", "h2", "قاموس المصطلحات");
-    var s2 = el("small", null, "من درس التكاثر في النباتات الزهرية");
+    var s2 = el("small", null, "٦١ مصطلح من درس التكاثر في النباتات الزهرية");
     h2.appendChild(document.createTextNode(" ")); h2.appendChild(s2);
-    card.appendChild(h2);
+    c2.appendChild(h2);
     var inp = document.createElement("input"); inp.id = "glsearch"; inp.type = "search"; inp.placeholder = "دوّر في المصطلحات";
-    card.appendChild(inp);
+    c2.appendChild(inp);
     var r2 = el("div", "glbtnrow");
     var all = el("button", "btn wide sm", "اسمع كل الكلمات"); all.id = "glplayall"; all.type = "button";
-    r2.appendChild(all); card.appendChild(r2);
-    var nt = el("div", "note"); nt.id = "glnote"; card.appendChild(nt);
-    host.appendChild(card);
+    r2.appendChild(all); c2.appendChild(r2);
+    var nt = el("div", "note"); nt.id = "glnote"; c2.appendChild(nt);
+    host.appendChild(c2);
 
     var list = el("div"); list.id = "gllist"; host.appendChild(list);
 
