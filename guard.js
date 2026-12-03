@@ -70,6 +70,27 @@
     } catch (e) {}
   });
 
+  /* ٥) لو التطبيق كان ظاهر وبعدين فضى (خطأ وقع بعد الرسم) نطلّع كارت الإعادة */
+  function watchEmpty() {
+    var seen = false;
+    setInterval(function () {
+      try {
+        if (!blank()) { seen = true; return; }
+        if (seen) rescue("التطبيق كان مفتوح وبعدين حصلت مشكلة وقفل المحتوى. دوس «إعادة تحميل» وهيرجع زي ما كان.");
+      } catch (e) {}
+    }, 2000);
+  }
+  /* ٦) أي لينك فاضي أو # ميعملش تنقّل */
+  try {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      while (t && t !== document && t.tagName !== "A") t = t.parentNode;
+      if (!t || t === document) return;
+      var h = t.getAttribute("href");
+      if (h === null || h === "" || h === "#") { e.preventDefault(); }
+    }, true);
+  } catch (e) {}
+
   function boot() {
     fixButtons(document);
     try {
@@ -83,6 +104,7 @@
       }
     } catch (e) {}
     setTimeout(function () { if (blank()) rescue(); }, 3500);
+    watchEmpty();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
