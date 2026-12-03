@@ -317,7 +317,7 @@
     delImg.type = "button"; delImg.style.marginTop = "6px"; delImg.style.display = "none";
     var fileIn = document.createElement("input");
     fileIn.type = "file"; fileIn.accept = "image/*";
-    fileIn.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
+    fileIn.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0";
     var camIn = document.createElement("input");
     camIn.type = "file"; camIn.accept = "image/*"; camIn.setAttribute("capture", "environment");
     camIn.style.cssText = fileIn.style.cssText;
