@@ -16,7 +16,7 @@
   <div class="gcard" id="gsetup">
     <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
     <h2>أهلاً بيك في مجتهد</h2>
-    <p class="gs">اعمل حساب باسمك وإيميلك وكلمة السر. بعد كده الحساب بيستنى موافقة صاحب التطبيق، وأول ما يوافق التطبيق هيفتح على طول في أي جهاز.</p>
+    <p class="gs">اعمل حساب باسمك وإيميلك وكلمة السر، وهتدخل على طول. نفس الحساب بيفتح على أي جهاز.</p>
     <div class="err" id="e1"></div>
     <label class="lb">الاسم</label>
     <input id="gn" placeholder="اسمك">
@@ -28,12 +28,12 @@
     <button class="btn wide" id="gcreate">اعمل حساب</button>
     <div style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="gtosignin" type="button">عندي حساب، عاوز أدخل</button></div>
     <div id="gowner" style="display:none;text-align:center;margin-top:8px"><button class="btn ghost sm" id="gownerbtn" type="button">أنا صاحب التطبيق — دخول بكود الإدارة</button></div>
-    <div class="gfoot">إيميلك هو حسابك: نفس الإيميل على أي موبايل بيفتح نفس البيانات. مفيش كود تأكيد — الخطوة الوحيدة بعد التسجيل هي موافقة صاحب التطبيق. كلمة السر بتتشفر ومش بتتخزن عندنا.</div>
+    <div class="gfoot">إيميلك هو حسابك: نفس الإيميل على أي موبايل بيفتح نفس البيانات. مفيش كود تأكيد ولا انتظار موافقة — بتدخل على طول. كلمة السر بتتشفر ومش بتتخزن عندنا.</div>
   </div>
   <div class="gcard" id="gcode" style="display:none">
     <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
     <h2>تأكيد الإيميل</h2>
-    <p class="gs">لو وصلتك رسالة فيها كود على <b id="gcodemail" dir="ltr" style="display:inline-block"></b> اكتبه هنا. لو مفيش كود، يبقى حسابك خلص ومستني موافقة صاحب التطبيق بس — دوس «رجوع» وادخل بالإيميل وكلمة السر.</p>
+    <p class="gs">لو وصلتك رسالة فيها كود على <b id="gcodemail" dir="ltr" style="display:inline-block"></b> اكتبه هنا. لو مفيش كود، دوس «رجوع» وادخل بالإيميل وكلمة السر على طول.</p>
     <div class="err" id="e3"></div>
     <input id="gcodein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="الكود" style="text-align:center;letter-spacing:6px;font-size:18px">
     <div style="height:12px"></div>
@@ -41,7 +41,7 @@
     <div style="height:8px"></div>
     <button class="btn ghost wide sm" id="gcoderesend" type="button">ابعت الكود تاني</button>
     <button class="btn ghost wide sm" id="gcodeback" type="button">رجوع</button>
-    <div class="gfoot">الكود بيشتغل مرة واحدة. الحساب مش محتاج كود عشان يتفتح — محتاج موافقة صاحب التطبيق.</div>
+    <div class="gfoot">الكود بيشتغل مرة واحدة.</div>
   </div>
   <div class="gcard" id="gsignin" style="display:none">
     <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
@@ -426,7 +426,7 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
         <div class="card ownerbox" id="adminbox" style="margin-bottom:10px">
           <div class="h2">لوحة الإدارة <span class="obadge">للمالك فقط</span></div>
           <div id="admerr" class="mserr"></div>
-          <div class="h2" style="font-size:13.5px">في انتظار الموافقة <small id="admcount"></small></div>
+          <div class="h2" style="font-size:13.5px">الحسابات اللي دخلت <small id="admcount"></small></div>
           <div id="admpend"></div>
           <button class="btn ghost wide sm" id="admrefresh" type="button" style="margin:6px 0 10px">حدّث القايمة</button>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">لحذف ملخص: افتح تاب ملخصات وهتلاقي زرار حذف على كل ملخص.</div>
@@ -567,16 +567,16 @@ function sbGetDoc(id){return sbReq("/rest/v1/docs?id=eq."+encodeURIComponent(id)
 function sbPutDoc(id,data){return sbReq("/rest/v1/docs?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:id,data:data}])}).then(function(){return {id:id,data:data}})}
 function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(rows){return Array.isArray(rows)?rows:[]})}
 </script>
-<script>window.BUILD="20261203w";</script>
+<script>window.BUILD="20261203x";</script>
 <script src="app1.js?v=20261203t"></script>
-<script src="app2.js?v=20261203w"></script>
-<script src="app3.js?v=20261203w"></script>
+<script src="app2.js?v=20261203x"></script>
+<script src="app3.js?v=20261203x"></script>
 <script src="dict.js?v=20261203i"></script>
 <script src="feat.js?v=20261203i"></script>
 <script src="native.js?v=20261203i"></script>
 <script src="pdfs.js?v=20261203t"></script>
 <script src="glossary.js?v=20261203l"></script>
 <script src="qbank.js?v=20261203u"></script>
-<script src="guard.js?v=20261203w"></script>
+<script src="guard.js?v=20261203x"></script>
 </body>
 </html>
