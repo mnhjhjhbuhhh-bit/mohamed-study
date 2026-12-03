@@ -1182,6 +1182,19 @@ function authLogout(){
   }).then(function(){b.disabled=false});
  };
 
+ $$("#gsetup .pweye").forEach(function(b){
+  b.onclick=function(){
+   var inp=document.getElementById(b.getAttribute("data-for"));if(!inp)return;
+   var show=inp.type==="password";
+   inp.type=show?"text":"password";
+   b.setAttribute("aria-label",show?"إخفاء كلمة السر":"إظهار كلمة السر");
+   var on=b.querySelector(".ic-on"),off=b.querySelector(".ic-off");
+   if(on)on.style.display=show?"none":"";
+   if(off)off.style.display=show?"":"none";
+   try{inp.focus()}catch(e){}
+  };
+ });
+
  $("#gcodeok").onclick=function(){
   var c=$("#gcodein").value.replace(/[^0-9]/g,"");
   if(c.length<6)return gerr("#e3","اكتب الكود اللي في الإيميل");
