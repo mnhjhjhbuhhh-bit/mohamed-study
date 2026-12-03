@@ -397,7 +397,8 @@ function openExam(ex){
  (ex.qs||[]).forEach(function(q,qi){
   var c=elx("div","card");
   c.appendChild(elx("div","qmeta","سؤال "+(qi+1)+" / "+ex.qs.length));
-  c.appendChild(elx("div","qtext",String(q.q||""),1));
+  c.appendChild(elx("div","qtext",String(q.q||(q.img?"سؤال بصورة":"")),1));
+  if(window.qImgAttach)qImgAttach(c,q);
   var btns=[];
   (q.o||[]).forEach(function(o,oi){
    var b=elx("button","opt",String(o),1);
@@ -429,7 +430,8 @@ function showExResult(ex,r,run){
  (ex.qs||[]).forEach(function(q,qi){
   var c=elx("div","card");
   c.appendChild(elx("div","qmeta","سؤال "+(qi+1)+" / "+ex.qs.length));
-  c.appendChild(elx("div","qtext",String(q.q||""),1));
+  c.appendChild(elx("div","qtext",String(q.q||(q.img?"سؤال بصورة":"")),1));
+  if(window.qImgAttach)qImgAttach(c,q);
   var key=r.keys?r.keys[qi]:-1,ch=r.ans?r.ans[qi]:-1;
   (q.o||[]).forEach(function(o,oi){
    var b=elx("button","opt"+(oi===key?" ok":(oi===ch?" bad":"")),String(o),1);b.disabled=true;c.appendChild(b);
