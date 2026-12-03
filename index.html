@@ -27,8 +27,7 @@
     <div style="height:12px"></div>
     <button class="btn wide" id="gcreate">اعمل حساب</button>
     <div style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="gtosignin" type="button">عندي حساب، عاوز أدخل</button></div>
-    <div id="gowner" style="display:none;text-align:center;margin-top:8px"><button class="btn ghost sm" id="gownerbtn" type="button">أنا صاحب التطبيق — دخول بكود الإدارة</button></div>
-    <div class="gfoot">إيميلك هو حسابك: نفس الإيميل على أي موبايل بيفتح نفس البيانات. مفيش كود تأكيد ولا انتظار موافقة — بتدخل على طول. كلمة السر بتتشفر ومش بتتخزن عندنا.</div>
+        <div class="gfoot">إيميلك هو حسابك: نفس الإيميل على أي موبايل بيفتح نفس البيانات. مفيش كود تأكيد ولا انتظار موافقة — بتدخل على طول. كلمة السر بتتشفر ومش بتتخزن عندنا.</div>
   </div>
   <div class="gcard" id="gcode" style="display:none">
     <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
@@ -58,17 +57,7 @@
     <button class="btn ghost wide sm" id="gforgot" type="button">نسيت كلمة السر</button>
     <button class="btn ghost wide sm" id="gsigninback" type="button">رجوع</button>
   </div>
-  <div class="gcard" id="glock" style="display:none">
-    <div class="glogo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></svg></div>
-    <div class="lockname" id="glname"></div>
-    <p class="gs">اكتب كود الإدارة عشان تفتح</p>
-    <div class="err" id="e2"></div>
-    <input id="glp" type="password" inputmode="numeric" autocomplete="off" placeholder="كود الإدارة" style="text-align:center;letter-spacing:6px">
-    <div style="height:12px"></div>
-    <button class="btn wide" id="gopen">افتح</button>
-    <div id="gback" style="text-align:center;margin-top:10px"><button class="btn ghost sm" id="gbackbtn" type="button">رجوع</button></div>
-    <div class="gfoot">كود الإدارة بيخليك تدخل وضع المالك (الموافقات، الإعدادات، حذف أي حاجة) من أي جهاز.</div>
-  </div>
+
 </div>
 <header>
   <div class="hrow"><div class="hid"><img class="avatar" alt="محمد" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P
@@ -405,24 +394,13 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
       <label class="lb" style="margin-top:10px">الشكل</label>
       <div class="seg"><button class="dchip" id="th-light" type="button">نهار</button><button class="dchip" id="th-dark" type="button">ليل</button><button class="dchip" id="th-auto" type="button">تلقائي</button></div>
       <div style="height:12px"></div>
-      <button class="btn wide" id="mesetbtn" type="button">⚙ الإعدادات: الخروج وكود المالك</button>
+      <button class="btn wide" id="mesetbtn" type="button">⚙ الإعدادات والخروج</button>
       <div style="height:8px"></div>
-      <button class="btn wide" id="meownbtn" type="button">دخول المالك</button>
-      <div id="meownin" style="display:none;margin-top:2px">
-        <div class="note" style="margin-bottom:8px">إنت في وضع المالك دلوقتي ✓</div>
-        <button class="btn wide" id="meownout" type="button" style="background:#c0392b">اطلع من وضع المالك</button>
-      </div>
     </div>
-    <div class="card">
+    <div class="card ownerbox" id="owncard" style="display:none">
       <div class="h2">وضع المالك</div>
-      <div id="ologin">
-        <div id="oerr" class="mserr"></div>
-        <input id="opw" type="password" placeholder="اكتب كلمة سر المالك">
-        <div style="height:8px"></div>
-        <button class="btn wide sm" id="oopen">افتح وضع المالك</button>
-      </div>
-      <div id="oin" style="display:none">
-        <div class="note">إنت في وضع المالك. تقدر تضيف فيديوهات وتعمل امتحانات وتتحكم في الإعدادات.</div>
+      <div id="oin">
+        <div class="note">إنت داخل بحساب صاحب التطبيق. تقدر تضيف فيديوهات وتعمل امتحانات وتتحكم في الإعدادات.</div>
         <div class="card ownerbox" id="adminbox" style="margin-bottom:10px">
           <div class="h2">لوحة الإدارة <span class="obadge">للمالك فقط</span></div>
           <div id="admerr" class="mserr"></div>
@@ -430,11 +408,6 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
           <div id="admpend"></div>
           <button class="btn ghost wide sm" id="admrefresh" type="button" style="margin:6px 0 10px">حدّث القايمة</button>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">لحذف ملخص: افتح تاب ملخصات وهتلاقي زرار حذف على كل ملخص.</div>
-          <div class="h2" style="font-size:13.5px">تغيير الباسورد</div>
-          <input id="pinnew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="كود جديد (٤ أرقام على الأقل)" autocomplete="off">
-          <div style="height:6px"></div>
-          <button class="btn ghost wide sm" id="pinchg" type="button" style="margin-bottom:12px">تغيير الباسورد</button>
-          <button class="btn wide sm" id="admexit" type="button" style="background:#c0392b">خروج من وضع الإدارة</button>
         </div>
         <div class="card ownerbox" style="margin-bottom:10px">
           <div class="h2">تحكم المالك <span class="obadge">للمالك فقط</span></div>
@@ -446,7 +419,6 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
           <div style="font-size:11.5px;color:var(--muted);margin:4px 0 8px">الإعدادات دي بتتطبق على كل اللي معاهم التطبيق.</div>
           <button class="btn wide sm" id="cfgsave">احفظ الإعدادات للكل</button>
         </div>
-        <button class="btn ghost wide sm" id="oexit">اطلع من وضع المالك</button>
       </div>
     </div>
   </section>
@@ -510,29 +482,8 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
     <p class="gs">بياناتك بقت على سوبابيز بدل الخدمة القديمة اللي كان ليها حد ٥٠ طلب في اليوم.</p>
     <button class="btn ghost wide sm" id="setmig" type="button">ارفع بياناتي للسيرفر الجديد</button>
     <div class="err" id="setmigerr"></div>
-    <hr style="border:0;border-top:1px solid #dfe8e5;margin:16px 0">
-    <h2 style="font-size:14.5px">كود المالك</h2>
-    <p class="gs">لتغيير الكود لازم تكتب الكود الحالي الأول. الكود الجديد بيشتغل على كل الأجهزة.</p>
     <div class="err" id="seterr"></div>
-    <input id="setold" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="الكود الحالي" autocomplete="off" style="text-align:center">
-    <div style="height:8px"></div>
-    <input id="setnew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="كود جديد (٤ أرقام على الأقل)" autocomplete="off" style="text-align:center">
-    <div style="height:12px"></div>
-    <button class="btn wide" id="setsave" type="button">احفظ الكود الجديد</button>
-    <div style="height:8px"></div>
     <button class="btn ghost wide sm" id="setclose" type="button">إغلاق</button>
-  </div>
-</div>
-<div id="pinm" style="display:none">
-  <div class="gcard">
-    <h2>دخول الإدارة</h2>
-    <p class="gs">اكتب كود الإدارة</p>
-    <div class="err" id="pinerr"></div>
-    <input id="pinin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••" autocomplete="off" style="text-align:center;letter-spacing:8px;font-size:20px">
-    <div style="height:12px"></div>
-    <button class="btn wide" id="pinok" type="button">دخول</button>
-    <div style="height:8px"></div>
-    <button class="btn ghost wide sm" id="pinno" type="button">إلغاء</button>
   </div>
 </div>
 <button id="amarfab" type="button">اسأل عمار</button>
@@ -567,16 +518,16 @@ function sbGetDoc(id){return sbReq("/rest/v1/docs?id=eq."+encodeURIComponent(id)
 function sbPutDoc(id,data){return sbReq("/rest/v1/docs?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:id,data:data}])}).then(function(){return {id:id,data:data}})}
 function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(rows){return Array.isArray(rows)?rows:[]})}
 </script>
-<script>window.BUILD="20261203x";</script>
+<script>window.BUILD="20261203y";</script>
 <script src="app1.js?v=20261203t"></script>
-<script src="app2.js?v=20261203x"></script>
-<script src="app3.js?v=20261203x"></script>
+<script src="app2.js?v=20261203y"></script>
+<script src="app3.js?v=20261203y"></script>
 <script src="dict.js?v=20261203i"></script>
 <script src="feat.js?v=20261203i"></script>
 <script src="native.js?v=20261203i"></script>
 <script src="pdfs.js?v=20261203t"></script>
 <script src="glossary.js?v=20261203l"></script>
 <script src="qbank.js?v=20261203u"></script>
-<script src="guard.js?v=20261203x"></script>
+<script src="guard.js?v=20261203y"></script>
 </body>
 </html>
