@@ -441,8 +441,41 @@ function addQBlock(){
   var inp=document.createElement("input");inp.maxLength=150;inp.placeholder="الاختيار "+(i+1);
   row.appendChild(rd);row.appendChild(inp);wrap.appendChild(row);opts.push(inp);radios.push(rd);
  }
+ var img={data:"",id:""};
+ wrap.appendChild(elx("label","lb","صورة السؤال (اختياري)"));
+ var pv=elx("div","", "");pv.style.cssText="text-align:center;margin:6px 0";
+ var pim=document.createElement("img");
+ pim.style.cssText="max-width:100%;max-height:220px;border-radius:12px;border:1px solid #d7e5de;display:none;cursor:zoom-in;background:#fff";
+ pim.onclick=function(){if(pim.src&&window.qImgZoom)window.qImgZoom(pim.src)};
+ pv.appendChild(pim);wrap.appendChild(pv);
+ var picBtn=elx("button","btn ghost wide sm","اختار صورة من الموبايل");picBtn.type="button";picBtn.style.marginTop="8px";
+ var camBtn=elx("button","btn ghost wide sm","صوّر السؤال بالكاميرا");camBtn.type="button";camBtn.style.marginTop="6px";
+ var delImg=elx("button","btn ghost wide sm","شيل الصورة");delImg.type="button";delImg.style.marginTop="6px";delImg.style.display="none";
+ var imgNote=elx("div","mstat","");
+ var fileIn=document.createElement("input");fileIn.type="file";fileIn.accept="image/*";
+ fileIn.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0";
+ var camIn=document.createElement("input");camIn.type="file";camIn.accept="image/*";camIn.setAttribute("capture","environment");camIn.style.cssText=fileIn.style.cssText;
+ wrap.appendChild(picBtn);wrap.appendChild(camBtn);wrap.appendChild(delImg);wrap.appendChild(fileIn);wrap.appendChild(camIn);wrap.appendChild(imgNote);
+ var showImg=function(u){
+  if(!u){pim.style.display="none";pim.removeAttribute("src");delImg.style.display="none";picBtn.textContent="اختار صورة من الموبايل";return}
+  pim.src=u;pim.style.display="block";delImg.style.display="block";picBtn.textContent="استبدل الصورة";
+ };
+ var pick=function(inp){
+  inp.value="";
+  inp.onchange=function(){
+   var f=inp.files&&inp.files[0];if(!f)return;
+   imgNote.textContent="بنضغط الصورة...";
+   var job=window.qImgCompress?window.qImgCompress(f):Promise.reject(new Error("no"));
+   job.then(function(u){img.data=u;showImg(u);imgNote.textContent="الصورة جاهزة — هتتحفظ مع السؤال"})
+      .catch(function(){imgNote.textContent="مقدرتش أقرا الصورة دي. جرّب صورة تانية."});
+  };
+  try{inp.click()}catch(e){}
+ };
+ picBtn.onclick=function(){pick(fileIn)};
+ camBtn.onclick=function(){pick(camIn)};
+ delImg.onclick=function(){if(!confirm("تشيل صورة السؤال؟"))return;img.data="";img.id="";showImg(null);imgNote.textContent="الصورة اتشالت"};
  var rm=elx("button","btn ghost sm","احذف السؤال");rm.style.marginTop="6px";
- var blk={el:wrap,q:q,opts:opts,radios:radios};
+ var blk={el:wrap,q:q,opts:opts,radios:radios,img:img};
  rm.onclick=function(){QB=QB.filter(function(x){return x!==blk});wrap.remove()};
  wrap.appendChild(rm);QB.push(blk);$("#exqs").appendChild(wrap);
 }
@@ -456,7 +489,7 @@ $("#expub").onclick=function(){
  var qs=[];
  for(var i=0;i<QB.length;i++){
   var b=QB[i],qt=b.q.value.trim();
-  if(qt.length<2)return mkErr("#exerr","اكتب نص كل سؤال");
+  if(qt.length<2&&!(b.img&&b.img.data))return mkErr("#exerr","اكتب نص السؤال أو حط صورة له");
   var o=[],ci=-1,sel=-1;
   b.radios.forEach(function(r,k){if(r.checked)sel=k});
   if(sel<0)return mkErr("#exerr","اختار الإجابة الصح لكل سؤال");
@@ -466,12 +499,21 @@ $("#expub").onclick=function(){
    else if(k===sel)return mkErr("#exerr","الإجابة الصح لازم تبقى مكتوبة");
   }
   if(o.length<2)return mkErr("#exerr","كل سؤال محتاج اختيارين على الأقل");
-  qs.push({q:qt,o:o,ci:ci});
+  qs.push({q:qt,o:o,ci:ci,img:b.img});
  }
  $("#exerr").style.display="none";
  var id=String(Date.now());
  var btn=$("#expub");btn.disabled=true;
- Promise.all(qs.map(function(q,qi){return hAns(id,qi,q.ci).then(function(h){return {q:q.q,o:q.o,a:h}})})).then(function(fq){
+ var imgJobs=qs.map(function(q,qi){
+  if(q.img&&q.img.data&&!q.img.id)q.img.id="qe"+id+"-"+qi;
+  if(q.img&&q.img.data&&window.qImgSave)return window.qImgSave(q.img.id,q.img.data);
+  return Promise.resolve(true);
+ });
+ Promise.all(imgJobs).then(function(){
+  return Promise.all(qs.map(function(q,qi){
+   return hAns(id,qi,q.ci).then(function(h){return {q:q.q,o:q.o,a:h,img:(q.img&&q.img.id)||""}});
+  }));
+ }).then(function(fq){
   var u=S.js("ss5:user",null);
   var item={id:id,title:title,s:$("#exsubj").value,by:(u&&u.n)||"",d:new Date().toISOString(),qs:fq};
   return sUpdate("exams",function(d){var l=Array.isArray(d.items)?d.items:[];l.push(item);if(l.length>60)l=l.slice(l.length-60);return {items:l}});
