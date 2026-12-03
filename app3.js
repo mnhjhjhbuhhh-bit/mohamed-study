@@ -411,7 +411,7 @@ function openExam(ex){
   var un=0;for(var i=0;i<ex.qs.length;i++)if(ans[i]==null)un++;
   if(un&&!confirm("فيه أسئلة لسه مجاوبتهاش. تسلّم كده؟"))return;
   sb.disabled=true;
-  gradeExam(ex,ans).then(function(r){S.jset("ss5:exres:"+ex.id,r);run.innerHTML="";run.appendChild(exHead(ex));showExResult(ex,r,run);window.scrollTo({top:0});renderExList()}).catch(function(){sb.disabled=false;alert("حصلت مشكلة، جرّب تاني")});
+  gradeExam(ex,ans).then(function(r){S.jset("ss5:exres:"+ex.id,r);try{(ex.qs||[]).forEach(function(q,qi){var kk=r.keys?r.keys[qi]:-1;if(kk>=0&&r.ans[qi]!==kk)addMistake({q:q.q,o:q.o,a:kk,why:"من امتحان: "+String(ex.title||"")},r.ans[qi]>=0?q.o[r.ans[qi]]:"",ex.s||"")});if(window.ptsPublish)ptsPublish()}catch(e){}run.innerHTML="";run.appendChild(exHead(ex));showExResult(ex,r,run);window.scrollTo({top:0});renderExList()}).catch(function(){sb.disabled=false;alert("حصلت مشكلة، جرّب تاني")});
  };
  run.appendChild(sb);
 }
@@ -758,7 +758,7 @@ function udGet(){
 }
 function udPut(force){
  var s=udAuth();if(!s)return Promise.resolve(null);
- var body={srs:S.js("ss5:srs",{}),words:S.js("ss5:mywords",[]),n:((S.js("ss5:user",null)||{}).n||""),t:Date.now()};
+ var body={srs:S.js("ss5:srs",{}),words:S.js("ss5:mywords",[]),mist:S.js("ss5:mistakes",[]).slice(0,100),n:((S.js("ss5:user",null)||{}).n||""),t:Date.now()};
  var raw=JSON.stringify(body);if(!force&&raw.length===UD_LAST.length&&hash32(raw)===hash32(UD_LAST))return Promise.resolve(null);
  return netFetch(SB_URL+"/rest/v1/userdata?on_conflict=id",{method:"POST",
   headers:{"apikey":SB_KEY,"Authorization":"Bearer "+s.at,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},
@@ -772,6 +772,7 @@ function udMergeSrv(d){
   lw.concat(sw).forEach(function(w){var k=String((w&&w.w)||"").toLowerCase();if(!k||seen[k])return;seen[k]=1;out.push(w)});
   if(out.length!==lw.length)S.jset("ss5:mywords",out);
  }
+ if(Array.isArray(d.mist)&&d.mist.length){var lm=S.js("ss5:mistakes",[]),seenq={};lm.forEach(function(x){seenq[x.q]=1});var add=d.mist.filter(function(x){return x&&x.q&&!seenq[x.q]});if(add.length)S.jset("ss5:mistakes",lm.concat(add).slice(0,150))}
  var ls=S.js("ss5:srs",{}),ss=d.srs&&typeof d.srs==="object"?d.srs:{};
  var ln=Object.keys(ls).length,sn=Object.keys(ss).length;
  if(sn>ln)S.jset("ss5:srs",ss);
@@ -1101,7 +1102,7 @@ function closeGate(){
  try{accBackgroundCheck()}catch(e){}
 }
 /* ============ بصمة البناء ============ */
-var BUILD="20261203h";
+var BUILD="20261203i";
 (function(){
  /* لو الصفحة نفسها نسخة قديمة متخزنة في المتصفح، نجبرها تتنزّل من جديد بالبصمة الجديدة */
  try{
