@@ -157,7 +157,7 @@ function renderSummaries(){
  ALL.forEach(s=>{
   const el=document.createElement("div");el.className="sum";
   var dl="";
-  if(s.shared&&s.d){try{var dd=new Date(s.d);if(!isNaN(dd))dl=dd.toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){}}
+  if(s.d){try{var dd=new Date(s.d);if(!isNaN(dd))dl=dd.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})}catch(e){}}
   el.innerHTML='<div class="h"><span class="s" style="background:'+(SUBJ[s.s]||"#0f6b4f")+'">'+escH(s.s)+'</span>'+
    '<span class="t">'+(s.shared?escH(s.t):s.t)+'</span><span class="ar">⌄</span></div><div class="b">'+s.b+
    ((dl||s.by)?'<div style="font-size:11px;color:#9bb;margin-top:8px">'+(s.by?"من: "+escH(s.by)+(dl?" · ":""):"")+escH(dl)+'</div>':'')+
