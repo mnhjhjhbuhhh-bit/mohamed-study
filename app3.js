@@ -1275,7 +1275,20 @@ function authLogout(){
   cur.n=n;cur.em=em;S.jset("ss5:user",cur);
   authSignUp(em,pw,n).then(function(r){
    if(r.session)return afterAuth(r.session);
-   pendingEmail=em;$("#gcodemail").textContent=em;$("#gcodein").value="";show("code");go("#gcodein");
+   /* السيرفر رجّع من غير جلسة: بنجرّب ندخل على طول (لو تأكيد الإيميل مقفول، الجلسة هتتبعت هنا) */
+   return authLogin(em,pw).then(function(sess){return afterAuth(sess)}).catch(function(e){
+    var k2=authErrMsg(e);
+    pendingEmail=em;$("#gcodemail").textContent=em;$("#gcodein").value="";
+    if(k2==="unconfirmed"){
+     show("code");gerr("#e3","السيرفر طالب تأكيد الإيميل. لو وصلك كود اكتبه هنا، ولو مفيش كود يبقى حسابك مستني موافقة صاحب التطبيق.");
+     authResend(em).catch(function(){});
+    }else if(k2==="badpass"||k2==="already"){
+     $("#gsem").value=em;show("signin");
+     gerr("#e4","حسابك اتعمل بالفعل. اكتب كلمة السر وادخل، أو دوس نسيت كلمة السر.");
+    }else{
+     show("code");gerr("#e3","حسابك اتعمل ومستني موافقة صاحب التطبيق. لو وصلك كود تأكيد على الإيميل اكتبه هنا.");
+    }
+   });
   }).catch(function(e){
    var k=authErrMsg(e);
    if(k==="already"){
@@ -1310,7 +1323,7 @@ function authLogout(){
   authLogin(em,pw).then(function(sess){return afterAuth(sess)}).catch(function(e){
    var k=authErrMsg(e);
    if(k==="unconfirmed"){
-    pendingEmail=em;show("code");gerr("#e3","لازم تأكد الإيميل الأول. بعتنالك كود جديد.");
+    pendingEmail=em;show("code");gerr("#e3","الإيميل ده محتاج تأكيد. لو وصلك كود اكتبه هنا.");
     authResend(em).catch(function(){});
    }else if(k==="badpass")gerr("#e4","كلمة السر غلط. جرّب تاني أو دوس نسيت كلمة السر.");
    else gerr("#e4",k);
