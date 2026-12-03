@@ -134,7 +134,15 @@ function uploadPdf(file,itemId,by){
 }
 (function(){
  var inp=document.getElementById("sfpdf");if(!inp)return;
+ var hb=document.getElementById("sfpdfbtn"),hint=document.getElementById("sfpdfhint"),ht=0;
+ function hideHint(){if(hint){hint.style.display="none"}if(ht){clearTimeout(ht);ht=0}}
+ if(hb)hb.addEventListener("click",function(){
+  hideHint();
+  try{inp.click()}catch(e){}
+  ht=setTimeout(function(){if(!(inp.files&&inp.files.length)&&hint)hint.style.display="block"},2600);
+ });
  inp.addEventListener("change",function(){
+  hideHint();
   var f=inp.files&&inp.files[0],er=$("#sferr"),nm=document.getElementById("sfpdfname");
   if(!f){if(nm)nm.textContent="";return}
   if(f.size>PDF_CAP){er.textContent="الملف "+fSize(f.size)+" — الحد ٣ ميجا. اختار ملف أصغر.";er.style.display="block";inp.value="";if(nm)nm.textContent="";return}
@@ -236,8 +244,12 @@ $("#sumshare").onclick=()=>{
    $("#sftitle").value="";$("#sftext").value="";$("#sumform").style.display="none";
    try{$("#sfpdf").value="";var _pn=document.getElementById("sfpdfname");if(_pn)_pn.textContent=""}catch(e){}
    showToast("الملخص اتنشر وهيظهر للكل");
-  }).catch(function(){
-   fail(pf?"مقدرتش أرفع الملف، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.":"مقدرتش أنشر الملخص، اتأكد من النت وجرّب تاني. اللي كتبته لسه موجود.");
+  }).catch(function(e){
+   var st2=(e&&e.status)||0,kd=e&&e.kind;
+   if(st2===401||st2===403)fail("التطبيق مش مسجل دخول، والسيرفر بيرفض الحفظ من غير تسجيل. سجّل دخول من «حسابي» وجرّب تاني. اللي كتبته لسه موجود.");
+   else if(kd==="net")fail(pf?"النت قطع أثناء رفع الملف. جرّب تاني. اللي كتبته لسه موجود.":"النت قطع أثناء النشر. جرّب تاني. اللي كتبته لسه موجود.");
+   else if(st2===413||st2===400)fail("الملف كبير على السيرفر. جرّب ملف أصغر من ٣ ميجا. اللي كتبته لسه موجود.");
+   else fail((pf?"مقدرتش أرفع الملف":"مقدرتش أنشر الملخص")+" (كود "+arNum(st2||0)+"). جرّب تاني، ولو فضلت المشكلة ابعت الرسالة دي لمحمد. اللي كتبته لسه موجود.");
   }).then(function(){btn.disabled=false;btn.textContent="انشر الملخص"});
  };
 })();
