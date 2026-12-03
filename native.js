@@ -39,6 +39,7 @@
   var last = "";
   function push() {
     try {
+      if (window.__fxSync) { window.__fxSync(true); return; }
       var j = JSON.stringify(build());
       if (j === last) return;
       last = j;
@@ -59,6 +60,7 @@
   } catch (e) {}
 
   function hooked() {
+    try { localStorage.setItem("ss5:rem", "1"); } catch (e) {}
     try {
       if (typeof showToast === "function") showToast("تمام، هنبهك حتى لو التطبيق مقفول");
     } catch (e) {}
