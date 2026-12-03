@@ -85,9 +85,32 @@
       return b64ToBytes(r.data.d);
     });
   }
+  /* وضع الصور: صفحات محوّلة لصور — بيشتغل في أي متصفح وويب فيو من غير pdf.js */
+  function openPages(f, ov) {
+    ov.clear();
+    var wrap = ov.pages;
+    (f.pages || []).forEach(function (u, i) {
+      var img = document.createElement("img");
+      img.alt = "صفحة " + arNum(i + 1);
+      img.loading = i < 2 ? "eager" : "lazy";
+      img.decoding = "async";
+      img.style.cssText = "width:100%;display:block;margin:0 auto 12px;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(11,59,48,.15)";
+      img.onerror = function () { img.style.display = "none" };
+      img.src = u;
+      wrap.appendChild(img);
+    });
+    if (f.u) {
+      var dl = document.createElement("a");
+      dl.href = f.u; dl.setAttribute("download", f.n || "ملف.pdf"); dl.target = "_blank";
+      dl.textContent = "تنزيل ملف الـPDF";
+      dl.style.cssText = "display:block;text-align:center;margin:4px auto 16px;padding:12px;border-radius:12px;background:#0f6b4f;color:#fff;font-weight:800;font-size:13.5px;text-decoration:none";
+      wrap.appendChild(dl);
+    }
+  }
   function openPdf(f) {
-    if (!f || (!f.id && !f.u)) return;
+    if (!f || (!f.id && !f.u && !(f.pages && f.pages.length))) return;
     var ov = overlay(f.n || "ملف PDF");
+    if (f.pages && f.pages.length) { openPages(f, ov); return; }
     ov.status("بفتح الملف...");
     Promise.all([
       getBytes(f),
