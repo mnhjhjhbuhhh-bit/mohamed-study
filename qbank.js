@@ -269,6 +269,8 @@
       .then(function () { return true; })
       .catch(function (e) { st(msg(e)); return false; });
   }
+  window.qImgCompress = compress;
+  window.qImgSave = saveImg;
 
   function renderForm() {
     var g = DB.groups[VIEW.gi];
