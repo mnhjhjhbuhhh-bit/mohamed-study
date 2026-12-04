@@ -88,6 +88,17 @@ $("#mistakequiz").onclick=()=>{
 /* ============ قراءة الملخص بصوت ============ */
 var SPK={btn:null};
 function speakSum(btn,title,text){
+ var NT=window.MujtahidNative;
+ if(NT&&typeof NT.speakTts==="function"){
+  if(SPK.btn===btn){SPK.btn=null;btn.textContent="🔊 اسمع الملخص";try{NT.stopTts()}catch(e){}return}
+  var okT=false;try{okT=NT.hasTts()}catch(e){}
+  if(!okT){showToast("صوت القراءة العربي مش متنزّل على موبايلك. من إعدادات الموبايل > تحويل النص إلى كلام نزّل اللغة العربية");return}
+  if(SPK.btn){SPK.btn.textContent="🔊 اسمع الملخص"}
+  SPK.btn=btn;btn.textContent="⏹ وقّف القراءة";
+  window.__ttsDone=function(){if(SPK.btn===btn){SPK.btn=null;btn.textContent="🔊 اسمع الملخص"}};
+  try{NT.speakTts((title?title+". ":"")+text)}catch(e){SPK.btn=null;btn.textContent="🔊 اسمع الملخص"}
+  return;
+ }
  var ss=window.speechSynthesis;
  if(!ss||typeof SpeechSynthesisUtterance==="undefined"){showToast("الجهاز ده مش بيدعم القراءة الصوتية");return}
  if(SPK.btn===btn){
@@ -120,7 +131,7 @@ function speakSum(btn,title,text){
   ss.speak(u);
  })();
 }
-window.addEventListener("pagehide",function(){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}});
+window.addEventListener("pagehide",function(){try{window.MujtahidNative&&window.MujtahidNative.stopTts&&window.MujtahidNative.stopTts()}catch(e){}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}});
 
 /* ============ الملخصات والملاحظات ============ */
 const SUMD_ID="ff808181a2289a8e01a236f10f4a5547";
