@@ -909,7 +909,8 @@ function amarRender(rows){
  var box=$("#amarlist"),own=isOwner();
  if(!rows||!rows.length){box.innerHTML='<div class="amar-empty">'+(own?"مفيش أسئلة لسه":"لسه مسألتش أي سؤال")+'</div>';return}
  box.innerHTML='<div class="amar-h">'+(own?"كل الأسئلة":"أسئلتك")+'</div>'+rows.map(function(r){
-  return '<div class="amar-it"><div class="amar-q">'+(own&&r.asker_name?'<b>'+escH(r.asker_name)+':</b> ':'')+escH(r.question)+'</div>'+
+  var img=(r.image&&String(r.image).indexOf("data:image/")===0)?'<div style="margin-top:6px"><img src="'+r.image+'" loading="lazy" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid #d7e5de;cursor:zoom-in;display:block" data-amarimg></div>':"";
+  return '<div class="amar-it"><div class="amar-q">'+(own&&r.asker_name?'<b>'+escH(r.asker_name)+':</b> ':'')+escH(r.question)+'</div>'+img+
    (r.answer?'<div class="amar-a"><b>رد عمار:</b> '+escH(r.answer)+'</div>':'<div class="amar-w">مستني الرد</div>')+'</div>';
  }).join("");
 }
@@ -917,10 +918,35 @@ function amarLoad(){
  var s=udAuth(),box=$("#amarlist");
  if(!s){box.innerHTML="";amarMsg("سجّل دخول الأول عشان تبعت سؤال");return Promise.resolve()}
  box.innerHTML='<div class="amar-empty">بحمّل...</div>';
- return netFetch(SB_URL+AMAR_T+"?select=id,asker_name,question,answer,created_at&order=created_at.desc&limit=100",{noretry:true,headers:sbUserHdr()})
+ return netFetch(SB_URL+AMAR_T+"?select=id,asker_name,question,answer,image,created_at&order=created_at.desc&limit=100",{noretry:true,headers:sbUserHdr()})
   .then(function(r){amarRender(Array.isArray(r)?r:[])})
   .catch(function(e){box.innerHTML="";amarMsg(amarErrText(e))});
 }
+document.addEventListener("click",function(e){
+ var t=e.target&&e.target.closest?e.target.closest("[data-amarimg]"):null;
+ if(!t)return;
+ if(typeof qImgZoom==="function")qImgZoom(t.src);
+ else{try{window.open(t.src,"_blank")}catch(_){}}
+});
+var AMAR_IMG=null;
+function amarImgPrev(){
+ var p=$("#amarimgprev");
+ if(!AMAR_IMG){p.style.display="none";p.innerHTML="";return}
+ p.style.display="flex";p.style.alignItems="center";p.style.gap="8px";
+ p.innerHTML='<img src="'+AMAR_IMG+'" style="height:56px;width:56px;object-fit:cover;border-radius:10px;border:1px solid #d7e5de">'+
+  '<span style="flex:1;font-size:12.5px;color:#4b615a">الصورة هتتبعت مع السؤال</span>'+
+  '<button class="btn ghost sm" id="amarimgdel" type="button">امسح</button>';
+ $("#amarimgdel").onclick=function(){AMAR_IMG=null;$("#amarimg").value="";amarImgPrev()};
+}
+$("#amarimgbtn").onclick=function(){amarMsg("");$("#amarimg").click()};
+$("#amarimg").addEventListener("change",function(){
+ var f=this.files&&this.files[0];
+ if(!f){return}
+ if(!/^image\//.test(f.type||"")){amarMsg("اختار صورة");this.value="";return}
+ var done=function(u){AMAR_IMG=u;amarImgPrev();amarMsg("")};
+ if(window.qImgCompress){window.qImgCompress(f).then(done).catch(function(){amarMsg("مقدرتش أجهّز الصورة، جرّب صورة تانية")})}
+ else{var fr=new FileReader();fr.onload=function(){done(String(fr.result||""))};fr.onerror=function(){amarMsg("مقدرتش أقرا الصورة")};fr.readAsDataURL(f)}
+});
 $("#amarfab").onclick=function(){
  amarMsg("");
  var u=S.js("ss5:user",null);if(u&&u.n&&!$("#amarname").value)$("#amarname").value=u.n;
@@ -930,11 +956,23 @@ $("#amarclose").onclick=function(){$("#amarsheet").style.display="none"};
 $("#amarsend").onclick=function(){
  var q=$("#amarq").value.trim().slice(0,800),nm=$("#amarname").value.trim().slice(0,40),btn=$("#amarsend");
  if(!udAuth()){amarMsg("سجّل دخول الأول عشان تبعت سؤال");return}
- if(!q){amarMsg("اكتب سؤالك الأول");return}
+ if(!q&&!AMAR_IMG){amarMsg("اكتب سؤالك أو أرفق صورته");return}
  amarMsg("");btn.disabled=true;
- netFetch(SB_URL+AMAR_T,{method:"POST",noretry:true,headers:Object.assign(sbUserHdr(),{Prefer:"return=minimal"}),body:JSON.stringify({asker_name:nm||null,question:q})})
-  .then(function(){btn.disabled=false;$("#amarq").value="";showToast("سؤالك اتبعت، عمار هيرد عليك هنا");return amarLoad()})
-  .catch(function(e){btn.disabled=false;amarMsg(amarErrText(e))});
+ var body={asker_name:nm||null,question:q||"سؤال بصورة"};
+ if(AMAR_IMG)body.image=AMAR_IMG;
+ var post=function(b){return netFetch(SB_URL+AMAR_T,{method:"POST",noretry:true,headers:Object.assign(sbUserHdr(),{Prefer:"return=minimal"}),body:JSON.stringify(b)})};
+ var done=function(msg){
+  btn.disabled=false;$("#amarq").value="";AMAR_IMG=null;$("#amarimg").value="";amarImgPrev();
+  showToast(msg);return amarLoad();
+ };
+ post(body).then(function(){done("سؤالك اتبعت، عمار هيرد عليك هنا")})
+  .catch(function(e){
+   if(body.image){
+    var b2={asker_name:body.asker_name,question:body.question};
+    post(b2).then(function(){done("السؤال اتبعت، بس الصورة متبعتتش")})
+     .catch(function(e2){btn.disabled=false;amarMsg(amarErrText(e2))});
+   }else{btn.disabled=false;amarMsg(amarErrText(e))}
+  });
 };
 
 /* ============ قفل التطبيق ============ */
