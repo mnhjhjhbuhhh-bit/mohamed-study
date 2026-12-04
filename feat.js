@@ -52,6 +52,8 @@ function buildReminders(){
    out.push({id:id,title:"مادة "+s.s+" بعد "+arn(lead)+" دقيقة",body:"الحصة من "+s.f+" لحد "+s.t+". يلا نذاكر",atEpochMs:t.getTime()});
   });
  }
+ /* إنذار نهاية المؤقت: بيتحط من app1.js لما المؤقت يشتغل */
+ try{var tr=window.__timerRem;if(tr&&tr.atEpochMs>now)out.push(tr)}catch(e){}
  return out;
 }
 var LAST_SYNC="";

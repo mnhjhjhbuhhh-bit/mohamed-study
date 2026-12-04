@@ -333,6 +333,24 @@ function logDay(ticks,min){
  S.jset(k,cur);
 }
 let TM={mode:25,brk:false,total:25*60,left:25*60,run:false,iv:null,last:0};
+/* تنبيه نهاية المؤقت وهو خارج التطبيق:
+   في الأندرويد (APK) بينزل كإنذار نظام عن طريق جسر native.js.
+   في المتصفح بيتعرض من الـservice worker لأن new Notification ممنوعة والصفحة في الخلفية. */
+function timerRemSync(){
+ try{
+  window.__timerRem=(TM.run&&!TM.brk)?{id:"timer-end",title:"خلصت جلسة المذاكرة ⏰",body:"خد استراحة ٥ دقايق وبعدها نكمّل",atEpochMs:Date.now()+TM.left*1000}:null;
+  if(window.MujtahidSyncReminders)window.MujtahidSyncReminders();
+ }catch(e){}
+}
+function notifyEnd(title,body){
+ try{
+  if(document.hidden&&"serviceWorker" in navigator&&window.Notification&&Notification.permission==="granted"){
+   navigator.serviceWorker.ready.then(function(r){r.showNotification(title,{body:body,dir:"rtl",tag:"mujtahid-timer"})}).catch(function(){});
+   return;
+  }
+ }catch(e){}
+ if(window.Notification&&Notification.permission==="granted"){try{new Notification(title,{body:body})}catch(e){}}
+}
 function renderTimer(){
  $("#ttime").textContent=ar(pad2(Math.floor(TM.left/60)))+":"+ar(pad2(TM.left%60));
  $("#tlabel").textContent=TM.run?"شغال":"جاهز";
@@ -361,32 +379,63 @@ function setCustom(){
  return true;
 }
 function stopTimer(){if(TM.iv){clearInterval(TM.iv);TM.iv=null}TM.run=false}
+function tickStep(){
+ var nw=Date.now(),dl=Math.max(1,Math.round((nw-TM.last)/1000));TM.last=nw;TM.left-=dl;
+ if(TM.left<=0){
+  stopTimer();$("#tstart").textContent="ابدأ";
+  S.del("ss5:tmstate");timerRemSync();
+  if(!TM.brk){
+   const k="ss5:sess:"+dayKey(new Date());S.set(k,String((+S.get(k)||0)+1));
+   logDay(0,TM.total/60);
+   showToast("خلصت "+ar(TM.total/60)+" دقيقة تركيز! خد استراحة ٥ دقايق");
+   notifyEnd("خلصت جلسة المذاكرة ⏰","خد استراحة ٥ دقايق وبعدها نكمّل");
+  }else{showToast("خلصت الاستراحة، يلا نرجع نذاكر")}
+  buzz();
+  TM.left=TM.total;renderStudy();
+ }
+ renderTimer();
+}
+function runTick(){TM.iv=setInterval(tickStep,1000)}
 $("#tstart").onclick=()=>{
  if(!TM.run&&String($("#tmin").value)!==String(TM.mode)){if(!setCustom())return}
- if(TM.run){stopTimer();$("#tstart").textContent="كمّل";renderTimer();return}
+ if(TM.run){stopTimer();$("#tstart").textContent="كمّل";S.del("ss5:tmstate");timerRemSync();renderTimer();return}
  TM.run=true;$("#tstart").textContent="وقف";TM.last=Date.now();
- TM.iv=setInterval(()=>{
-  var nw=Date.now(),dl=Math.max(1,Math.round((nw-TM.last)/1000));TM.last=nw;TM.left-=dl;
-  if(TM.left<=0){
-   stopTimer();$("#tstart").textContent="ابدأ";
-   if(!TM.brk){
-    const k="ss5:sess:"+dayKey(new Date());S.set(k,String((+S.get(k)||0)+1));
-    logDay(0,TM.total/60);
-    showToast("خلصت "+ar(TM.total/60)+" دقيقة تركيز! خد استراحة ٥ دقايق");
-    if(window.Notification&&Notification.permission==="granted"){try{new Notification("خلصت الجلسة",{body:"خد استراحة ٥ دقايق وبعدها نكمّل"})}catch(e){}}
-   }else{showToast("خلصت الاستراحة، يلا نرجع نذاكر")}
-   buzz();
-   TM.left=TM.total;renderStudy();
-  }
-  renderTimer();
- },1000);
+ S.jset("ss5:tmstate",{endAt:Date.now()+TM.left*1000,total:TM.total,brk:TM.brk,mode:TM.mode});
+ timerRemSync();
+ runTick();
  renderTimer();
 };
-$("#treset").onclick=()=>{stopTimer();TM.left=TM.total;$("#tstart").textContent="ابدأ";renderTimer()};
+$("#treset").onclick=()=>{stopTimer();TM.left=TM.total;$("#tstart").textContent="ابدأ";S.del("ss5:tmstate");timerRemSync();renderTimer()};
+
 $$("[data-mode]").forEach(b=>b.onclick=()=>{$("#terr").style.display="none";setMode(+b.dataset.mode,b.dataset.mode==="5")});
 $("#tset").onclick=setCustom;
 $("#tmin").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();setCustom()}});
 (function(){var m=+S.get("ss5:tmin");if(m>=1&&m<=240&&Math.floor(m)===m)setMode(m,false);else $("#tmin").value=25})();
+/* لو قفل التطبيق والمؤقت شغال: بيكمّل من مكانه، ولو خلص وهو مقفول بتتسجل الجلسة */
+(function(){
+ try{
+  var st=S.js("ss5:tmstate",null);
+  if(!st||!st.endAt)return;
+  var left=Math.round((st.endAt-Date.now())/1000);
+  S.del("ss5:tmstate");
+  if(left<=0){
+   if(!st.brk){
+    const k="ss5:sess:"+dayKey(new Date());S.set(k,String((+S.get(k)||0)+1));
+    logDay(0,(st.total||1500)/60);
+    showToast("خلصت جلسة المذاكرة اللي بدأتها 👏");
+   }
+   return;
+  }
+  TM.mode=st.mode||25;TM.brk=!!st.brk;TM.total=st.total||TM.mode*60;TM.left=left;
+  TM.run=true;TM.last=Date.now();
+  $("#tstart").textContent="وقف";
+  $$("[data-mode]").forEach(b=>b.classList.toggle("on",+b.dataset.mode===TM.mode&&(b.dataset.mode==="5")===TM.brk));
+  $("#tmin").value=TM.mode;
+  $("#tlabel").textContent=TM.brk?"استراحة":"تركيز";
+  timerRemSync();
+  runTick();
+ }catch(e){}
+})();
 
 function renderGoal(){
  const d=SCHED.find(x=>x.key===TODAY)||SCHED[0];
