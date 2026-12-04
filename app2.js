@@ -366,6 +366,8 @@ function setTab(t){
  $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
  $$("main section").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));
  window.scrollTo({top:0,behavior:"smooth"});
+ if(t==="study"&&typeof renderStudy==="function")renderStudy();
+ if(t==="vocab"&&typeof renderVocab==="function")renderVocab();
 }
 $$("nav button").forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);if(b.dataset.tab==="notes")loadSharedSums()});
 
