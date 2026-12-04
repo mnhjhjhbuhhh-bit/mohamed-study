@@ -982,12 +982,10 @@ $("#amarsend").onclick=function(){
 /* ---- لوحة الإدارة: أسئلة الناس ---- */
 (function(){
  var b=$("#admqbtn");if(!b)return;
- var on=false;
- b.onclick=function(){
-  var d=$("#admq");on=!on;d.style.display=on?"block":"none";
-  b.textContent=on?"📨 اقفل أسئلة الناس":"📨 أسئلة الناس";
-  if(on)admqLoad();
- };
+ var d=$("#admq");
+ var closeQ=function(){d.style.display="none";document.body.style.overflow=""};
+ b.onclick=function(){d.style.display="block";document.body.style.overflow="hidden";d.scrollTop=0;admqLoad()};
+ $("#admqclose").onclick=closeQ;
 })();
 function admqLoad(){
  var l=$("#admqlist");
@@ -1003,7 +1001,6 @@ function admqLoad(){
   }).join("");
  }).catch(function(e){l.innerHTML="";admErr(amarErrText(e))});
 }
-var mlb=$("#melogout");if(mlb)mlb.onclick=function(){$("#mesetbtn").click()};
 
 /* ============ قفل التطبيق ============ */
 function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
