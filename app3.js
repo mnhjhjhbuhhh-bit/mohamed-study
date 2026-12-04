@@ -1116,7 +1116,7 @@ function sessValid(){
  if(!r||!r.at)return Promise.resolve(null);
  if(r.exp&&r.exp-120000>Date.now())return Promise.resolve(r);
  if(!r.rt)return Promise.resolve(null);
- return authCall("/token?grant_type=refresh_token",{body:{refresh_token:r.rt}}).then(sessSave).catch(function(){sessClear();return null});
+ return authCall("/token?grant_type=refresh_token",{body:{refresh_token:r.rt}}).then(sessSave).catch(function(e){if(e&&(e.kind==="net"||e.kind==="timeout"||e.kind==="server"||e.kind==="busy"))return r; /* مفيش نت: نفضل داخلين */ sessClear();return null});
 }
 function normEmail(v){return String(v||"").trim().toLowerCase()}
 function authErrMsg(e){
