@@ -332,7 +332,7 @@ function logDay(ticks,min){
  cur.t+=ticks||0;cur.m+=min||0;
  S.jset(k,cur);
 }
-let TM={mode:25,brk:false,total:25*60,left:25*60,run:false,iv:null};
+let TM={mode:25,brk:false,total:25*60,left:25*60,run:false,iv:null,last:0};
 function renderTimer(){
  $("#ttime").textContent=ar(pad2(Math.floor(TM.left/60)))+":"+ar(pad2(TM.left%60));
  $("#tlabel").textContent=TM.run?"شغال":"جاهز";
@@ -364,9 +364,9 @@ function stopTimer(){if(TM.iv){clearInterval(TM.iv);TM.iv=null}TM.run=false}
 $("#tstart").onclick=()=>{
  if(!TM.run&&String($("#tmin").value)!==String(TM.mode)){if(!setCustom())return}
  if(TM.run){stopTimer();$("#tstart").textContent="كمّل";renderTimer();return}
- TM.run=true;$("#tstart").textContent="وقف";
+ TM.run=true;$("#tstart").textContent="وقف";TM.last=Date.now();
  TM.iv=setInterval(()=>{
-  TM.left--;
+  var nw=Date.now(),dl=Math.max(1,Math.round((nw-TM.last)/1000));TM.last=nw;TM.left-=dl;
   if(TM.left<=0){
    stopTimer();$("#tstart").textContent="ابدأ";
    if(!TM.brk){
