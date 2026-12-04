@@ -908,7 +908,7 @@ function amarErrText(e){
 function amarRender(rows){
  var box=$("#amarlist"),own=isOwner();
  if(!rows||!rows.length){box.innerHTML='<div class="amar-empty">'+(own?"مفيش أسئلة لسه":"لسه مسألتش أي سؤال")+'</div>';return}
- box.innerHTML='<div class="amar-h">'+(own?"كل الأسئلة":"أسئلتك")+'</div>'+rows.map(function(r){
+ box.innerHTML='<div class="amar-h">أسئلتك</div>'+rows.map(function(r){
   var img=(r.image&&String(r.image).indexOf("data:image/")===0)?'<div style="margin-top:6px"><img src="'+r.image+'" loading="lazy" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid #d7e5de;cursor:zoom-in;display:block" data-amarimg></div>':"";
   return '<div class="amar-it"><div class="amar-q">'+(own&&r.asker_name?'<b>'+escH(r.asker_name)+':</b> ':'')+escH(r.question)+'</div>'+img+
    (r.answer?'<div class="amar-a"><b>رد عمار:</b> '+escH(r.answer)+'</div>':'<div class="amar-w">مستني الرد</div>')+'</div>';
@@ -919,7 +919,11 @@ function amarLoad(){
  if(!s){box.innerHTML="";amarMsg("سجّل دخول الأول عشان تبعت سؤال");return Promise.resolve()}
  box.innerHTML='<div class="amar-empty">بحمّل...</div>';
  return netFetch(SB_URL+AMAR_T+"?select=id,asker_name,question,answer,image,created_at&order=created_at.desc&limit=100",{noretry:true,headers:sbUserHdr()})
-  .then(function(r){amarRender(Array.isArray(r)?r:[])})
+  .then(function(r){
+   var rows=Array.isArray(r)?r:[];
+   if(isOwner()){var u=S.js("ss5:user",null);if(u&&u.n)rows=rows.filter(function(x){return x.asker_name===u.n})}
+   amarRender(rows);
+  })
   .catch(function(e){box.innerHTML="";amarMsg(amarErrText(e))});
 }
 document.addEventListener("click",function(e){
@@ -974,6 +978,32 @@ $("#amarsend").onclick=function(){
    }else{btn.disabled=false;amarMsg(amarErrText(e))}
   });
 };
+
+/* ---- لوحة الإدارة: أسئلة الناس ---- */
+(function(){
+ var b=$("#admqbtn");if(!b)return;
+ var on=false;
+ b.onclick=function(){
+  var d=$("#admq");on=!on;d.style.display=on?"block":"none";
+  b.textContent=on?"📨 اقفل أسئلة الناس":"📨 أسئلة الناس";
+  if(on)admqLoad();
+ };
+})();
+function admqLoad(){
+ var l=$("#admqlist");
+ l.innerHTML='<div class="amar-empty">بحمّل...</div>';
+ netFetch(SB_URL+AMAR_T+"?select=id,asker_name,question,answer,image,created_at&order=created_at.desc&limit=100",{noretry:true,headers:sbUserHdr()})
+ .then(function(r){
+  var rows=Array.isArray(r)?r:[];
+  if(!rows.length){l.innerHTML='<div class="amar-empty">مفيش أسئلة لسه</div>';return}
+  l.innerHTML=rows.map(function(r){
+   var img=(r.image&&String(r.image).indexOf("data:image/")===0)?'<div style="margin-top:6px"><img src="'+r.image+'" loading="lazy" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid #d7e5de;cursor:zoom-in;display:block" data-amarimg></div>':"";
+   return '<div class="amar-it"><div class="amar-q"><b>'+escH(r.asker_name||"زائر")+':</b> '+escH(r.question)+'</div>'+img+
+    (r.answer?'<div class="amar-a"><b>رد عمار:</b> '+escH(r.answer)+'</div>':'<div class="amar-w">مستني الرد</div>')+'</div>';
+  }).join("");
+ }).catch(function(e){l.innerHTML="";admErr(amarErrText(e))});
+}
+var mlb=$("#melogout");if(mlb)mlb.onclick=function(){$("#mesetbtn").click()};
 
 /* ============ قفل التطبيق ============ */
 function hash32(str){var x=5381;for(var i=0;i<str.length;i++)x=(x*33+str.charCodeAt(i))|0;return String(x)}
