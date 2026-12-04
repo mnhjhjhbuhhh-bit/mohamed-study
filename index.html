@@ -171,6 +171,10 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
   </section>
 
   <section id="s-study">
+    <div class="card" style="text-align:center;padding-top:13px;padding-bottom:13px">
+      <div id="streakbig" style="font-size:23px;font-weight:900"></div>
+      <div id="streakmsg" style="font-size:13px;color:#4b615a;margin-top:2px"></div>
+    </div>
     <div class="card timer">
       <div class="h2">مؤقت المذاكرة <small id="sesscount"></small></div>
       <div class="days" style="padding-bottom:4px">
@@ -234,8 +238,10 @@ zoQSTDJ2f//Z"><h1>مجتهد</h1></div><span class="sub">تالتة ثانوي</
   <section id="s-vocab">
     <div class="card">
       <div class="h2">كروت المراجعة <small id="duecount"></small></div>
-      <div style="font-size:13px;color:#4b615a;margin-bottom:10px">كل كلمة بتفضل ترجعلك كل فترة لحد ما تثبت في دماغك.</div>
+      <div style="font-size:13px;color:#4b615a;margin-bottom:10px">كل كلمة بتفضل ترجعلك كل فترة لحد ما تثبت في دماغك. اللي تغلط فيها بترجع في نفس الجلسة.</div>
+      <div id="srsover"></div>
       <button class="btn wide" id="fcstart">ابدأ المراجعة</button>
+      <button class="btn ghost wide sm" id="fchard" style="display:none;margin-top:8px"></button>
     </div>
     <div id="fcarea"></div>
     <div class="card" style="margin-top:2px">
@@ -542,8 +548,8 @@ function sbPutDoc(id,data){return sbReq("/rest/v1/docs?on_conflict=id",{method:"
 function sbAllDocs(){return sbReq("/rest/v1/docs?select=id,data").then(function(rows){return Array.isArray(rows)?rows:[]})}
 </script>
 <script>window.BUILD="20261204b";</script>
-<script src="app1.js?v=20261204d"></script>
-<script src="app2.js?v=20261204b"></script>
+<script src="app1.js?v=20261204e"></script>
+<script src="app2.js?v=20261204e"></script>
 <script src="app3.js?v=20261204d"></script>
 <script src="dict.js?v=20261203i"></script>
 <script src="feat.js?v=20261203i"></script>

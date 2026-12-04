@@ -403,13 +403,31 @@ function streak(){
  let n=0;const d=new Date();d.setHours(0,0,0,0);
  for(let i=0;i<90;i++){
   const k="ss5:d:"+dayKey(d);const v=S.js(k,{t:0,m:0});
-  if(v.t>0||v.m>0){n++;d.setDate(d.getDate()-1)}
+  if(v.t>0||v.m>0||v.a){n++;d.setDate(d.getDate()-1)}
   else if(i===0){d.setDate(d.getDate()-1)}else break;
  }
  return n;
 }
+const STK_MILE=[3,7,14,21,30,50,100];
+function markStudy(){
+ const k="ss5:d:"+dayKey(new Date());const v=S.js(k,{t:0,m:0});
+ if(!v.a){v.a=1;S.jset(k,v)}
+ const n=streak();
+ if(STK_MILE.indexOf(n)>=0&&S.get("ss5:stkcel")!==k+":"+n){
+  S.set("ss5:stkcel",k+":"+n);
+  showToast("🔥 "+ar(n)+(n<=10?" أيام":" يوم")+" ورا بعض! متكسرهاش");
+ }
+}
 function renderStats(){
- $("#stStreak").textContent=ar(streak());
+ const _stk=streak();
+ $("#stStreak").textContent=ar(_stk);
+ const _sb=$("#streakbig"),_sm=$("#streakmsg");
+ if(_sb){
+  _sb.textContent=_stk===0?"🔥 0":_stk===1?"🔥 يوم واحد":_stk===2?"🔥 يومين ورا بعض":_stk<=10?"🔥 "+ar(_stk)+" أيام ورا بعض":"🔥 "+ar(_stk)+" يوم ورا بعض";
+  _sm.textContent=_stk===0?"ابدأ سلسلتك النهاردة: جلسة مذاكرة أو مراجعة كروت وتحسبلك":
+   _stk===1?"أول يوم! ذاكر بكرة كمان وتبقى سلسلة":
+   _stk<7?"شكلك جامد، متكسرهاش":"أسطورة! ماشي "+ar(_stk)+" يوم من غير ما توقف";
+ }
  $("#stDone").textContent=ar(tickCount())+"/"+ar(slotTotal());
  let m=0;const d=new Date();d.setHours(0,0,0,0);
  const days=[];
@@ -471,8 +489,32 @@ function renderVocab(){
   el.onclick=()=>el.classList.toggle("open");
   box.appendChild(el);
  });
+ renderSrsOver();
 }
-let vg=0,FC={list:[],i:0};
+function renderSrsOver(){
+ const el=$("#srsover");if(!el)return;
+ const st=srs();
+ let master=0,learning=0,hard=0;
+ VOCAB.forEach(w=>{const x=st[w.w];if(!x)return;
+  if(x.box>=4)master++;
+  else if(x.box<=1&&(x.fails||0)>0)hard++;
+  else learning++});
+ const tot=VOCAB.length||1;
+ const pct=Math.round(master/tot*100);
+ el.innerHTML='<div style="display:flex;justify-content:space-between;font-size:12px;color:#4b615a;margin-bottom:4px"><span>متقن '+ar(master)+' من '+ar(VOCAB.length)+' كلمة</span><span>'+ar(pct)+'%</span></div>'+
+  '<div style="height:8px;background:#e7efe9;border-radius:99px;overflow:hidden;margin-bottom:9px"><div style="height:100%;width:'+pct+'%;background:#0f6b4f;border-radius:99px"></div></div>';
+ const hb=$("#fchard");
+ if(hard>0){
+  hb.style.display="block";
+  hb.textContent="راجع الكلمات اللي بتتعبك ("+ar(hard)+")";
+  hb.onclick=()=>{
+   const st2=srs();
+   const list=VOCAB.filter(w=>{const x=st2[w.w];return x&&x.box<=1&&(x.fails||0)>0});
+   startFC(shuffle(list).slice(0,10));
+  };
+ }else hb.style.display="none";
+}
+let vg=0,FC={list:[],i:0,rq:{}};
 function buildQueue(){
  const st=srs();const today=dayKey(new Date());
  let q=VOCAB.filter(w=>{const x=st[w.w];return !x||x.due<=today});
@@ -481,14 +523,15 @@ function buildQueue(){
  }
  return shuffle(q).slice(0,10);
 }
-function startFC(){
- FC={list:buildQueue(),i:0};
+function startFC(list){
+ FC={list:Array.isArray(list)?list:buildQueue(),i:0,rq:{}};
  $("#fcarea").scrollIntoView({behavior:"smooth",block:"center"});
  drawFC();
 }
 function drawFC(){
  const box=$("#fcarea");
  if(!FC.list.length||FC.i>=FC.list.length){
+  if(FC.i>0)markStudy();
   box.innerHTML='<div class="card empty">خلصت الكروت! ارجع بكرة وهتلاقي مراجعة جديدة</div>';
   renderVocab();return;
  }
@@ -507,13 +550,21 @@ function drawFC(){
 }
 function grade(g){
  const w=FC.list[FC.i];const st=srs();
- const cur=st[w.w]||{box:0,due:""};
+ const cur=st[w.w]||{box:0,due:"",fails:0,wins:0};
  let box=cur.box;
  if(g===0)box=0; else if(g===1)box=Math.max(0,box); else box=Math.min(6,box+1);
  const d=new Date();d.setDate(d.getDate()+BOX_DAYS[box]);
- st[w.w]={box:box,due:dayKey(d)};
+ cur.box=box;cur.due=dayKey(d);
+ if(g===0)cur.fails=(cur.fails||0)+1;
+ if(g===2)cur.wins=(cur.wins||0)+1;
+ st[w.w]=cur;
  S.jset("ss5:srs",st);
  if(g===2){showToast();buzz()}
- FC.i++;drawFC();
+ FC.i++;
+ FC.rq=FC.rq||{};
+ const rq=FC.rq[w.w]||0;
+ if(g===0&&rq<2){FC.rq[w.w]=rq+1;FC.list.splice(Math.min(FC.list.length,FC.i+3),0,w)}
+ else if(g===1&&rq<1){FC.rq[w.w]=rq+1;FC.list.push(w)}
+ drawFC();
 }
 $("#fcstart").onclick=startFC;

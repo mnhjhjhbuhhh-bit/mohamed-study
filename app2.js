@@ -17,6 +17,7 @@ function drawQ(){
    '<button class="btn ghost wide" id="qback">رجوع</button></div>';
   $("#qagain").onclick=()=>{const src=Q.src;startQuiz(Q.title,src)};
   $("#qback").onclick=()=>{$("#qrun").style.display="none";$("#qhome").style.display="block";Q=null;renderMistakes()};
+  if(typeof markStudy==="function")markStudy();
   if(pct>=60)showToast();
   return;
  }
@@ -83,6 +84,43 @@ $("#mistakequiz").onclick=()=>{
  if(!m.length){alert("دفتر الأخطاء فاضي. حلو!");return}
  startQuiz("أخطائي",m);
 };
+
+/* ============ قراءة الملخص بصوت ============ */
+var SPK={btn:null};
+function speakSum(btn,title,text){
+ var ss=window.speechSynthesis;
+ if(!ss||typeof SpeechSynthesisUtterance==="undefined"){showToast("الجهاز ده مش بيدعم القراءة الصوتية");return}
+ if(SPK.btn===btn){
+  SPK.btn=null;btn.textContent="🔊 اسمع الملخص";ss.cancel();return;
+ }
+ if(SPK.btn){var ob=SPK.btn;SPK.btn=null;ob.textContent="🔊 اسمع الملخص"}
+ ss.cancel();
+ var full=(title?title+". ":"")+text;
+ var chunks=[],rest=full;
+ while(rest.length>180){
+  var cut=rest.slice(0,180);
+  var p=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("، "),cut.lastIndexOf("! "),cut.lastIndexOf("؟ "),cut.lastIndexOf("? "));
+  if(p<60)p=Math.min(180,rest.length)-1;
+  chunks.push(rest.slice(0,p+1));rest=rest.slice(p+1).trim();
+ }
+ if(rest)chunks.push(rest);
+ var vs=[];try{vs=ss.getVoices()||[]}catch(e){}
+ var av=null;
+ for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf("ar")===0){av=vs[i];break}}
+ SPK.btn=btn;
+ btn.textContent="⏹ وقّف القراءة";
+ var idx=0;
+ (function nx(){
+  if(SPK.btn!==btn)return;
+  if(idx>=chunks.length){SPK.btn=null;btn.textContent="🔊 اسمع الملخص";return}
+  var u=new SpeechSynthesisUtterance(chunks[idx++]);
+  u.lang="ar-EG";u.rate=0.95;if(av)u.voice=av;
+  u.onend=nx;
+  u.onerror=function(){if(SPK.btn===btn){SPK.btn=null;btn.textContent="🔊 اسمع الملخص"}};
+  ss.speak(u);
+ })();
+}
+window.addEventListener("pagehide",function(){try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}});
 
 /* ============ الملخصات والملاحظات ============ */
 const SUMD_ID="ff808181a2289a8e01a236f10f4a5547";
@@ -172,6 +210,16 @@ function renderSummaries(){
    fb.textContent="افتح الـ PDF · "+fName(s.f.n)+" · "+fSize(s.f.z);
    fb.onclick=function(ev){ev.stopPropagation();if(typeof openPdf==="function")openPdf(s.f);else showToast("مقدرتش أفتح الملف")};
    el.querySelector(".b").appendChild(fb);
+  }
+  var _stext="";
+  if(s.shared&&s.raw&&s.raw.b)_stext=String(s.raw.b);
+  else if(s.b){var _tmp=document.createElement("div");_tmp.innerHTML=s.b;_stext=_tmp.textContent||""}
+  _stext=_stext.replace(/\s+/g," ").trim();
+  if(_stext){
+   var sb2=document.createElement("button");sb2.type="button";sb2.className="btn ghost wide sm";sb2.style.marginTop="10px";
+   sb2.textContent="🔊 اسمع الملخص";
+   sb2.onclick=function(ev){ev.stopPropagation();speakSum(sb2,s.t,_stext)};
+   el.querySelector(".b").appendChild(sb2);
   }
   if(s.shared&&typeof isOwner==="function"&&isOwner()){
    var bd=el.querySelector(".b"),db=document.createElement("button");
