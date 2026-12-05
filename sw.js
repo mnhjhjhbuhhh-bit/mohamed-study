@@ -1,5 +1,5 @@
 /* مجتهد: وضع الأوفلاين. بيحفظ الصفحة والملفات عشان التطبيق يفتح من غير نت. */
-var CACHE = "mujtahid-v2";
+var CACHE = "mujtahid-v3";
 var API_HOSTS = ["api.dictionaryapi.dev", "api.datamuse.com", "en.wiktionary.org", "api.mymemory.translated.net", "commons.wikimedia.org"];
 
 function sameOrigin(u) { return new URL(u, self.location.href).origin === self.location.origin; }
@@ -19,6 +19,17 @@ self.addEventListener("install", function (e) {
     await Promise.all(urls.map(function (u) {
       return fetch(u, { cache: "reload" }).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {});
     }));
+    try {
+      var mr = await fetch(base + "audio/index.json", { cache: "reload" });
+      if (mr.ok) {
+        await c.put(base + "audio/index.json", mr.clone());
+        var man = await mr.json();
+        await Promise.all(Object.keys(man).map(function (k) {
+          var u = new URL(man[k], base).href;
+          return fetch(u, { cache: "reload" }).then(function (r) { if (r.ok) return c.put(u, r); }).catch(function () {});
+        }));
+      }
+    } catch (err) {}
     await self.skipWaiting();
   })());
 });

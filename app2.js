@@ -87,7 +87,42 @@ $("#mistakequiz").onclick=()=>{
 
 /* ============ قراءة الملخص بصوت ============ */
 var SPK={btn:null};
-function speakSum(btn,title,text){
+/* صوت عمار: ملفات صوت جاهزة لكل ملخص (audio/<id>.mp3). لو مفيش ملف بنرجع لصوت الجهاز. */
+var AUD={man:null,el:null,url:null,btn:null};
+function audManifest(){
+ if(AUD.man)return Promise.resolve(AUD.man);
+ return fetch("audio/index.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AUD.man=j||{};return AUD.man}).catch(function(){return {}});
+}
+function audStop(){
+ if(AUD.el){try{AUD.el.pause()}catch(e){}AUD.el=null}
+ if(AUD.url){try{URL.revokeObjectURL(AUD.url)}catch(e){}AUD.url=null}
+ if(AUD.btn){AUD.btn.textContent="🔊 اسمع الملخص";AUD.btn=null}
+}
+function audPlay(btn,file){
+ return fetch(file).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+  if(AUD.btn!==btn)return true;
+  AUD.url=URL.createObjectURL(b);
+  var a=new Audio(AUD.url);AUD.el=a;
+  a.onended=function(){if(AUD.btn===btn)audStop()};
+  return a.play().then(function(){return true});
+ });
+}
+function speakSum(btn,title,text,id){
+ if(AUD.btn===btn){audStop();return}
+ if(SPK.btn===btn)return speakDevice(btn,title,text);
+ audStop();
+ try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
+ try{window.MujtahidNative&&window.MujtahidNative.stopTts&&window.MujtahidNative.stopTts()}catch(e){}
+ if(SPK.btn){SPK.btn.textContent="🔊 اسمع الملخص";SPK.btn=null}
+ if(!id)return speakDevice(btn,title,text);
+ audManifest().then(function(m){
+  var f=m&&m[id];
+  if(!f)return speakDevice(btn,title,text);
+  AUD.btn=btn;btn.textContent="⏹ وقّف القراءة";
+  audPlay(btn,f).catch(function(){audStop();speakDevice(btn,title,text)});
+ });
+}
+function speakDevice(btn,title,text){
  var NT=window.MujtahidNative;
  if(NT&&typeof NT.speakTts==="function"){
   if(SPK.btn===btn){SPK.btn=null;btn.textContent="🔊 اسمع الملخص";try{NT.stopTts()}catch(e){}return}
@@ -131,7 +166,7 @@ function speakSum(btn,title,text){
   ss.speak(u);
  })();
 }
-window.addEventListener("pagehide",function(){try{window.MujtahidNative&&window.MujtahidNative.stopTts&&window.MujtahidNative.stopTts()}catch(e){}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}});
+window.addEventListener("pagehide",function(){try{audStop()}catch(e){}try{window.MujtahidNative&&window.MujtahidNative.stopTts&&window.MujtahidNative.stopTts()}catch(e){}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}});
 
 /* ============ الملخصات والملاحظات ============ */
 const SUMD_ID="ff808181a2289a8e01a236f10f4a5547";
@@ -229,7 +264,7 @@ function renderSummaries(){
   if(_stext){
    var sb2=document.createElement("button");sb2.type="button";sb2.className="btn ghost wide sm";sb2.style.marginTop="10px";
    sb2.textContent="🔊 اسمع الملخص";
-   sb2.onclick=function(ev){ev.stopPropagation();speakSum(sb2,s.t,_stext)};
+   sb2.onclick=function(ev){ev.stopPropagation();speakSum(sb2,s.t,_stext,s.id)};
    el.querySelector(".b").appendChild(sb2);
   }
   if(s.shared&&typeof isOwner==="function"&&isOwner()){
