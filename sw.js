@@ -1,5 +1,5 @@
 /* مجتهد: وضع الأوفلاين. بيحفظ الصفحة والملفات عشان التطبيق يفتح من غير نت. */
-var CACHE = "mujtahid-v3";
+var CACHE = "mujtahid-v4";
 var API_HOSTS = ["api.dictionaryapi.dev", "api.datamuse.com", "en.wiktionary.org", "api.mymemory.translated.net", "commons.wikimedia.org"];
 
 function sameOrigin(u) { return new URL(u, self.location.href).origin === self.location.origin; }

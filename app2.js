@@ -89,9 +89,10 @@ $("#mistakequiz").onclick=()=>{
 var SPK={btn:null};
 /* صوت عمار: ملفات صوت جاهزة لكل ملخص (audio/<id>.mp3). لو مفيش ملف بنرجع لصوت الجهاز. */
 var AUD={man:null,el:null,url:null,btn:null};
+var AUDVER="2"; /* يتغير لما نضيف أو نغيّر ملفات الصوت */
 function audManifest(){
  if(AUD.man)return Promise.resolve(AUD.man);
- return fetch("audio/index.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AUD.man=j||{};return AUD.man}).catch(function(){return {}});
+ return fetch("audio/index.json?v="+AUDVER).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){AUD.man=j||{};return AUD.man}).catch(function(){return {}});
 }
 function audStop(){
  if(AUD.el){try{AUD.el.pause()}catch(e){}AUD.el=null}
@@ -119,7 +120,7 @@ function speakSum(btn,title,text,id){
   var f=m&&m[id];
   if(!f)return speakDevice(btn,title,text);
   AUD.btn=btn;btn.textContent="⏹ وقّف القراءة";
-  audPlay(btn,f).catch(function(){audStop();speakDevice(btn,title,text)});
+  audPlay(btn,f).catch(function(){audStop();try{showToast("مقدرتش أجيب التسجيل، هقرأ بصوت الموبايل")}catch(e){}speakDevice(btn,title,text)});
  });
 }
 function speakDevice(btn,title,text){
