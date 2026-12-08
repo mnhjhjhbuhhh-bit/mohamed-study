@@ -2,7 +2,7 @@
  "apps": [
   {
    "accent": "#0b3b30",
-   "apk": "apps/athan-3.12.apk",
+   "apk": "apps/athan-3.13.apk",
    "category": "صلاة ومصحف",
    "features": [
     "مواقيت الصلاة أوفلاين مع عدّاد للصلاة الجاية وإشعار ثابت",
@@ -27,11 +27,11 @@
     "shot-athan-settings.webp",
     "shot-athan-library.webp"
    ],
-   "sha256": "3e1046b37ec7112e770154280ffeb0b7561dda8e08799c1b528bd52547fa7905",
-   "sizeBytes": 3677159,
+   "sha256": "7943fb9eee964e5efacd95b3677c5e6d1fed9f8f1d565a98cedda39ed621a3e6",
+   "sizeBytes": 3680663,
    "tagline": "مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.",
-   "versionCode": 20,
-   "versionName": "3.12"
+   "versionCode": 21,
+   "versionName": "3.13"
   },
   {
    "accent": "#1f5f8b",
