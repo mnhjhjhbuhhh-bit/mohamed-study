@@ -1,0 +1,76 @@
+{
+ "apps": [
+  {
+   "apk": "apps/athan-3.11.apk",
+   "category": "صلاة ومصحف",
+   "features": [
+    "مواقيت الصلاة أوفلاين مع عدّاد للصلاة الجاية وإشعار ثابت",
+    "الأذان بالصوت وزرار إيقاف من الإشعار نفسه",
+    "المصحف كامل ٦٠٤ صفحات، وصور صفحات المصحف كحزمة اختيارية",
+    "حكمة اليوم بمصدرها وحديث اليوم من الأربعين النووية",
+    "الأذكار والأدعية والتسبيح والقبلة ومتابعة الختمة",
+    "السيرة النبوية والتفسير الميسر وقراء",
+    "وضع ليلي وحجم خط و١٢ أو ٢٤ ساعة",
+    "فحص تحديث تلقائي وتوقيع موثّق"
+   ],
+   "id": "athan",
+   "name": "أذان",
+   "package": "com.mizan.athan",
+   "screens": [
+    "shot-athan-main.webp",
+    "shot-athan-mushaf.webp",
+    "shot-athan-wisdom.webp",
+    "shot-athan-tasbeeh.webp"
+   ],
+   "sha256": "07a2cabd4d7de27423a24c61c5087c6f177b07fc1a62d2ec1e1c35e0c484fe1b",
+   "sizeBytes": 3670031,
+   "tagline": "مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.",
+   "versionCode": 19,
+   "versionName": "3.11"
+  },
+  {
+   "apk": "mohamed-study.apk",
+   "category": "مذاكرة",
+   "features": [
+    "جدول مذاكرة يومي بتايمر لكل حصة",
+    "تنبيهات قبل كل حصة بالوقت اللي تختاره",
+    "امتحانات ونقاط وترتيب",
+    "قاموس كلمات مع اختبار سريع",
+    "إحصائيات أسبوعية",
+    "تخصيص الألوان والتبويبات"
+   ],
+   "id": "mojtahid",
+   "name": "مجتهد",
+   "package": "com.mohamed.study",
+   "screens": [
+    "shot-schedule.webp",
+    "shot-exams.webp",
+    "shot-dict.webp",
+    "shot-stats.webp"
+   ],
+   "sha256": "74ab61c8c5511ac627b750fb2aff3a337f4f25533cc410307b83b99c18340b1b",
+   "sizeBytes": 132470,
+   "tagline": "جدول مذاكرة، تنبيهات، امتحانات ونقاط، قاموس وإحصائيات.",
+   "versionCode": 15,
+   "versionName": "15.0"
+  },
+  {
+   "apk": "store.apk",
+   "category": "أدوات",
+   "features": [
+    "يفتح المتجر من غير متصفح",
+    "نسخة محفوظة تشتغل لو النت قطع"
+   ],
+   "id": "store",
+   "name": "متجر محمد",
+   "package": "com.mohamed.store",
+   "screens": [],
+   "sha256": "32f09d27e0040db92e949cd562aad3580ec7f47cc43de66fef14354fe04a1d33",
+   "sizeBytes": 78616,
+   "tagline": "المتجر نفسه على جهازك.",
+   "versionCode": 3,
+   "versionName": "3.0"
+  }
+ ],
+ "updated": "2026-12-08"
+}
