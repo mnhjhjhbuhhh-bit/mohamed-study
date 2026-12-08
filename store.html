@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مجتهد — تطبيق مذاكرة للثانوية</title>
+<title>تطبيقات محمد — مجتهد وأذان</title>
 <meta name="theme-color" content="#0b3b30">
-<meta name="description" content="مجتهد: جدول مذاكرة، تنبيهات، امتحانات ونقاط، قاموس، وإحصائيات — في تطبيق واحد.">
-<meta property="og:title" content="مجتهد — تطبيق مذاكرة للثانوية">
-<meta property="og:description" content="جدول مذاكرة، تنبيهات، امتحانات ونقاط، قاموس، وإحصائيات — في تطبيق واحد.">
+<meta name="description" content="مجتهد: جدول مذاكرة وتنبيهات وامتحانات. وأذان: مواقيت الصلاة والمصحف والأذكار — أوفلاين.">
+<meta property="og:title" content="تطبيقات محمد — مجتهد وأذان">
+<meta property="og:description" content="مجتهد للمذاكرة، وأذان للمواقيت والمصحف — من غير نت.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b30'/%3E%3Cpath d='M14 26l18-7 18 7-18 7z' fill='%23c9a24b'/%3E%3Cpath d='M21 33v9c0 4 5 7 11 7s11-3 11-7v-9l-11 4z' fill='none' stroke='%23c9a24b' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--g0:#0b3b30;--g1:#0f6b4f;--g2:#12946c;--gold:#c9a24b;--bg:#f5f2e9;--ink:#16261f;--muted:#4a5f55;--line:#e2dcc8}
@@ -64,20 +64,90 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
 .guide ol{margin:0;padding-inline-start:18px;display:grid;gap:9px;font-size:13.5px;color:#2a3d34;line-height:1.65}
 .guide ol b{color:var(--g0)}
 .guide .gnote{margin-top:12px;font-size:12.5px;color:var(--muted);background:#f4f8f5;border:1px solid #e2ece6;border-radius:12px;padding:9px 11px;line-height:1.6}
+.shophdr{background:#0b3b30;color:#fff;padding:18px 18px 16px;border-bottom:3px solid var(--gold)}
+.shopname{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.shopname .lg{width:40px;height:40px;border-radius:12px;background:rgba(201,162,75,.16);border:1px solid rgba(201,162,75,.5);display:flex;align-items:center;justify-content:center;flex:none}
+.shopname .lg svg{width:22px;height:22px}
+.shopname b{font-size:19px;font-weight:800;color:#f0d79a;line-height:1.3;display:block}
+.shopname small{font-size:12px;color:#cfe0d7;display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;max-width:720px;margin:0 auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:12.5px;font-weight:700;color:var(--g0);background:#fff;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.chip.on{background:var(--g0);color:#f0d79a;border-color:var(--g0)}
+.cards{display:grid;gap:12px;margin:14px;max-width:720px}
+@media(min-width:680px){.cards{grid-template-columns:1fr 1fr;margin:14px auto}}
+.card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(11,59,48,.06)}
+.card .ci{flex:none;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.card .ci.mj{background:#eaf4ee;color:var(--g1)}
+.card .ci.az{background:#e6f1f2;color:#0f6b5f}
+.card .ci svg{width:30px;height:30px}
+.card .cb{flex:1;min-width:0}
+.card .cb b{display:block;font-size:16px;color:var(--g0);font-weight:800}
+.card .cb p{font-size:12.5px;color:var(--muted);margin:2px 0 7px;line-height:1.5}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:11px;font-weight:700;color:#4a5f55;background:#f4f7f4;border:1px solid #e4ece6;border-radius:999px;padding:3px 8px}
+.badge.gold{color:#7a5c17;background:#fdf6e3;border-color:#efdfb5}
+.card .go{flex:none;align-self:center;font-size:13px;font-weight:800;color:var(--g1);text-decoration:none;border:1px solid #cfe3d6;background:#f4faf6;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.sechead{max-width:720px;margin:22px auto 0;padding:0 16px;font-size:13px;font-weight:800;color:#6f7f76;letter-spacing:.3px}
+.abhead{background:linear-gradient(160deg,#0d3a44,#0f6b5f 72%,#12946c);color:#fff;padding:28px 20px 24px;text-align:center;border-radius:24px;margin:26px 14px 0;border-bottom:4px solid var(--gold);box-shadow:0 4px 16px rgba(11,59,48,.12)}
+.abicon{width:84px;height:84px;margin:0 auto 12px;border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(201,162,75,.6);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.abicon svg{width:44px;height:44px}
+.abhead h2{font-size:28px;font-weight:800;color:#f0d79a;line-height:1.3}
+.abtag{font-size:14.5px;color:#e6f2ec;margin:8px auto 0;max-width:340px}
+.abmeta{font-size:12.5px;color:#cfe0d7;margin-top:11px}
+.shots.athan img{aspect-ratio:auto;height:340px}
+@media(min-width:640px){.shots.athan img{height:400px}}
 @media(min-width:640px){.shots img{height:420px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="hero">
+  <header class="shophdr">
+    <div class="shopname">
+      <span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h16l-1.2 10.2a2 2 0 01-2 1.8H7.2a2 2 0 01-2-1.8z"/><path d="M9 9V7a3 3 0 016 0v2"/></svg></span>
+      <span><b>متجر محمد</b><small>تطبيقات من صنع محمد الشحات — تحميل مباشر، من غير حساب</small></span>
+    </div>
+  </header>
+
+  <div class="chips" aria-label="التصنيفات">
+    <span class="chip on">الكل</span>
+    <span class="chip">مذاكرة</span>
+    <span class="chip">صلاة ومصحف</span>
+    <span class="chip">أوفلاين</span>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="ci mj"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M14 26l18-7 18 7-18 7z"/><path d="M21 33v9c0 4 5 7 11 7s11-3 11-7v-9l-11 4z"/></svg></span>
+      <div class="cb">
+        <b>مجتهد</b>
+        <p>جدول مذاكرة، تنبيهات، امتحانات ونقاط، قاموس وإحصائيات.</p>
+        <div class="badges"><span class="badge gold">مذاكرة</span><span class="badge">١٣٠ كيلوبايت</span><span class="badge">أندرويد ٧+</span></div>
+      </div>
+      <a class="go" href="mohamed-study.apk" download>حمّل</a>
+    </div>
+    <div class="card">
+      <span class="ci az"><svg viewBox="0 0 64 64" fill="none"><path d="M40 12a20 20 0 100 40 22 22 0 01-20-22 21 21 0 0120-18z" fill="currentColor"/><path d="M47 8l1.6 4.4L53 14l-4.4 1.6L47 20l-1.6-4.4L41 14l4.4-1.6z" fill="currentColor" opacity=".6"/></svg></span>
+      <div class="cb">
+        <b>أذان</b>
+        <p>مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.</p>
+        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge">الإصدار ٣.١٠</span><span class="badge">٦٫٢ ميجا</span><span class="badge">أندرويد ٨+</span></div>
+      </div>
+      <a class="go" href="apps/athan-3.10.apk" download>حمّل</a>
+    </div>
+  </div>
+
+  <div class="sechead">تفاصيل التطبيقات</div>
+
+  <header class="hero" id="mojtahid">
     <div class="appicon">
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 26l18-7 18 7-18 7z" fill="#c9a24b"/><path d="M21 33v9c0 4 5 7 11 7s11-3 11-7v-9l-11 4z" fill="none" stroke="#c9a24b" stroke-width="3" stroke-linejoin="round"/><path d="M50 26v12" stroke="#c9a24b" stroke-width="3" stroke-linecap="round"/></svg>
     </div>
     <h1>مجتهد</h1>
     <p class="tag">كل مذاكرتك في مكان واحد: جدول يومي، امتحانات وقاموس، ونقاط تتنافس بيها مع أصحابك.</p>
     <a class="dl" href="mohamed-study.apk" download>حمّل التطبيق<span>APK لأندرويد</span></a>
-    <div class="meta">١٢٠ كيلوبايت · مجاني · بيشتغل على أي موبايل أندرويد</div>
+    <div class="meta">١٣٠ كيلوبايت · مجاني · بيشتغل على أي موبايل أندرويد</div>
   </header>
 
   <details class="guide">
@@ -142,20 +212,68 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     <div>بيتحدّث لوحده: أي جديد في التطبيق بيوصلك أول ما تفتحه، وكل بياناتك — الجدول والنقاط والكلمات — محفوظة على جهازك.</div>
   </div>
 
-  <section class="sec">
-    <h2>تطبيق أذان</h2>
-    <div class="store" style="margin:0">
-      <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8.2 8.2 0 100 16 8 8 0 0010.5-5.5z"/><path d="M17 4.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span>
-      <div>
-        <b>أذان — مواقيت الصلاة والمصحف</b>
-        <small>مواقيت الصلاة على جهازك من غير نت، مع المصحف كامل والأذكار وسيرة النبي ﷺ.</small>
-        <small>الإصدار ٣.١٠ · ٦٫٢ ميجا · أندرويد ٨ أو أحدث</small>
-        <small>جديد: «حكمة اليوم» و«حديث اليوم» بيتغيروا كل يوم من غير نت، والمواقيت بقت ١٢ ساعة افتراضيًا مع خيار ٢٤ ساعة في الإعدادات.</small>
-        <small>صور المصحف بقت حزمة تحميل اختيارية: ٦٠٤ صفحة بجودة عالية (٢٤٧ ميجا، ٤ أجزاء) من داخل التطبيق — المصدر: GovarJabbar/Quran-PNG</small>
-      </div>
-      <a href="apps/athan-3.10.apk" download>حمّل</a>
+  <section class="abhead" id="athan" aria-label="تطبيق أذان">
+    <div class="abicon">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 12a20 20 0 100 40 22 22 0 01-20-22 21 21 0 0120-18z" fill="#c9a24b"/><path d="M47 8l1.6 4.4L53 14l-4.4 1.6L47 20l-1.6-4.4L41 14l4.4-1.6z" fill="#f0d79a"/><path d="M20 44h24M26 44V34a6 6 0 0112 0v10" fill="none" stroke="#f0d79a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
+    <h2>أذان</h2>
+    <p class="abtag">مواقيت الصلاة على جهازك من غير نت، مع المصحف كامل والأذكار وحكمة وحديث اليوم.</p>
+    <a class="dl" href="apps/athan-3.10.apk" download>حمّل أذان<span>APK لأندرويد · ٦٫٢ ميجا</span></a>
+    <div class="abmeta">الإصدار ٣.١٠ · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
   </section>
+
+  <div class="shots athan" aria-label="شاشات من تطبيق أذان">
+    <img src="shot-athan-main.webp" alt="شاشة مواقيت الصلاة والعدّاد" width="420" height="933" loading="eager" decoding="async">
+    <img src="shot-athan-mushaf.webp" alt="شاشة المصحف" width="420" height="739" loading="eager" decoding="async">
+    <img src="shot-athan-wisdom.webp" alt="شاشة حكمة اليوم" width="420" height="933" loading="eager" decoding="async">
+    <img src="shot-athan-tasbeeh.webp" alt="شاشة التسبيح" width="420" height="739" loading="eager" decoding="async">
+    <img src="shot-athan-library.webp" alt="شاشة مكتبة التحميل" width="420" height="583" loading="eager" decoding="async">
+    <img src="shot-athan-qibla.webp" alt="شاشة القبلة" width="420" height="700" loading="eager" decoding="async">
+  </div>
+  <div class="hint">اسحب الشاشات لليسار</div>
+
+  <section class="sec">
+    <h2>إيه اللي جواه؟</h2>
+    <ul class="feat">
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+        <div><b>مواقيت الصلاة أوفلاين</b><small>بتتحسب على جهازك من غير نت، مع عدّاد للصلاة الجاية وإشعار ثابت بيعدّ معاك.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 003.4 0"/></svg></span>
+        <div><b>الأذان بالصوت</b><small>أصوات مختارة، وزرار «إيقاف الأذان» في الإشعار نفسه من غير ما تفتح التطبيق.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M8 7h7M8 11h5"/></svg></span>
+        <div><b>المصحف كامل</b><small>٦٠٤ صفحات نصية، وصور صفحات المصحف كحزمة تحميل اختيارية بجودة عالية من داخل التطبيق.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span>
+        <div><b>حكمة اليوم وحديث اليوم</b><small>حكمة يومية بمصدرها (أقوال السلف وحقائق علمية) وحديث يومي من الأربعين النووية، بيتغيروا كل يوم.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M12 5v14M16 5v14" stroke-linejoin="round"/><circle cx="6" cy="12" r="2.2"/></svg></span>
+        <div><b>الأذكار والأدعية والتسبيح</b><small>أذكار الصباح والمساء والنوم، أدعية، وعدّاد تسبيح بشاشة كاملة.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2.2 4.8L8 16l2.2-4.8z"/></svg></span>
+        <div><b>القبلة والختمة</b><small>اتجاه القبلة على الخريطة، ومتابعة الختمة بعدّاد أجزاء وأوراق.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v13H4zM13 6h7v13h-7z"/><path d="M11 6v13"/></svg></span>
+        <div><b>السيرة والتفسير</b><small>دروس السيرة النبوية، وتفسير ميسّر لكل آية، وقراء بصوتهم.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.8 2-1.8 0-1.2-1-1.7-1-2.7 0-1 .8-1.5 1.8-1.5H16a5 5 0 005-5c0-3.9-4-7-9-7z"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+        <div><b>على مزاجك</b><small>وضع ليلي، حجم خط، ١٢ أو ٢٤ ساعة، وألوان صفحات المصحف.</small></div>
+      </li>
+    </ul>
+  </section>
+
+  <div class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 10-3 6.2"/><path d="M20 5v7h-7"/></svg>
+    <div>صور المصحف حزمة تحميل اختيارية: ٦٠٤ صفحة بجودة عالية (٢٤٧ ميجا، ٤ أجزاء) من داخل التطبيق — المصدر: GovarJabbar/Quran-PNG. وأي إصدار جديد بيوصلك أول ما تفتح التطبيق.</div>
+  </div>
 
   <div class="store">
     <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg></span>
