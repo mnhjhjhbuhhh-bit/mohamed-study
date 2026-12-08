@@ -1,11 +1,13 @@
 {
  "apps": [
   {
-   "apk": "apps/athan-3.11.apk",
+   "accent": "#0b3b30",
+   "apk": "apps/athan-3.12.apk",
    "category": "صلاة ومصحف",
    "features": [
     "مواقيت الصلاة أوفلاين مع عدّاد للصلاة الجاية وإشعار ثابت",
     "الأذان بالصوت وزرار إيقاف من الإشعار نفسه",
+    "تنبيه «صلّي على النبي ﷺ» كل ساعة أو كل ساعتين، بصوت أو من غير",
     "المصحف كامل ٦٠٤ صفحات، وصور صفحات المصحف كحزمة اختيارية",
     "حكمة اليوم بمصدرها وحديث اليوم من الأربعين النووية",
     "الأذكار والأدعية والتسبيح والقبلة ومتابعة الختمة",
@@ -20,15 +22,19 @@
     "shot-athan-main.webp",
     "shot-athan-mushaf.webp",
     "shot-athan-wisdom.webp",
-    "shot-athan-tasbeeh.webp"
+    "shot-athan-tasbeeh.webp",
+    "shot-athan-qibla.webp",
+    "shot-athan-settings.webp",
+    "shot-athan-library.webp"
    ],
-   "sha256": "07a2cabd4d7de27423a24c61c5087c6f177b07fc1a62d2ec1e1c35e0c484fe1b",
-   "sizeBytes": 3670031,
+   "sha256": "3e1046b37ec7112e770154280ffeb0b7561dda8e08799c1b528bd52547fa7905",
+   "sizeBytes": 3677159,
    "tagline": "مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.",
-   "versionCode": 19,
-   "versionName": "3.11"
+   "versionCode": 20,
+   "versionName": "3.12"
   },
   {
+   "accent": "#1f5f8b",
    "apk": "mohamed-study.apk",
    "category": "مذاكرة",
    "features": [
@@ -46,7 +52,9 @@
     "shot-schedule.webp",
     "shot-exams.webp",
     "shot-dict.webp",
-    "shot-stats.webp"
+    "shot-stats.webp",
+    "shot-custom.webp",
+    "shot-reminders.webp"
    ],
    "sha256": "74ab61c8c5511ac627b750fb2aff3a337f4f25533cc410307b83b99c18340b1b",
    "sizeBytes": 132470,
@@ -55,21 +63,24 @@
    "versionName": "15.0"
   },
   {
+   "accent": "#7a5c17",
    "apk": "store.apk",
    "category": "أدوات",
    "features": [
-    "يفتح المتجر من غير متصفح",
-    "نسخة محفوظة تشتغل لو النت قطع"
+    "أيقونات وصور شاشات لكل تطبيق مع تكبير بالسحب",
+    "تثبيت وتحديث من جوه المتجر بعد التحقق من البصمة",
+    "كتالوج موقّع، والتطبيق بيرفض أي كتالوج مش موقّع",
+    "بحث وتصنيفات وحالة «مثبّت / تحديث متاح»"
    ],
    "id": "store",
    "name": "متجر محمد",
    "package": "com.mohamed.store",
    "screens": [],
-   "sha256": "32f09d27e0040db92e949cd562aad3580ec7f47cc43de66fef14354fe04a1d33",
-   "sizeBytes": 78616,
-   "tagline": "المتجر نفسه على جهازك.",
-   "versionCode": 3,
-   "versionName": "3.0"
+   "sha256": "0866effb82d658b9bd02572bd3908ee7c60ee6d1f6b3b33f340a5863155d3235",
+   "sizeBytes": 335621,
+   "tagline": "المتجر نفسه على جهازك — تصفّح وحمّل وثبّت من جوه التطبيق.",
+   "versionCode": 4,
+   "versionName": "3.1"
   }
  ],
  "updated": "2026-12-08"
