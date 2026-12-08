@@ -87,6 +87,7 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{font-size:11px;font-weight:700;color:#4a5f55;background:#f4f7f4;border:1px solid #e4ece6;border-radius:999px;padding:3px 8px}
 .badge.gold{color:#7a5c17;background:#fdf6e3;border-color:#efdfb5}
+.badge.ver{font-size:12.5px;font-weight:800;color:#0b3b30;background:#eef5f1;border-color:#cfe3d6;letter-spacing:.3px}
 .card .go{flex:none;align-self:center;font-size:13px;font-weight:800;color:var(--g1);text-decoration:none;border:1px solid #cfe3d6;background:#f4faf6;padding:8px 12px;border-radius:12px;white-space:nowrap}
 .sechead{max-width:720px;margin:22px auto 0;padding:0 16px;font-size:13px;font-weight:800;color:#6f7f76;letter-spacing:.3px}
 .abhead{background:linear-gradient(160deg,#0d3a44,#0f6b5f 72%,#12946c);color:#fff;padding:28px 20px 24px;text-align:center;border-radius:24px;margin:26px 14px 0;border-bottom:4px solid var(--gold);box-shadow:0 4px 16px rgba(11,59,48,.12)}
@@ -123,7 +124,7 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
       <div class="cb">
         <b>مجتهد</b>
         <p>جدول مذاكرة، تنبيهات، امتحانات ونقاط، قاموس وإحصائيات.</p>
-        <div class="badges"><span class="badge gold">مذاكرة</span><span class="badge">١٣٠ كيلوبايت</span><span class="badge">أندرويد ٧+</span></div>
+        <div class="badges"><span class="badge gold">مذاكرة</span><span class="badge" data-size-study>١٣٠ كيلوبايت</span><span class="badge">أندرويد ٧+</span></div>
       </div>
       <a class="go" href="mohamed-study.apk" download>حمّل</a>
     </div>
@@ -132,9 +133,9 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
       <div class="cb">
         <b>أذان</b>
         <p>مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.</p>
-        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge">الإصدار ٣.١٠</span><span class="badge">٦٫٢ ميجا</span><span class="badge">أندرويد ٨+</span></div>
+        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge ver" data-version-badge>الإصدار ⁦٣.١٠⁩</span><span class="badge" data-size-athan>٦٫٢ ميجا</span><span class="badge">أندرويد ٨+</span></div>
       </div>
-      <a class="go" href="apps/athan-3.10.apk" download>حمّل</a>
+      <a class="go" href="apps/athan-3.10.apk" data-athan-link download>حمّل</a>
     </div>
   </div>
 
@@ -218,8 +219,8 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     </div>
     <h2>أذان</h2>
     <p class="abtag">مواقيت الصلاة على جهازك من غير نت، مع المصحف كامل والأذكار وحكمة وحديث اليوم.</p>
-    <a class="dl" href="apps/athan-3.10.apk" download>حمّل أذان<span>APK لأندرويد · ٦٫٢ ميجا</span></a>
-    <div class="abmeta">الإصدار ٣.١٠ · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
+    <a class="dl" href="apps/athan-3.10.apk" data-athan-link download>حمّل أذان<span data-size-athan-text>APK لأندرويد · ٦٫٢ ميجا</span></a>
+    <div class="abmeta"><span data-version-text>الإصدار ⁦٣.١٠⁩</span> · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
   </section>
 
   <div class="shots athan" aria-label="شاشات من تطبيق أذان">
@@ -283,5 +284,43 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
 
   <footer>متجر شخصي، من محمد الشحات</footer>
 </div>
+<script>
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(v){return String(v).replace(/[0-9]/g,function(d){return AR[+d]});}
+  function sizeText(n){
+    if(n>=1048576) return ar((n/1048576).toFixed(1)).replace('.','٫')+' ميجا';
+    return ar(Math.round(n/1024))+' كيلوبايت';
+  }
+  function head(url,fn){
+    fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){
+      var len=r.headers.get('content-length');
+      if(len && +len>0) fn(+len);
+    }).catch(function(){});
+  }
+  function fillSizes(apk){
+    var target = apk || 'apps/athan-3.10.apk';
+    head(target,function(n){
+      document.querySelectorAll('[data-size-athan]').forEach(function(el){el.textContent=sizeText(n);});
+      document.querySelectorAll('[data-size-athan-text]').forEach(function(el){el.textContent='APK لأندرويد · '+sizeText(n);});
+    });
+    head('mohamed-study.apk',function(n){
+      document.querySelectorAll('[data-size-study]').forEach(function(el){el.textContent=sizeText(n);});
+    });
+  }
+  fetch('version.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+    if(v && v.versionName){
+      var ver=ar(v.versionName);
+      document.querySelectorAll('[data-version-badge],[data-version-text]').forEach(function(el){
+        el.textContent='الإصدار '+'\u2066'+ver+'\u2069';
+      });
+    }
+    if(v && v.apk){
+      document.querySelectorAll('[data-athan-link]').forEach(function(a){a.setAttribute('href',v.apk);});
+    }
+    fillSizes(v && v.apk);
+  }).catch(function(){ fillSizes(null); });
+})();
+</script>
 </body>
 </html>
