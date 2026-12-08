@@ -133,9 +133,9 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
       <div class="cb">
         <b>أذان</b>
         <p>مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.</p>
-        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge ver" data-version-badge>الإصدار ⁦٣.١٠⁩</span><span class="badge" data-size-athan>٦٫٢ ميجا</span><span class="badge">أندرويد ٨+</span></div>
+        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge ver" data-version-badge>الإصدار ⁦٣.١١⁩</span><span class="badge" data-size-athan>٣٫٥ ميجا</span><span class="badge">أندرويد ٨+</span></div>
       </div>
-      <a class="go" href="apps/athan-3.10.apk" data-athan-link download>حمّل</a>
+      <a class="go" href="apps/athan-3.11.apk" data-athan-link download>حمّل</a>
     </div>
   </div>
 
@@ -219,8 +219,8 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     </div>
     <h2>أذان</h2>
     <p class="abtag">مواقيت الصلاة على جهازك من غير نت، مع المصحف كامل والأذكار وحكمة وحديث اليوم.</p>
-    <a class="dl" href="apps/athan-3.10.apk" data-athan-link download>حمّل أذان<span data-size-athan-text>APK لأندرويد · ٦٫٢ ميجا</span></a>
-    <div class="abmeta"><span data-version-text>الإصدار ⁦٣.١٠⁩</span> · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
+    <a class="dl" href="apps/athan-3.11.apk" data-athan-link download>حمّل أذان<span data-size-athan-text>APK لأندرويد · ٣٫٥ ميجا</span></a>
+    <div class="abmeta"><span data-version-text>الإصدار ⁦٣.١١⁩</span> · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
   </section>
 
   <div class="shots athan" aria-label="شاشات من تطبيق أذان">
@@ -299,7 +299,7 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     }).catch(function(){});
   }
   function fillSizes(apk){
-    var target = apk || 'apps/athan-3.10.apk';
+    var target = apk || 'apps/athan-3.11.apk';
     head(target,function(n){
       document.querySelectorAll('[data-size-athan]').forEach(function(el){el.textContent=sizeText(n);});
       document.querySelectorAll('[data-size-athan-text]').forEach(function(el){el.textContent='APK لأندرويد · '+sizeText(n);});
