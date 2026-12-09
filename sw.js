@@ -78,6 +78,10 @@ self.addEventListener("fetch", function (e) {
       e.respondWith(networkFirst(req, 4000, isStore ? req : base).catch(function () { return caches.match(base); }));
       return;
     }
+    if (/\/(version\.json|catalog\.json|catalog\.sig)$/.test(url.pathname)) {
+      e.respondWith(networkFirst(req, 5000).catch(function () { return caches.match(req); }));
+      return;
+    }
     e.respondWith(staleWhileRevalidate(req));
     return;
   }
