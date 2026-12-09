@@ -124,9 +124,9 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
       <div class="cb">
         <b>أذان</b>
         <p>مواقيت الصلاة أوفلاين، المصحف كامل، الأذكار، وحكمة وحديث اليوم.</p>
-        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge ver" data-version-badge>الإصدار ⁦٣.١١⁩</span><span class="badge" data-size-athan>٣٫٥ ميجا</span><span class="badge">أندرويد ٨+</span></div>
+        <div class="badges"><span class="badge gold">صلاة ومصحف</span><span class="badge ver" data-version-badge>الإصدار ⁦٣.١٧⁩</span><span class="badge" data-size-athan>٣٫٨ ميجا</span><span class="badge">أندرويد ٨+</span></div>
       </div>
-      <a class="go" href="apps/athan-3.11.apk" data-athan-link download>حمّل</a>
+      <a class="go" href="apps/athan-3.17.apk" data-athan-link download>حمّل</a>
     </div>
     <div class="card">
       <span class="ci mj"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M14 26l18-7 18 7-18 7z"/><path d="M21 33v9c0 4 5 7 11 7s11-3 11-7v-9l-11 4z"/></svg></span>
@@ -147,8 +147,8 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     </div>
     <h2>أذان</h2>
     <p class="abtag">مواقيت الصلاة على جهازك من غير نت، مع المصحف كامل والأذكار وحكمة وحديث اليوم.</p>
-    <a class="dl" href="apps/athan-3.11.apk" data-athan-link download>حمّل أذان<span data-size-athan-text>APK لأندرويد · ٣٫٥ ميجا</span></a>
-    <div class="abmeta"><span data-version-text>الإصدار ⁦٣.١١⁩</span> · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
+    <a class="dl" href="apps/athan-3.17.apk" data-athan-link download>حمّل أذان<span data-size-athan-text>APK لأندرويد · ٣٫٨ ميجا</span></a>
+    <div class="abmeta"><span data-version-text>الإصدار ⁦٣.١٧⁩</span> · أندرويد ٨ أو أحدث · مجاني · بيتحدّث لوحده</div>
   </section>
 
   <div class="shots athan" aria-label="شاشات من تطبيق أذان">
@@ -299,7 +299,7 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     }).catch(function(){});
   }
   function fillSizes(apk){
-    var target = apk || 'apps/athan-3.11.apk';
+    var target = apk || 'apps/athan-3.17.apk';
     head(target,function(n){
       document.querySelectorAll('[data-size-athan]').forEach(function(el){el.textContent=sizeText(n);});
       document.querySelectorAll('[data-size-athan-text]').forEach(function(el){el.textContent='APK لأندرويد · '+sizeText(n);});
