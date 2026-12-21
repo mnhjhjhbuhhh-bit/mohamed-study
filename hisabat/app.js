@@ -504,6 +504,10 @@
     document.querySelectorAll("#entryDir button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-dir") === dir);
     });
+    var ttl = $("entryTitle");
+    if (ttl && !ui.editId) ttl.textContent = dir === "pay" ? "دفعة جديدة" : "حركة جديدة";
+    var cf = $("entryCatField");
+    if (cf) cf.hidden = dir === "pay";
   }
   function fillPeopleOptions() {
     var dl = $("peopleOptions");
@@ -514,8 +518,8 @@
     ui.editId = mode === "edit" ? id : null;
     ui.dir = dir || "in";
     var t = ui.editId ? state.tx.filter(function (x) { return x.id === ui.editId; })[0] : null;
-    $("entryTitle").textContent = t ? "تعديل الحركة" : "حركة جديدة";
-    setDir(t ? t.dir : ui.dir);
+    $("entryTitle").textContent = t ? "تعديل الحركة" : (ui.dir === "pay" ? "دفعة جديدة" : "حركة جديدة");
+    setDir(t ? (t.cat === "سداد" ? "pay" : t.dir) : ui.dir);
     fillPeopleOptions();
     renderRecentPeople(t ? personName(t) : "");
     $("entryPerson").value = t ? personName(t) : "";
@@ -578,24 +582,42 @@
       state.people.push(p);
       addedPerson = true;
     }
+    /* «دفع»: سداد من الشخص — بيتسجّل في الاتجاه اللي بيقرّب الرصيد من الصفر */
+    var isPay = ui.dir === "pay";
+    var netNow = personNet(p.id);
+    var dir = isPay ? (netNow >= 0 ? "out" : "in") : ui.dir;
+    var catF = isPay ? "سداد" : cat;
+    var dueNow = Math.abs(netNow);
+    var partial = isPay && dueNow > 0 && amount < dueNow;
+    var noteF = note || (isPay ? (partial ? "دفعة جزء" : "سداد كامل") : "");
     if (ui.editId) {
       var t = state.tx.filter(function (x) { return x.id === ui.editId; })[0];
       if (t) {
-        t.personId = p.id; t.dir = ui.dir; t.amount = amount; t.date = date;
-        t.due = due; t.note = note; t.cat = cat; t.updatedAt = Date.now();
+        t.personId = p.id; t.dir = dir; t.amount = amount; t.date = date;
+        t.due = due; t.note = noteF; t.cat = catF; t.updatedAt = Date.now();
+        if (isPay) t.partial = partial;
         if (voice.entry) { t.voice = voice.entry.data; t.voiceDur = voice.entry.dur; }
       }
     } else {
-      state.tx.push({
-        id: uid(), personId: p.id, dir: ui.dir, amount: amount, date: date,
-        due: due, note: note, cat: cat, createdAt: Date.now(),
+      var nt = {
+        id: uid(), personId: p.id, dir: dir, amount: amount, date: date,
+        due: due, note: noteF, cat: catF, createdAt: Date.now(),
         voice: voice.entry ? voice.entry.data : null, voiceDur: voice.entry ? voice.entry.dur : 0
-      });
+      };
+      if (isPay) nt.partial = partial;
+      state.tx.push(nt);
     }
     save();
     var wasEdit = !!ui.editId;
     closeEntry();
-    toast(wasEdit ? "اتعدّلت" : "اتسجلت");
+    if (isPay && !wasEdit) {
+      var rest = Math.max(0, Math.round((dueNow - amount) * 100) / 100);
+      toast(rest > 0
+        ? "اتسجلت الدفعة — الباقي " + fmtNum(rest) + " " + state.settings.currency
+        : "اتسجلت دفعة كاملة — الحساب مصفّى");
+    } else {
+      toast(wasEdit ? "اتعدّلت" : "اتسجلت");
+    }
     voice.entry = null; renderVoiceChip("entry");
     if (addedPerson) dhikrForNewPerson();
     refresh();
@@ -635,7 +657,7 @@
       '<div class="ph-sub">' + fmtNum(list.length) + " حركة</div></div></div>" +
       '<div class="ph-net">' + (net === 0 ? "متصافي" : bdi(net > 0 ? "+" : "−", Math.abs(net))) +
       (net === 0 ? "" : ' <span style="font-size:14px;opacity:.85">' + esc(state.settings.currency) + "</span>") + "</div>" +
-      '<div class="ph-split"><div>ليّا<b>' + bdi("", tIn) + "</b></div><div>عليّا<b>" + bdi("", tOut) + "</b></div></div>";
+      '<div class="ph-cap">' + (net === 0 ? "الحساب متصافي" : net > 0 ? "الباقي عليه" : "الباقي ليّا") + "</div>";
 
     var box = $("personTx");
     box.innerHTML = "";
@@ -662,6 +684,8 @@
       box.appendChild(r);
     });
 
+    $("personPay").hidden = net === 0;
+    $("personPay").textContent = net > 0 ? "دفع (هو دفع لك)" : "دفع (إنت دفعت له)";
     $("personSettle").hidden = net === 0;
     $("personOverlay").hidden = false;
   }
@@ -728,7 +752,7 @@
     var due = outstanding(pid);
     if (due <= 0) { toast("مفيش رصيد مستحق على " + p.name); return; }
     var net = personNet(pid);
-    $("payTitle").textContent = "دفعة من " + p.name;
+    $("payTitle").textContent = (net > 0 ? "دفعة من " : "دفعة لـ ") + p.name;
     $("payInfo").textContent = (net > 0 ? "عليه لك" : "ليه عندك") + " " + fmtNum(due) + " " + state.settings.currency;
     $("payAmount").value = String(due);
     $("payDate").value = todayKey();

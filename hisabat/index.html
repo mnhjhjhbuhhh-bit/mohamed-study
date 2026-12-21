@@ -185,7 +185,7 @@
         <p class="muted">ودعاء للأستاذ محمد الشحات بالصحة والعافية.</p>
       </div>
 
-      <p class="foot">حساباتي · الإصدار ١٫١<br>بياناتك على جهازك، من غير حساب ولا سيرفر · اشتغل من غير نت</p>
+      <p class="foot">حساباتي · الإصدار ١٫٢<br>بياناتك على جهازك، من غير حساب ولا سيرفر · اشتغل من غير نت</p>
     </section>
 
 
@@ -231,7 +231,8 @@
     <div class="sheet-body">
       <div class="seg big" id="entryDir">
         <button data-dir="in" class="on"><svg viewBox="0 0 24 24"><use href="#i-in"/></svg> ليّا<small>هيرجعلي</small></button>
-        <button data-dir="out"><svg viewBox="0 0 24 24"><use href="#i-out"/></svg> عليّا<small>هدفعها</small></button>
+        <button data-dir="out"><svg viewBox="0 0 24 24"><use href="#i-out"/></svg> عليّا<small>هدفعهـا</small></button>
+        <button data-dir="pay"><svg viewBox="0 0 24 24"><use href="#i-in"/></svg> دفع<small>هو دفع لك</small></button>
       </div>
       <label class="field"><span>الشخص</span><input id="entryPerson" list="peopleOptions" placeholder="اسم الشخص" autocomplete="off"><datalist id="peopleOptions"></datalist></label>
       <div class="chips row" id="recentPeople"></div>
@@ -242,7 +243,7 @@
         <label class="field"><span>التاريخ</span><input id="entryDate" type="date"></label>
         <label class="field"><span>موعد السداد <small>اختياري</small></span><input id="entryDue" type="date"></label>
       </div>
-      <div class="field"><span>الفئة</span><div class="chips row" id="entryCats"></div></div>
+      <div class="field" id="entryCatField"><span>الفئة</span><div class="chips row" id="entryCats"></div></div>
       <div class="field"><span>ملاحظة <small>اختياري</small></span>
         <div class="note-row"><input id="entryNote" type="text" placeholder="مثلاً: سلفة أسبوع" autocomplete="off"><button class="micbtn" id="entryMic" type="button" aria-label="سجّل ملاحظة صوتية"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></button></div>
         <div class="voice-chip" id="entryVoice" hidden></div>
@@ -267,7 +268,7 @@
     </div>
     <div class="sheet-actions col">
       <button class="btn primary" id="personAdd">إضافة حركة للشخص</button>
-      <button class="btn" id="personPay">دفع (سداد جزء من اللي عليه)</button>
+      <button class="btn" id="personPay">دفع (هو دفع لك)</button>
       <button class="btn ghost" id="personSettle" hidden>تم الحساب (تصفية الرصيد)</button>
       <button class="btn danger ghost" id="personDelete">حذف الشخص</button>
     </div>
