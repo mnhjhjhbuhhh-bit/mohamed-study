@@ -225,14 +225,14 @@
     var mk = monthKey(new Date());
     var m = monthTotals(mk);
     var tot = m.in + m.out;
-    var pin = tot ? Math.round((m.in / tot) * 100) : 50;
+    var pin = tot ? Math.round((m.in / tot) * 100) : 0;
     $("monthCard").innerHTML =
       '<div class="mc-head"><b>الشهر ده</b><span>' + esc(monthLabel(mk)) + " · " + fmtNum(m.n) + " حركة</span></div>" +
       '<div class="mc-rows">' +
       '<div class="mc-row in"><span class="dot"></span><span class="lbl">ليّا</span><span class="val">' + bdi("", m.in) + "</span></div>" +
       '<div class="mc-row out"><span class="dot"></span><span class="lbl">عليّا</span><span class="val">' + bdi("", m.out) + "</span></div>" +
       "</div>" +
-      '<div class="mc-bar"><i class="in" style="width:' + pin + '%"></i><i class="out" style="width:' + (100 - pin) + '%"></i></div>';
+      (tot ? '<div class="mc-bar"><i class="in" style="width:' + pin + '%"></i><i class="out" style="width:' + (100 - pin) + '%"></i></div>' : "");
 
     var list = $("recentList");
     list.innerHTML = "";
