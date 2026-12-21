@@ -644,7 +644,7 @@
       r.innerHTML =
         '<span class="av" style="background:' + (t.cat === "تصفية" ? "var(--muted)" : (t.dir === "in" ? "var(--in)" : "var(--out)")) + '">' +
         '<svg viewBox="0 0 24 24" style="width:16px;height:16px"><use href="#i-' + t.dir + '"/></svg></span>' +
-        '<span class="ri-body"><span class="ri-title">' + esc(t.cat === "تصفية" ? "تصفية الحساب" : (t.cat || "أخرى")) +
+        '<span class="ri-body"><span class="ri-title">' + esc(t.cat === "تصفية" ? "تصفية الحساب" : (t.cat === "سداد" ? (t.partial ? "دفعة (جزء)" : "دفعة (سداد كامل)") : (t.cat || "أخرى"))) +
         (isLate(t) ? ' <span class="pill late">متأخر</span>' : "") + "</span>" +
         '<span class="ri-sub">' + esc(dayLabel(t.date)) + (t.note ? " · " + esc(t.note) : "") + "</span></span>" +
         '<span class="ri-amt ' + (t.cat === "تصفية" ? "settle" : t.dir) + '">' + bdi(t.dir === "in" ? "+" : "−", t.amount) + "</span>";
@@ -654,6 +654,66 @@
 
     $("personSettle").hidden = net === 0;
     $("personOverlay").hidden = false;
+  }
+
+  /* ---------------- الدفعات (سداد جزء أو كل) ---------------- */
+  function outstanding(pid) { return Math.abs(personNet(pid)); }
+
+  function openPay() {
+    var pid = ui.personId;
+    var p = personById(pid);
+    if (!p) return;
+    var due = outstanding(pid);
+    if (due <= 0) { toast("مفيش رصيد مستحق على " + p.name); return; }
+    var net = personNet(pid);
+    $("payTitle").textContent = "دفعة من " + p.name;
+    $("payInfo").textContent = (net > 0 ? "عليه لك" : "ليه عندك") + " " + fmtNum(due) + " " + state.settings.currency;
+    $("payAmount").value = String(due);
+    $("payDate").value = todayKey();
+    $("payNote").value = "";
+    updatePayPreview();
+    $("payOverlay").hidden = false;
+  }
+
+  function updatePayPreview() {
+    var pid = ui.personId;
+    var due = outstanding(pid);
+    var amount = parseAmount($("payAmount").value);
+    var box = $("payPreview");
+    if (!(amount > 0)) { box.textContent = "اكتب المبلغ اللي اتدفع."; return; }
+    if (amount > due) {
+      box.textContent = "المبلغ أكبر من المتبقي (" + fmtNum(due) + " " + state.settings.currency + ") — هيتحسب سداد كامل والباقي صفر.";
+      return;
+    }
+    var rest = due - amount;
+    box.textContent = rest === 0
+      ? "دي دفعة كاملة — الباقي هيبقى صفر."
+      : "الباقي بعد الدفعة: " + fmtNum(rest) + " " + state.settings.currency;
+  }
+
+  function savePay() {
+    var pid = ui.personId;
+    var p = personById(pid);
+    if (!p) return;
+    var due = outstanding(pid);
+    var amount = parseAmount($("payAmount").value);
+    var date = $("payDate").value || todayKey();
+    var note = ($("payNote").value || "").trim();
+    if (!(amount > 0)) { toast("اكتب مبلغ أكبر من صفر"); return; }
+    var net = personNet(pid);
+    var full = amount >= due;
+    var paid = Math.min(amount, due);
+    state.tx.push({
+      id: uid(), personId: pid, dir: net > 0 ? "out" : "in", amount: paid, date: date,
+      cat: "سداد", note: note || (full ? "سداد كامل" : "دفعة جزء"),
+      partial: !full, createdAt: Date.now()
+    });
+    save();
+    $("payOverlay").hidden = true;
+    refresh();
+    openPerson(pid, true);
+    var rest = due - paid;
+    toast(full ? "اتسجلت دفعة كاملة — الحساب بقى مصفّى" : "اتسجلت الدفعة — الباقي " + fmtNum(rest) + " " + state.settings.currency);
   }
 
   function settlePerson() {
@@ -808,6 +868,11 @@
       b.addEventListener("click", function () { setDir(b.getAttribute("data-dir")); });
     });
     $("entrySave").addEventListener("click", saveEntry);
+    $("personPay").addEventListener("click", openPay);
+    $("payClose").addEventListener("click", function () { $("payOverlay").hidden = true; });
+    $("payCancel").addEventListener("click", function () { $("payOverlay").hidden = true; });
+    $("paySave").addEventListener("click", savePay);
+    $("payAmount").addEventListener("input", updatePayPreview);
     $("entryDelete").addEventListener("click", deleteEntry);
     $("entryAmount").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveEntry(); } });
     $("entryPerson").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("entryAmount").focus(); } });

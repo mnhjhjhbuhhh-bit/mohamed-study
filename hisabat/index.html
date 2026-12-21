@@ -184,7 +184,7 @@
         <p class="muted">ودعاء للأستاذ محمد الشحات بالصحة والعافية.</p>
       </div>
 
-      <p class="foot">حساباتي · الإصدار ١.٠<br>بياناتك على جهازك، من غير حساب ولا سيرفر · اشتغل من غير نت</p>
+      <p class="foot">حساباتي · الإصدار ١٫١<br>بياناتك على جهازك، من غير حساب ولا سيرفر · اشتغل من غير نت</p>
     </section>
 
 
@@ -263,8 +263,31 @@
     </div>
     <div class="sheet-actions col">
       <button class="btn primary" id="personAdd">إضافة حركة للشخص</button>
+      <button class="btn" id="personPay">دفع (سداد جزء من اللي عليه)</button>
       <button class="btn ghost" id="personSettle" hidden>تم الحساب (تصفية الرصيد)</button>
       <button class="btn danger ghost" id="personDelete">حذف الشخص</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ شيت الدفعة ============ -->
+<div class="overlay" id="payOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head"><b id="payTitle">دفعة</b><button class="iconbtn" id="payClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-body">
+      <p class="muted" id="payInfo"></p>
+      <label class="field"><span>المبلغ المدفوع</span>
+        <div class="amount-box"><input id="payAmount" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+      </label>
+      <label class="field"><span>تاريخ الدفع</span><input id="payDate" type="date"></label>
+      <label class="field"><span>ملاحظة (اختياري)</span><input id="payNote" type="text" placeholder="مثلاً: دفع نص المبلغ كاش" autocomplete="off"></label>
+      <p class="muted" id="payPreview"></p>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn primary" id="paySave">سجّل الدفعة</button>
+      <button class="btn ghost" id="payCancel">إلغاء</button>
     </div>
   </div>
 </div>
