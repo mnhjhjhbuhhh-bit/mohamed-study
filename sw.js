@@ -71,6 +71,7 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
+  if (url.pathname.indexOf("/hisabat/") >= 0) return; /* حساباتي ليه service worker لوحده */
   if (url.origin === self.location.origin) {
     if (req.mode === "navigate") {
       var base = new URL("./", self.location.href).href;

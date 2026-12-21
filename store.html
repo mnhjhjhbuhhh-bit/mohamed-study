@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تطبيقات محمد — مجتهد وأذان</title>
+<title>تطبيقات محمد — مجتهد وأذان وحساباتي</title>
 <meta name="theme-color" content="#0b3b30">
-<meta name="description" content="مجتهد: جدول مذاكرة وتنبيهات وامتحانات. وأذان: مواقيت الصلاة والمصحف والأذكار — أوفلاين.">
-<meta property="og:title" content="تطبيقات محمد — مجتهد وأذان">
-<meta property="og:description" content="مجتهد للمذاكرة، وأذان للمواقيت والمصحف — من غير نت.">
+<meta name="description" content="مجتهد: جدول مذاكرة وتنبيهات وامتحانات. وأذان: مواقيت الصلاة والمصحف والأذكار. وحساباتي: دفتر حساباتك — أوفلاين.">
+<meta property="og:title" content="تطبيقات محمد — مجتهد وأذان وحساباتي">
+<meta property="og:description" content="مجتهد للمذاكرة، وأذان للمواقيت والمصحف، وحساباتي لفلوسك — من غير نت.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b30'/%3E%3Cpath d='M14 26l18-7 18 7-18 7z' fill='%23c9a24b'/%3E%3Cpath d='M21 33v9c0 4 5 7 11 7s11-3 11-7v-9l-11 4z' fill='none' stroke='%23c9a24b' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--g0:#0b3b30;--g1:#0f6b4f;--g2:#12946c;--gold:#c9a24b;--bg:#f5f2e9;--ink:#16261f;--muted:#4a5f55;--line:#e2dcc8}
@@ -80,6 +80,7 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
 .card .ci{flex:none;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center}
 .card .ci.mj{background:#eaf4ee;color:var(--g1)}
 .card .ci.az{background:#e6f1f2;color:#0f6b5f}
+.card .ci.hs{background:#fbf3df;color:#8a6f2c}
 .card .ci svg{width:30px;height:30px}
 .card .cb{flex:1;min-width:0}
 .card .cb b{display:block;font-size:16px;color:var(--g0);font-weight:800}
@@ -115,6 +116,7 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
     <span class="chip on">الكل</span>
     <span class="chip">مذاكرة</span>
     <span class="chip">صلاة ومصحف</span>
+    <span class="chip">حسابات</span>
     <span class="chip">أوفلاين</span>
   </div>
 
@@ -136,6 +138,15 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
         <div class="badges"><span class="badge gold">مذاكرة</span><span class="badge" data-size-study>١٣٠ كيلوبايت</span><span class="badge">أندرويد ٧+</span></div>
       </div>
       <a class="go" href="mohamed-study.apk" download>حمّل</a>
+    </div>
+    <div class="card">
+      <span class="ci hs"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M18 14h20a4 4 0 014 4v32H22a4 4 0 01-4-4z"/><path d="M25 24h11M25 32h8" stroke-linecap="round"/><circle cx="45" cy="45" r="9" fill="currentColor" stroke="none" opacity=".22"/><path d="M45 40v10M42 42.2h4.4a1.9 1.9 0 010 3.8h-3a1.9 1.9 0 000 3.8H48" stroke-linecap="round" stroke-width="2.2"/></svg></span>
+      <div class="cb">
+        <b>حساباتي</b>
+        <p>دفتر حساباتك: اللي ليك واللي عليك، إجماليات وتقارير ونسخة احتياطية.</p>
+        <div class="badges"><span class="badge gold">حسابات</span><span class="badge">من غير نت</span><span class="badge">من غير حساب</span></div>
+      </div>
+      <a class="go" href="hisabat/">افتح</a>
     </div>
   </div>
 
@@ -274,6 +285,64 @@ footer{text-align:center;font-size:12.5px;color:#6f7f76;padding:16px 16px 28px}
   <div class="note">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 10-3 6.2"/><path d="M20 5v7h-7"/></svg>
     <div>بيتحدّث لوحده: أي جديد في التطبيق بيوصلك أول ما تفتحه، وكل بياناتك — الجدول والنقاط والكلمات — محفوظة على جهازك.</div>
+  </div>
+
+  <section class="abhead" id="hisabaty" aria-label="تطبيق حساباتي" style="background:linear-gradient(160deg,#0b3b30,#0f6b4f 68%,#12946c)">
+    <div class="abicon">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 17h22a4 4 0 0 1 4 4v26H21a4 4 0 0 1-4-4z" fill="none" stroke="#c9a24b" stroke-width="3" stroke-linejoin="round"/><path d="M23 25h14M23 32h10" stroke="#f0d79a" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="44" r="9" fill="#12946c" stroke="#c9a24b" stroke-width="2.4"/><path d="M43 39.5v9M40.5 41.6h4a1.9 1.9 0 0 1 0 3.8h-3a1.9 1.9 0 0 0 0 3.8h4.2" stroke="#f0d79a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    </div>
+    <h2>حساباتي</h2>
+    <p class="abtag">دفتر حساباتك: كل قرش ليك عند حد، وكل قرش عليك لحد — بإجماليات وتقارير من غير ورق ولا حسابات على الآلة.</p>
+    <a class="dl" href="hisabat/">افتح حساباتي<span>من المتصفح · من غير تحميل</span></a>
+    <div class="abmeta">مجاني · من غير حساب ولا تسجيل · بيشتغل من غير نت · بياناتك على جهازك</div>
+  </section>
+
+  <div class="shots" aria-label="شاشات من تطبيق حساباتي">
+    <img src="shot-hisabaty-home.webp" alt="الشاشة الرئيسية: صافي الرصيد وليّا وعليّا" width="420" height="909" loading="lazy" decoding="async">
+    <img src="shot-hisabaty-moves.webp" alt="شاشة الحركات بالبحث والفلترة" width="420" height="909" loading="lazy" decoding="async">
+    <img src="shot-hisabaty-person.webp" alt="شاشة الشخص ورصيده وحركاته" width="420" height="909" loading="lazy" decoding="async">
+    <img src="shot-hisabaty-reports.webp" alt="شاشة التقارير: الشهور والفئات" width="420" height="909" loading="lazy" decoding="async">
+    <img src="shot-hisabaty-entry.webp" alt="شاشة تسجيل حركة جديدة" width="420" height="909" loading="lazy" decoding="async">
+  </div>
+  <div class="hint">اسحب الشاشات لليسار</div>
+
+  <section class="sec">
+    <h2>إيه اللي جواه؟</h2>
+    <ul class="feat">
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h11.5A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20H6a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M3.5 9.5h13a2 2 0 0 1 0 4h-13"/></svg></span>
+        <div><b>إجماليات على طول</b><small>صافي رصيدك في وشك: كام ليك عند الناس، وكام عليك، والفرق بينهم — بيتحدّث مع كل حركة.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M12 5l-6 6M12 5l6 6"/></svg></span>
+        <div><b>ليّا وعليّا في ثانية</b><small>زرارين على الرئيسية: سجّل اللي ليك أو اللي عليك، بالاسم والمبلغ والتاريخ والفئة وملاحظة.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 6M18 14.6c2 .7 3.4 2.4 3.4 5.4"/></svg></span>
+        <div><b>لكل شخص رصيده</b><small>شاشة «الناس» بتوريك رصيد كل واحد لوحده، وحركاته كلها، وزرار «تم الحساب» بيصفّي الرصيد في خطوة.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+        <div><b>بحث وفلترة</b><small>دوّر باسم أو ملاحظة، وفلتر بالنوع أو الشهر أو الفئة، وشوف إجمالي النتايج في نفس اللحظة.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><path d="M8 17v-5M12.5 17V8M17 17v-7"/></svg></span>
+        <div><b>تقارير</b><small>ملخص كل شهر، ومقارنة آخر ٦ شهور، وأكتر الفئات اللي بتدفع فيها، وأكتر الناس اللي ليك أو عليك عندهم.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div><b>نسخة احتياطية</b><small>تصدير ملف نسخة واستيراده في أي وقت، وتصدير جدول Excel، ومشاركة ملخص — وكل حاجة على جهازك.</small></div>
+      </li>
+      <li>
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.8 2-1.8 0-1.2-1-1.7-1-2.7 0-1 .8-1.5 1.8-1.5H16a5 5 0 005-5c0-3.9-4-7-9-7z"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+        <div><b>على مزاجك</b><small>وضع ليلي، عملة تختارها (جنيه أو غيرها)، وأرقام عربية أو إنجليزية.</small></div>
+      </li>
+    </ul>
+  </section>
+
+  <div class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M12 8v5M12 16.2v.1" stroke-linecap="round"/></svg>
+    <div>مفيش حساب ومفيش سيرفر: كل بياناتك محفوظة على جهازك انت. علشان كده خد نسخة احتياطية من الإعدادات كل فترة — ولو غيّرت الموبايل، استورد الملف وهتلاقي كل حاجة زي ما هي.</div>
   </div>
 
   <div class="store">
