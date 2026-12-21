@@ -295,8 +295,110 @@
       '</span><span class="ri-sub">' + esc(sub) + "</span></span>" +
       '<span class="ri-amt ' + (isSettle ? "settle" : t.dir) + '">' + bdi(t.dir === "in" ? "+" : "−", t.amount) +
       "<small>" + esc(dayLabel(t.date)) + "</small></span>";
-    row.onclick = function () { openEntry("edit", t.dir, t.id); };
+    row.setAttribute("data-id", t.id);
+    row.onclick = function () { toggleInline(t, row); };
     return row;
+  }
+
+  /* ---------------- تعديل الحركة جوه القايمة نفسها (من غير صفحة منفصلة) ---------------- */
+  var inline = { id: null, el: null, row: null };
+
+  function txById(id) {
+    return state.tx.filter(function (x) { return x.id === id; })[0];
+  }
+
+  function closeInline() {
+    if (inline.el && inline.el.parentNode) inline.el.parentNode.removeChild(inline.el);
+    if (inline.row) inline.row.classList.remove("sel");
+    inline = { id: null, el: null, row: null };
+  }
+
+  function toggleInline(t, row) {
+    if (inline.id === t.id) { closeInline(); return; }
+    closeInline();
+    var isPay = t.cat === "سداد";
+    var mode = isPay ? "pay" : t.dir;
+    var ed = el("div", "inline-edit");
+    ed.innerHTML =
+      '<div class="seg small ie-dir">' +
+        '<button type="button" data-d="in"' + (mode === "in" ? ' class="on"' : "") + '>ليّا</button>' +
+        '<button type="button" data-d="out"' + (mode === "out" ? ' class="on"' : "") + '>عليّا</button>' +
+        '<button type="button" data-d="pay"' + (mode === "pay" ? ' class="on"' : "") + '>دفع</button>' +
+      "</div>" +
+      '<div class="ie-row">' +
+        '<label class="field"><span>المبلغ</span><input class="ie-amount" type="text" inputmode="decimal" value="' + esc(String(t.amount)) + '"></label>' +
+        '<label class="field"><span>التاريخ</span><input class="ie-date" type="date" value="' + esc(t.date) + '"></label>' +
+      "</div>" +
+      '<label class="field"><span>ملاحظة</span><input class="ie-note" type="text" value="' + esc(t.note || "") + '" placeholder="اختياري"></label>' +
+      '<div class="ie-actions">' +
+        '<button type="button" class="btn primary ie-save">حفظ</button>' +
+        '<button type="button" class="btn ghost ie-del">حذف</button>' +
+        '<button type="button" class="btn ghost ie-cancel">إلغاء</button>' +
+      "</div>";
+    row.classList.add("sel");
+    row.parentNode.insertBefore(ed, row.nextSibling);
+    inline = { id: t.id, el: ed, row: row };
+
+    ed.querySelectorAll(".ie-dir button").forEach(function (b) {
+      b.onclick = function () {
+        ed.querySelectorAll(".ie-dir button").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+      };
+    });
+    ed.querySelector(".ie-save").onclick = function () { saveInline(t, ed); };
+    ed.querySelector(".ie-del").onclick = function () { deleteTxById(t.id); };
+    ed.querySelector(".ie-cancel").onclick = function () { closeInline(); };
+    var amt = ed.querySelector(".ie-amount");
+    if (amt) setTimeout(function () { try { amt.focus(); } catch (e) {} }, 80);
+  }
+
+  function saveInline(t, ed) {
+    var b = ed.querySelector(".ie-dir button.on");
+    var mode = b ? b.getAttribute("data-d") : t.dir;
+    var amount = parseAmount(ed.querySelector(".ie-amount").value);
+    var date = ed.querySelector(".ie-date").value || t.date;
+    var note = (ed.querySelector(".ie-note").value || "").trim();
+    if (!(amount > 0)) { toast("اكتب مبلغ أكبر من صفر"); return; }
+    t.amount = amount;
+    t.date = date;
+    if (mode === "pay") {
+      t.dir = "out"; t.cat = "سداد"; t.partial = true;
+      t.note = note || "دفعة جزء";
+    } else {
+      if (t.cat === "سداد") { t.cat = "أخرى"; delete t.partial; }
+      t.dir = mode;
+      t.note = note;
+    }
+    t.updatedAt = Date.now();
+    save(); closeInline(); refresh();
+    toast("اتعدّلت");
+  }
+
+  function deleteTxById(id) {
+    var t = txById(id);
+    if (!t) return;
+    var idx = state.tx.indexOf(t);
+    state.tx.splice(idx, 1);
+    save(); closeInline(); refresh();
+    toast("اتمسحت الحركة", {
+      label: "تراجع",
+      on: function () { state.tx.splice(idx, 0, t); save(); refresh(); toast("رجعت تاني"); }
+    });
+  }
+
+  /* من صفحة الشخص: نروح لشاشة الحركات ونفتح نفس السطر */
+  function focusTx(id) {
+    $("personOverlay").hidden = true;
+    ui.personId = null;
+    go("moves");
+    setTimeout(function () {
+      var row = document.querySelector('#movesList .row-item[data-id="' + id + '"]');
+      var t = txById(id);
+      if (row && t) {
+        try { row.scrollIntoView({ block: "center" }); } catch (e) {}
+        toggleInline(t, row);
+      }
+    }, 160);
   }
 
   /* ---------------- render: moves ---------------- */
@@ -673,7 +775,8 @@
         (isLate(t) ? ' <span class="pill late">متأخر</span>' : "") + "</span>" +
         '<span class="ri-sub">' + esc(dayLabel(t.date)) + (t.note ? " · " + esc(t.note) : "") + "</span></span>" +
         '<span class="ri-amt ' + (t.cat === "تصفية" ? "settle" : t.dir) + '">' + bdi(t.dir === "in" ? "+" : "−", t.amount) + "</span>";
-      r.onclick = function () { openEntry("edit", t.dir, t.id); };
+      r.setAttribute("data-id", t.id);
+      r.onclick = function () { focusTx(t.id); };
       if (t.voice) {
         var play = el("span", "voice-play", "▶ " + fmtDur(t.voiceDur || 0));
         play.setAttribute("role", "button");

@@ -1,5 +1,5 @@
 /* حساباتي: التطبيق يفتح من غير نت */
-var CACHE = "hisabaty-v3";
+var CACHE = "hisabaty-v4";
 var SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon.svg",
   "fonts/cairo-arabic.woff2", "fonts/cairo-latin.woff2", "fonts/cairo-latin-ext.woff2"];
 
