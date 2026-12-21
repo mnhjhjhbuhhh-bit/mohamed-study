@@ -583,17 +583,20 @@
       if (t) {
         t.personId = p.id; t.dir = ui.dir; t.amount = amount; t.date = date;
         t.due = due; t.note = note; t.cat = cat; t.updatedAt = Date.now();
+        if (voice.entry) { t.voice = voice.entry.data; t.voiceDur = voice.entry.dur; }
       }
     } else {
       state.tx.push({
         id: uid(), personId: p.id, dir: ui.dir, amount: amount, date: date,
-        due: due, note: note, cat: cat, createdAt: Date.now()
+        due: due, note: note, cat: cat, createdAt: Date.now(),
+        voice: voice.entry ? voice.entry.data : null, voiceDur: voice.entry ? voice.entry.dur : 0
       });
     }
     save();
     var wasEdit = !!ui.editId;
     closeEntry();
     toast(wasEdit ? "اتعدّلت" : "اتسجلت");
+    voice.entry = null; renderVoiceChip("entry");
     if (addedPerson) dhikrForNewPerson();
     refresh();
     if (ui.personId) openPerson(ui.personId, true);
@@ -649,12 +652,71 @@
         '<span class="ri-sub">' + esc(dayLabel(t.date)) + (t.note ? " · " + esc(t.note) : "") + "</span></span>" +
         '<span class="ri-amt ' + (t.cat === "تصفية" ? "settle" : t.dir) + '">' + bdi(t.dir === "in" ? "+" : "−", t.amount) + "</span>";
       r.onclick = function () { openEntry("edit", t.dir, t.id); };
+      if (t.voice) {
+        var play = el("span", "voice-play", "▶ " + fmtDur(t.voiceDur || 0));
+        play.setAttribute("role", "button");
+        play.style.cssText = "font-size:12px;color:#0b3b30;border:1px solid #d9d2c2;border-radius:8px;padding:2px 8px;margin-inline-start:6px";
+        play.onclick = function (ev) { ev.stopPropagation(); try { new Audio(t.voice).play(); } catch (e) {} };
+        r.querySelector(".ri-body").appendChild(play);
+      }
       box.appendChild(r);
     });
 
     $("personSettle").hidden = net === 0;
     $("personOverlay").hidden = false;
   }
+
+  /* ---------------- ملاحظة صوتية ---------------- */
+  var micIcon = '<svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>';
+  var voice = { entry: null, pay: null };
+  var recState = { mr: null, chunks: [], started: 0, key: null, timer: null, stream: null };
+
+  function voiceSupported() {
+    return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+  function fmtDur(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+
+  function renderVoiceChip(key) {
+    var box = $(key === "pay" ? "payVoice" : "entryVoice");
+    var v = voice[key];
+    if (!box) return;
+    if (!v) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<button type="button" data-play>▶ اسمع (' + fmtDur(v.dur) + ')</button><button type="button" data-del>امسح</button>';
+    box.querySelector("[data-play]").onclick = function () { try { new Audio(v.data).play(); } catch (e) {} };
+    box.querySelector("[data-del]").onclick = function () { voice[key] = null; renderVoiceChip(key); };
+  }
+
+  function toggleRec(key) {
+    var btn = $(key === "pay" ? "payMic" : "entryMic");
+    if (recState.mr) { stopRec(); return; }
+    if (!voiceSupported()) { toast("التسجيل مش متاح على المتصفح ده"); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mr = new MediaRecorder(stream);
+      recState = { mr: mr, chunks: [], started: Date.now(), key: key, stream: stream, timer: null };
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) recState.chunks.push(e.data); };
+      mr.onstop = function () {
+        var dur = Math.max(1, Math.round((Date.now() - recState.started) / 1000));
+        var k = recState.key;
+        var blob = new Blob(recState.chunks, { type: "audio/webm" });
+        var reader = new FileReader();
+        reader.onload = function () { voice[k] = { data: String(reader.result), dur: dur }; renderVoiceChip(k); };
+        reader.readAsDataURL(blob);
+        try { recState.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        clearInterval(recState.timer);
+        btn.classList.remove("rec");
+        btn.innerHTML = micIcon;
+        recState = { mr: null, chunks: [], started: 0, key: null, timer: null, stream: null };
+      };
+      mr.start();
+      btn.classList.add("rec");
+      recState.timer = setInterval(function () {
+        var s = Math.round((Date.now() - recState.started) / 1000);
+        btn.innerHTML = '<span style="font-size:11px;font-weight:700">' + s + 'ث</span>';
+      }, 500);
+    }).catch(function () { toast("محتاج إذن المايك للتسجيل"); });
+  }
+  function stopRec() { try { if (recState.mr && recState.mr.state !== "inactive") recState.mr.stop(); } catch (e) {} }
 
   /* ---------------- الدفعات (سداد جزء أو كل) ---------------- */
   function outstanding(pid) { return Math.abs(personNet(pid)); }
@@ -706,10 +768,12 @@
     state.tx.push({
       id: uid(), personId: pid, dir: net > 0 ? "out" : "in", amount: paid, date: date,
       cat: "سداد", note: note || (full ? "سداد كامل" : "دفعة جزء"),
-      partial: !full, createdAt: Date.now()
+      partial: !full, createdAt: Date.now(),
+      voice: voice.pay ? voice.pay.data : null, voiceDur: voice.pay ? voice.pay.dur : 0
     });
     save();
     $("payOverlay").hidden = true;
+    voice.pay = null; renderVoiceChip("pay");
     refresh();
     openPerson(pid, true);
     var rest = due - paid;
@@ -873,6 +937,8 @@
     $("payCancel").addEventListener("click", function () { $("payOverlay").hidden = true; });
     $("paySave").addEventListener("click", savePay);
     $("payAmount").addEventListener("input", updatePayPreview);
+    $("entryMic").addEventListener("click", function () { toggleRec("entry"); });
+    $("payMic").addEventListener("click", function () { toggleRec("pay"); });
     $("entryDelete").addEventListener("click", deleteEntry);
     $("entryAmount").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveEntry(); } });
     $("entryPerson").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("entryAmount").focus(); } });
