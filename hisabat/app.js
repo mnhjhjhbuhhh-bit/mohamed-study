@@ -32,11 +32,28 @@
     lastDeleted: null
   };
 
+  /* ---------------- native (Android app) storage ----------------
+     Inside the APK the page is served from the app's own assets. The native side keeps the
+     data in a file in the app's private storage, so nothing depends on browser storage
+     surviving; the web build keeps using localStorage. */
+  function nativeGet(k) {
+    try {
+      if (window.HisabatNative && window.HisabatNative.storageGet) return window.HisabatNative.storageGet(k);
+    } catch (e) {}
+    return null;
+  }
+  function nativeSet(k, v) {
+    try {
+      if (window.HisabatNative && window.HisabatNative.storageSet) { window.HisabatNative.storageSet(k, v); return true; }
+    } catch (e) {}
+    return false;
+  }
+
   /* ---------------- storage ---------------- */
   function load() {
     var base = { v: 1, settings: { name: "", currency: "ج.م", digits: "latin", theme: "auto" }, people: [], tx: [] };
     try {
-      var raw = localStorage.getItem(KEY);
+      var raw = nativeGet(KEY) || localStorage.getItem(KEY);
       if (!raw) return base;
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object") return base;
@@ -47,7 +64,9 @@
     } catch (e) { return base; }
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    var json = JSON.stringify(state);
+    if (nativeSet(KEY, json)) return;
+    try { localStorage.setItem(KEY, json); }
     catch (e) { toast("مساحة التخزين اتملّت — امسح نسخة قديمة"); }
   }
 
@@ -531,6 +550,15 @@
     });
   }
 
+  /* ذكر بيتقال كل مرة يتضاف شخص جديد، بالتناوب، ومحفوظ مع الإعدادات */
+  var DHIKR = ["صلى على النبي", "الحمد لله", "سبحان الله", "استغفر الله"];
+  function dhikrForNewPerson() {
+    var i = (parseInt(state.settings.dhikrIndex, 10) || 0) % DHIKR.length;
+    state.settings.dhikrIndex = (i + 1) % DHIKR.length;
+    save();
+    setTimeout(function () { toast(DHIKR[i]); }, 900);
+  }
+
   function saveEntry() {
     var name = ($("entryPerson").value || "").trim().replace(/\s+/g, " ");
     var amount = parseAmount($("entryAmount").value);
@@ -544,9 +572,11 @@
     if (!(amount > 0)) { toast("اكتب مبلغ أكبر من صفر"); $("entryAmount").focus(); return; }
 
     var p = state.people.filter(function (x) { return x.name.trim().toLowerCase() === name.toLowerCase(); })[0];
+    var addedPerson = false;
     if (!p) {
       p = { id: uid(), name: name, createdAt: Date.now() };
       state.people.push(p);
+      addedPerson = true;
     }
     if (ui.editId) {
       var t = state.tx.filter(function (x) { return x.id === ui.editId; })[0];
@@ -564,6 +594,7 @@
     var wasEdit = !!ui.editId;
     closeEntry();
     toast(wasEdit ? "اتعدّلت" : "اتسجلت");
+    if (addedPerson) dhikrForNewPerson();
     refresh();
     if (ui.personId) openPerson(ui.personId, true);
   }
