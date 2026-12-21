@@ -163,13 +163,8 @@
       <div class="card">
         <h3>النسخة الاحتياطية</h3>
         <p class="muted">كل بياناتك محفوظة على جهازك بس، مفيش حساب ولا سيرفر. خد نسخة كل فترة عشان متضيعش لو مسحت بيانات المتصفح أو غيّرت الموبايل.</p>
-        <div class="grid2">
-          <button class="btn" id="exportBtn">تصدير نسخة (ملف)</button>
-          <button class="btn" id="importBtn">استيراد نسخة</button>
-          <button class="btn ghost" id="csvBtn">تصدير جدول Excel</button>
-          <button class="btn ghost" id="shareBtn">مشاركة ملخص</button>
-        </div>
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button class="btn" data-go="backup">افتح شاشة النسخة الاحتياطية</button>
+        <p class="muted" id="backupStateMini"></p>
       </div>
 
       <div class="card">
@@ -179,6 +174,30 @@
       </div>
 
       <p class="foot">حساباتي · الإصدار ١.٠<br>بياناتك على جهازك، من غير حساب ولا سيرفر · اشتغل من غير نت</p>
+    </section>
+
+
+    <!-- ============ النسخة الاحتياطية ============ -->
+    <section class="view" id="view-backup" hidden>
+      <div class="card">
+        <h3>نسخة احتياطية</h3>
+        <p class="muted">بياناتك على جهازك بس — مفيش حساب ولا سيرفر، ومحدش يقدر يرجّعها لو ضاعت. نزّل نسخة كل فترة، والملف بيتحفظ في «التنزيلات» على الموبايل.</p>
+        <div class="grid2">
+          <button class="btn" id="exportBtn">تنزيل نسخة على الموبايل</button>
+          <button class="btn ghost" id="csvBtn">تصدير جدول Excel</button>
+          <button class="btn ghost" id="importBtn">استرجاع من ملف</button>
+          <button class="btn ghost" id="shareBtn">مشاركة ملخص</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <p class="muted" id="backupState"></p>
+      </div>
+
+      <div class="card">
+        <h3>إزاي ترجّع بياناتك؟</h3>
+        <p class="muted">دوس «استرجاع من ملف» واختار ملف النسخة (بينتهي بـ .json) اللي نزّلته قبل كده. الحركات والأشخاص هيستبدلوا اللي على الجهاز دلوقتي، فهتلاقي كل حاجة رجعت زي ما كانت.</p>
+      </div>
+
+      <button class="btn ghost" data-go="settings">رجوع للإعدادات</button>
     </section>
 
   </main>

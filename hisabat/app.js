@@ -194,7 +194,7 @@
   /* ---------------- navigation ---------------- */
   function go(view) {
     ui.view = view;
-    ["home", "moves", "people", "reports", "settings"].forEach(function (v) {
+    ["home", "moves", "people", "reports", "settings", "backup"].forEach(function (v) {
       var s = $("view-" + v);
       if (s) s.hidden = v !== view;
     });
@@ -206,6 +206,7 @@
     if (view === "people") renderPeople();
     if (view === "reports") renderReports();
     if (view === "settings") renderSettings();
+    if (view === "backup") renderBackup();
     window.scrollTo(0, 0);
   }
 
@@ -653,6 +654,11 @@
 
   /* ---------------- backup ---------------- */
   function download(filename, text, mime) {
+    // in the Android app the page is served from the APK's own assets: write the file
+    // through the native bridge so it lands in the phone's Downloads folder
+    if (window.HisabatNative && window.HisabatNative.saveFile) {
+      try { window.HisabatNative.saveFile(filename, text, mime || "application/json"); return; } catch (e) {}
+    }
     var blob = new Blob([text], { type: mime || "application/json;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -667,6 +673,9 @@
   function exportJson() {
     if (!state.tx.length && !state.people.length) { toast("مفيش بيانات تتصدّر"); return; }
     download("hisabaty-" + stamp() + ".json", JSON.stringify({ app: "hisabaty", v: 1, exportedAt: new Date().toISOString(), data: state }, null, 2));
+    state.settings.lastBackup = new Date().toISOString();
+    save();
+    if (ui.view === "backup") renderBackup();
     toast("النسخة اتنزلت على جهازك");
   }
   function exportCsv() {
@@ -716,6 +725,14 @@
       }
     };
     reader.readAsText(file);
+  }
+
+  /* ---------------- render: backup ---------------- */
+  function renderBackup() {
+    var when = state.settings.lastBackup ? dayLabel(state.settings.lastBackup.slice(0, 10)) : "لسه ما نزّلتش نسخة";
+    var line = "آخر نسخة: " + when + " · الحركات: " + state.tx.length + " · الأشخاص: " + state.people.length;
+    var big = $("backupState"); if (big) big.textContent = line;
+    var mini = $("backupStateMini"); if (mini) mini.textContent = line;
   }
 
   /* ---------------- theme ---------------- */
