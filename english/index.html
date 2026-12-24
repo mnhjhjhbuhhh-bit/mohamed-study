@@ -255,6 +255,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function sample(a,n){return shuffle(a).slice(0,n);}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fixEx(s){return String(s).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim();}
 function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 const ARD='٠١٢٣٤٥٦٧٨٩';
 function ar(n){return String(n).replace(/[0-9]/g,d=>ARD[+d]);}
@@ -317,7 +318,7 @@ function makeEnAr(word,pool){
   return {kind:'enar',label:'كلمة إنجليزي ← اختار معناها',text:word.en,lang:'en',hint:'',
     options:opts,answer:word.ar,
     why:'«'+word.en+'» معناها «'+word.ar+'».',
-    ex:(word.s?word.s.replace('___',word.en):''),
+    ex:(word.s?fixEx(word.s.replace('___',word.en)):''),
     rule:'',key:'w:'+word.en};
 }
 function makeArEn(word,pool){
@@ -327,7 +328,7 @@ function makeArEn(word,pool){
   return {kind:'aren',label:'معنى عربي ← اختار الكلمة الإنجليزية',text:word.ar,lang:'ar',hint:'',
     options:opts,answer:word.en,
     why:'«'+word.ar+'» = «'+word.en+'».',
-    ex:(word.s?word.s.replace('___',word.en):''),
+    ex:(word.s?fixEx(word.s.replace('___',word.en)):''),
     rule:'',key:'w:'+word.en};
 }
 function makeFill(word,pool){
@@ -347,7 +348,7 @@ function makeSpell(word){
   return {kind:'spell',label:'اكتب الكلمة الإنجليزية',text:word.ar,lang:'ar',hint:'الحروف: '+hint,
     options:null,answer:word.en,
     why:'الكتابة الصح: «'+word.en+'».',
-    ex:(word.s?word.s.replace('___',word.en):''),
+    ex:(word.s?fixEx(word.s.replace('___',word.en)):''),
     rule:'',key:'s:'+word.en};
 }
 function makeGrammar(g,rule){
