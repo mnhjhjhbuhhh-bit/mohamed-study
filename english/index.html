@@ -85,14 +85,15 @@ h1,h2,h3{margin:0;line-height:1.35}
 .lvl .e{font-size:12px;color:var(--dim);direction:ltr;text-align:right;margin-top:2px}
 .lvl .st{font-size:15px;letter-spacing:1px;margin-top:6px}
 .lvl.locked{filter:grayscale(.7) brightness(.65);cursor:not-allowed}
-.lvl .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;background:rgba(5,8,25,.55)}
+.lvl .lock{position:absolute;top:8px;left:8px;font-size:20px;background:rgba(5,8,25,.6);border-radius:10px;padding:2px 6px}
 .lvl.done{border-color:rgba(255,209,102,.5)}
 .big{font-size:52px;text-align:center;line-height:1.2}
 .statrow{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px dashed rgba(255,255,255,.12);font-size:17px}
 .statrow:last-child{border:0}
 .statrow b{font-weight:900}
-.badge{display:inline-flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;font-size:12px;width:31%;text-align:center;margin:3px 0}
+.badge{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 8px;font-size:11.5px;line-height:1.35;width:31%;min-width:96px;text-align:center;margin:3px 0}
+.badge b{font-size:12.5px;display:block}
 .badge .i{font-size:26px}
 .badge.off{opacity:.35;filter:grayscale(1)}
 .mistake{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;margin-bottom:10px;font-size:15px;line-height:1.7}
@@ -139,7 +140,7 @@ h1,h2,h3{margin:0;line-height:1.35}
           <div><div style="font-size:24px;font-weight:900" id="home-streak">0</div><div class="small">أطول سلسلة</div></div>
         </div>
       </div>
-      <button class="btn" id="btn-play">ابدأ اللعب ▶</button>
+      <button class="btn" id="btn-play">🎮 ابدأ اللعب</button>
       <button class="btn alt" id="btn-mistakes">📕 مراجعة أخطائي <span id="mist-count" class="small"></span></button>
       <button class="btn ghost" id="btn-badges">🏅 الأوسمة</button>
       <div class="small" style="text-align:center">مفيش نت مطلوب بعد التحميل — كل حاجة على جهازك</div>
@@ -200,7 +201,7 @@ h1,h2,h3{margin:0;line-height:1.35}
       <div id="res-badges"></div>
       <button class="btn" id="btn-again">العب تاني 🔄</button>
       <button class="btn alt" id="btn-review-now">📕 راجع أخطائي</button>
-      <button class="btn ghost" id="btn-nextlevel">المرحلة اللي بعدها →</button>
+      <button class="btn ghost" id="btn-nextlevel">المرحلة اللي بعدها ←</button>
     </div>
   </section>
 
@@ -251,6 +252,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[
 function sample(a,n){return shuffle(a).slice(0,n);}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
+const ARD='٠١٢٣٤٥٦٧٨٩';
+function ar(n){return String(n).replace(/[0-9]/g,d=>ARD[+d]);}
 function totalStars(){return Object.values(ST.stars).reduce((a,b)=>a+b,0);}
 
 /* ============ sound ============ */
@@ -442,11 +445,11 @@ function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 
 /* ============ home ============ */
 function renderHome(){
-  $('#home-stars').textContent=totalStars();
-  $('#home-best').textContent=fmt(ST.bestScore||0);
-  $('#home-streak').textContent=ST.bestCombo||0;
+  $('#home-stars').textContent=ar(totalStars());
+  $('#home-best').textContent=ar(fmt(ST.bestScore||0));
+  $('#home-streak').textContent=ar(ST.bestCombo||0);
   const n=ST.mistakes.length;
-  $('#mist-count').textContent=n?('('+n+')'):'';
+  $('#mist-count').textContent=n?(' • '+ar(n)):'';
   $('#btn-sound2').textContent=ST.settings.sound?'🔊':'🔇';
 }
 
@@ -478,7 +481,7 @@ function renderLevels(){
     if(un)d.onclick=()=>{SFX.click();startRound(lv.id);};
     g.appendChild(d);
   });
-  $('#lv-stars').textContent=totalStars();
+  $('#lv-stars').textContent=ar(totalStars());
   const pct=Math.min(100,Math.round(totalStars()/(LEVELS.length*3)*100));
   $('#lv-progress').style.width=pct+'%';
 }
@@ -513,8 +516,8 @@ function renderHearts(){
 }
 function renderQuestion(){
   const q=G.qs[G.idx];G.answered=false;
-  $('#hud-score').textContent=fmt(G.score);
-  $('#hud-qnum').textContent=(G.idx+1)+'/'+G.qs.length;
+  $('#hud-score').textContent=ar(fmt(G.score));
+  $('#hud-qnum').textContent=ar(G.idx+1)+'/'+ar(G.qs.length);
   $('#hud-combo').textContent='x'+comboMult();
   renderHearts();
   $('#fb').className='fb';$('#fb').innerHTML='';
@@ -556,12 +559,12 @@ function startTimer(sec){
   clearInterval(timerId);
   G.tMax=sec;G.tLeft=sec;
   const fill=$('#timerfill'),tl=$('#hud-time');
-  fill.style.width='100%';tl.textContent=sec;
+  fill.style.width='100%';tl.textContent=ar(sec);
   timerId=setInterval(()=>{
     G.tLeft-=0.1;
     if(G.tLeft<0)G.tLeft=0;
     fill.style.width=(G.tLeft/G.tMax*100)+'%';
-    tl.textContent=Math.ceil(G.tLeft);
+    tl.textContent=ar(Math.ceil(G.tLeft));
     if(G.tLeft<=0){clearInterval(timerId);if(!G.answered)timeUp();}
   },100);
 }
@@ -630,7 +633,7 @@ function finishAnswer(ok,chosen,correct,q){
     if(ST.mistakes.length>80)ST.mistakes=ST.mistakes.slice(0,80);
     save();
   }
-  $('#hud-score').textContent=fmt(G.score);
+  $('#hud-score').textContent=ar(fmt(G.score));
   $('#hud-combo').textContent='x'+comboMult();
   renderHearts();
   const last=(G.idx>=G.qs.length-1)||(G.hearts<=0);
@@ -686,10 +689,10 @@ function endRound(){
     'أداء قوي! باقي شوية وتوصل للتلات نجوم.',
     'جولة شبه كاملة — جاهز للمرحلة اللي بعدها!'];
   $('#res-msg').textContent=msgs[stars];
-  $('#res-score').textContent=fmt(G.score);
-  $('#res-acc').textContent=G.correct+'/'+total;
-  $('#res-combo').textContent=G.maxCombo;
-  $('#res-best').textContent=fmt(ST.best[id]||G.score);
+  $('#res-score').textContent=ar(fmt(G.score));
+  $('#res-acc').textContent=ar(G.correct)+'/'+ar(total);
+  $('#res-combo').textContent=ar(G.maxCombo);
+  $('#res-best').textContent=ar(fmt(ST.best[id]||G.score));
   const bl=$('#res-badges');bl.innerHTML='';
   const newb=BADGES.filter(b=>ST.badges[b.id]&&Date.now()-ST.badges[b.id]<120000);
   if(newb.length){
