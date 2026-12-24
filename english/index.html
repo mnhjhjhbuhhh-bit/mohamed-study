@@ -74,6 +74,8 @@ h1,h2,h3{margin:0;line-height:1.35}
 .fb .hd{font-weight:900;font-size:17px;margin-bottom:6px}
 .fb .why{color:#e8ecff}
 .fb .rule{margin-top:8px;font-size:14px;color:var(--gold);font-weight:700}
+.fb .ex{margin-top:8px;direction:ltr;text-align:left;background:rgba(0,0,0,.22);border-radius:10px;padding:8px 10px;font-size:15px;color:#dfe6ff;line-height:1.6}
+#btn-next{position:sticky;bottom:6px;z-index:5}
 .levelgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .lvl{position:relative;border-radius:20px;padding:14px;background:linear-gradient(160deg,#2a3372,#1d2454);
   border:1px solid rgba(255,255,255,.1);cursor:pointer;overflow:hidden;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
@@ -307,7 +309,8 @@ function makeEnAr(word,pool){
   const opts=shuffle([{text:word.ar,ok:true}].concat(others.map(o=>({text:o.ar,ok:false}))));
   return {kind:'enar',label:'كلمة إنجليزي ← اختار معناها',text:word.en,lang:'en',hint:'',
     options:opts,answer:word.ar,
-    why:'«'+word.en+'» معناها «'+word.ar+'».'+(word.s?' مثال: '+word.s.replace('___',word.en):''),
+    why:'«'+word.en+'» معناها «'+word.ar+'».',
+    ex:(word.s?word.s.replace('___',word.en):''),
     rule:'',key:'w:'+word.en};
 }
 function makeArEn(word,pool){
@@ -317,6 +320,7 @@ function makeArEn(word,pool){
   return {kind:'aren',label:'معنى عربي ← اختار الكلمة الإنجليزية',text:word.ar,lang:'ar',hint:'',
     options:opts,answer:word.en,
     why:'«'+word.ar+'» = «'+word.en+'».',
+    ex:(word.s?word.s.replace('___',word.en):''),
     rule:'',key:'w:'+word.en};
 }
 function makeFill(word,pool){
@@ -324,9 +328,10 @@ function makeFill(word,pool){
   const others=sample(pool.filter(w=>w.en!==word.en),3);
   if(others.length<3)return null;
   const opts=shuffle([{text:word.en,ok:true}].concat(others.map(o=>({text:o.en,ok:false}))));
-  return {kind:'fill',label:'كمّل الجملة بالكلمة الصح',text:word.s.replace('___','______'),lang:'en',hint:'«'+word.ar+'»',
+  return {kind:'fill',label:'كمّل الجملة بالكلمة الصح',text:word.s.replace('___','______'),lang:'en',hint:'',
     options:opts,answer:word.en,
-    why:'الجملة كاملة: '+word.s.replace('___',word.en)+' — و«'+word.en+'» معناها «'+word.ar+'».',
+    why:'«'+word.en+'» معناها «'+word.ar+'».',
+    ex:word.s.replace('___',word.en),
     rule:'',key:'f:'+word.en};
 }
 function makeSpell(word){
@@ -334,18 +339,19 @@ function makeSpell(word){
   const hint=parts.map(p=>p[0]+'_'.repeat(Math.max(0,p.length-1))).join(' ');
   return {kind:'spell',label:'اكتب الكلمة الإنجليزية',text:word.ar,lang:'ar',hint:'الحروف: '+hint,
     options:null,answer:word.en,
-    why:'الكتابة الصح: «'+word.en+'» ('+word.en.toUpperCase()+').',
+    why:'الكتابة الصح: «'+word.en+'».',
+    ex:(word.s?word.s.replace('___',word.en):''),
     rule:'',key:'s:'+word.en};
 }
 function makeGrammar(g,rule){
   return {kind:'gram',label:'قواعد',text:g[0],lang:'en',hint:'',
     options:g[1].map((o,i)=>({text:o,ok:i===g[2]})),answer:g[1][g[2]],
-    why:g[3],rule:rule||'',key:'g:'+g[0]};
+    why:g[3],ex:'',rule:rule||'',key:'g:'+g[0]};
 }
 function makeComp(q){
   return {kind:'comp',label:'من القصة',text:q[0],lang:'ar',hint:'',
     options:q[1].map((o,i)=>({text:o,ok:i===q[2]})),answer:q[1][q[2]],
-    why:q[3],rule:'',key:'c:'+q[0]};
+    why:q[3],ex:'',rule:'',key:'c:'+q[0]};
 }
 
 function buildRound(levelId){
@@ -492,7 +498,7 @@ function startMistakesRound(){
   if(!ST.mistakes.length){toast('مفيش أخطاء');return;}
   const qs=sample(ST.mistakes,Math.min(12,ST.mistakes.length)).map(m=>({
     kind:m.kind,label:m.label,text:m.text,lang:m.lang,hint:m.hint,options:m.options,
-    answer:m.answer,why:m.why,rule:m.rule,key:m.key
+    answer:m.answer,why:m.why,ex:m.ex,rule:m.rule,key:m.key
   }));
   G={level:{id:'mist',n:'مراجعة',t:'أخطائي',e:'Your mistakes'},qs:qs,idx:0,score:0,hearts:3,combo:0,maxCombo:0,
      correct:0,wrong:0,answered:false,tLeft:0,tMax:25,roundMistakes:[],mode:'mistakes'};
@@ -602,6 +608,7 @@ function finishAnswer(ok,chosen,correct,q){
     fb.className='fb on good';
     fb.innerHTML='<div class="hd">✅ صح! '+(G.combo>=3?('سلسلة ×'+G.combo):'')+'</div>'+
       '<div class="why">'+esc(q.why||'')+'</div>'+
+      (q.ex?'<div class="ex" dir="ltr">'+esc(q.ex)+'</div>':'')+
       (q.rule?'<div class="rule">📌 '+esc(q.rule)+'</div>':'');
     if(G.combo===5)grantBadge('combo5');
     if(G.combo===10)grantBadge('combo10');
@@ -613,9 +620,10 @@ function finishAnswer(ok,chosen,correct,q){
     fb.innerHTML='<div class="hd">❌ غلط</div>'+
       '<div class="why">الإجابة الصح: <b style="color:#8affc1">'+esc(correct)+'</b></div>'+
       '<div class="why">'+esc(q.why||'')+'</div>'+
+      (q.ex?'<div class="ex" dir="ltr">'+esc(q.ex)+'</div>':'')+
       (q.rule?'<div class="rule">📌 '+esc(q.rule)+'</div>':'');
     const m={key:q.key,kind:q.kind,label:q.label,text:q.text,lang:q.lang,hint:q.hint,options:q.options,
-      answer:q.answer,why:q.why,rule:q.rule,level:G.level.id,ts:Date.now(),chosen:chosen};
+      answer:q.answer,why:q.why,ex:q.ex,rule:q.rule,level:G.level.id,ts:Date.now(),chosen:chosen};
     G.roundMistakes.push(m);
     ST.mistakes=ST.mistakes.filter(x=>x.key!==q.key);
     ST.mistakes.unshift(m);
@@ -629,6 +637,7 @@ function finishAnswer(ok,chosen,correct,q){
   const nb=$('#btn-next');
   nb.style.display='block';
   nb.textContent=last?'النتيجة 🏁':'التالي ←';
+  setTimeout(()=>{try{fb.scrollIntoView({block:'end',behavior:'smooth'});}catch(e){}},60);
 }
 function nextQuestion(){
   if(G.hearts<=0||G.idx>=G.qs.length-1){endRound();return;}
@@ -708,6 +717,7 @@ function renderMistakes(){
     d.innerHTML='<div class="q">'+esc(m.text)+'</div>'+
       '<div>الصح: <span class="a">'+esc(m.answer)+'</span>'+(m.chosen?' • انت اخترت: <span class="w">'+esc(m.chosen)+'</span>':'')+'</div>'+
       '<div class="why">'+esc(m.why||'')+'</div>'+
+      (m.ex?'<div class="ex" dir="ltr">'+esc(m.ex)+'</div>':'')+
       (m.rule?'<div class="why" style="color:var(--gold)">📌 '+esc(m.rule)+'</div>':'');
     box.appendChild(d);
   });
