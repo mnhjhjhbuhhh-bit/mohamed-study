@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141a3a">
+<title>لعبة الإنجليزي — تالتة ثانوي</title>
+<style>
+:root{
+  --bg1:#0e1330; --bg2:#1b2150; --card:#222a5c; --card2:#2b3472;
+  --gold:#ffd166; --green:#28d17c; --red:#ff5f6d; --blue:#4cc9f0;
+  --purple:#9b6bff; --txt:#f4f6ff; --dim:#a8b0d8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  background:radial-gradient(1200px 700px at 50% -10%,#2a3374 0%,var(--bg1) 55%,#080b1f 100%);
+  color:var(--txt);direction:rtl;overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;
+}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:14px 14px 28px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;animation:fade .28s ease}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+h1,h2,h3{margin:0;line-height:1.35}
+.title{font-size:30px;font-weight:800;letter-spacing:-.3px;
+  background:linear-gradient(90deg,#ffd166,#ff9f43,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);font-size:15px;margin-top:6px}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border-radius:20px;padding:16px;
+  box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07)}
+.btn{border:0;border-radius:16px;padding:16px 18px;font-size:19px;font-weight:800;font-family:inherit;
+  color:#101636;background:linear-gradient(180deg,#ffd977,#ffb02e);cursor:pointer;
+  box-shadow:0 6px 0 #b3761a,0 10px 20px rgba(0,0,0,.25);transition:transform .06s,box-shadow .06s;width:100%}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b3761a}
+.btn.alt{background:linear-gradient(180deg,#7ee0ff,#3ab7e8);box-shadow:0 6px 0 #1d6d8c,0 10px 20px rgba(0,0,0,.25);color:#062431}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);box-shadow:none;border:1px solid rgba(255,255,255,.14)}
+.btn.small{padding:11px 14px;font-size:16px;border-radius:13px;width:auto}
+.btn:disabled{opacity:.5;pointer-events:none}
+.hud{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:10px}
+.pill{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 12px;display:flex;align-items:center;gap:6px}
+.hearts{letter-spacing:2px;font-size:19px}
+.heart{transition:transform .25s,opacity .25s;display:inline-block}
+.heart.dead{opacity:.22;transform:scale(.8)}
+.timerbar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:2px 0 14px}
+.timerfill{height:100%;width:100%;background:linear-gradient(90deg,#28d17c,#ffd166,#ff5f6d);transition:width .2s linear}
+.qcard{background:linear-gradient(160deg,#262f66,#1c2450);border:1px solid rgba(255,255,255,.09);
+  border-radius:22px;padding:20px 16px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.qlabel{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.4px}
+.qtext{font-size:25px;font-weight:800;line-height:1.6;word-break:break-word}
+.qtext.en{direction:ltr;font-size:30px;letter-spacing:.3px}
+.qhint{font-size:15px;color:var(--dim)}
+.answers{display:grid;gap:10px;margin-top:14px}
+.ans{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:var(--txt);
+  border-radius:16px;padding:16px 14px;font-size:19px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center;
+  transition:transform .08s,background .15s,border-color .15s}
+.ans:active{transform:scale(.985)}
+.ans.en{direction:ltr;font-size:21px}
+.ans.correct{background:linear-gradient(180deg,#37e08c,#1fae67);border-color:#37e08c;color:#04220f;animation:pop .35s}
+.ans.wrong{background:linear-gradient(180deg,#ff6b78,#e0333f);border-color:#ff6b78;color:#2a0407;animation:shake .35s}
+.ans.dim{opacity:.45}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.spellbox{display:flex;gap:8px;justify-content:center;flex-direction:column;align-items:stretch}
+.spellin{border-radius:16px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;
+  font-size:24px;font-weight:800;padding:14px;text-align:center;direction:ltr;font-family:inherit;letter-spacing:2px}
+.spellin:focus{outline:none;border-color:var(--gold)}
+.fb{margin-top:12px;border-radius:18px;padding:14px;font-size:16px;line-height:1.75;display:none;animation:fade .2s}
+.fb.on{display:block}
+.fb.good{background:rgba(40,209,124,.15);border:1px solid rgba(40,209,124,.5)}
+.fb.bad{background:rgba(255,95,109,.14);border:1px solid rgba(255,95,109,.5)}
+.fb .hd{font-weight:900;font-size:17px;margin-bottom:6px}
+.fb .why{color:#e8ecff}
+.fb .rule{margin-top:8px;font-size:14px;color:var(--gold);font-weight:700}
+.levelgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lvl{position:relative;border-radius:20px;padding:14px;background:linear-gradient(160deg,#2a3372,#1d2454);
+  border:1px solid rgba(255,255,255,.1);cursor:pointer;overflow:hidden;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+.lvl:active{transform:scale(.98)}
+.lvl .n{font-size:13px;color:var(--blue);font-weight:800}
+.lvl .t{font-size:17px;font-weight:800;margin-top:3px}
+.lvl .e{font-size:12px;color:var(--dim);direction:ltr;text-align:right;margin-top:2px}
+.lvl .st{font-size:15px;letter-spacing:1px;margin-top:6px}
+.lvl.locked{filter:grayscale(.7) brightness(.65);cursor:not-allowed}
+.lvl .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;background:rgba(5,8,25,.55)}
+.lvl.done{border-color:rgba(255,209,102,.5)}
+.big{font-size:52px;text-align:center;line-height:1.2}
+.statrow{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px dashed rgba(255,255,255,.12);font-size:17px}
+.statrow:last-child{border:0}
+.statrow b{font-weight:900}
+.badge{display:inline-flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;font-size:12px;width:31%;text-align:center;margin:3px 0}
+.badge .i{font-size:26px}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.mistake{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;margin-bottom:10px;font-size:15px;line-height:1.7}
+.mistake .q{font-weight:800;margin-bottom:4px}
+.mistake .a{color:var(--green);font-weight:800}
+.mistake .w{color:var(--red)}
+.mistake .why{color:var(--dim);font-size:14px;margin-top:4px}
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.icobtn{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);
+  color:var(--txt);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.combo{font-weight:900;color:var(--gold);font-size:17px}
+.combo.pop{animation:pop .3s}
+.float{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;color:var(--gold);
+  pointer-events:none;opacity:0;z-index:99}
+.float.go{animation:floatup .9s ease-out}
+@keyframes floatup{0%{opacity:1;transform:translate(-50%,-40%) scale(.8)}100%{opacity:0;transform:translate(-50%,-140%) scale(1.3)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:98;overflow:hidden}
+.dot{position:absolute;width:10px;height:10px;border-radius:3px;animation:fall 1.6s linear forwards}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.1}}
+.center{display:flex;flex-direction:column;justify-content:center;flex:1;gap:14px}
+.small{font-size:13px;color:var(--dim);line-height:1.7}
+.glow{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,209,102,0))}50%{filter:drop-shadow(0 0 14px rgba(255,209,102,.65))}}
+.progressline{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}
+.progressline > i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));width:0}
+@media(max-width:360px){.qtext{font-size:21px}.qtext.en{font-size:25px}.ans{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="scr-home" class="screen on">
+    <div class="center">
+      <div style="text-align:center">
+        <div style="font-size:64px" class="glow">🎮</div>
+        <h1 class="title">لعبة الإنجليزي</h1>
+        <div class="sub">تالتة ثانوي — المنهج كامل باللعب</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="row" style="justify-content:space-around">
+          <div><div style="font-size:24px;font-weight:900" id="home-stars">0</div><div class="small">نجوم</div></div>
+          <div><div style="font-size:24px;font-weight:900" id="home-best">0</div><div class="small">أعلى نتيجة</div></div>
+          <div><div style="font-size:24px;font-weight:900" id="home-streak">0</div><div class="small">أطول سلسلة</div></div>
+        </div>
+      </div>
+      <button class="btn" id="btn-play">ابدأ اللعب ▶</button>
+      <button class="btn alt" id="btn-mistakes">📕 مراجعة أخطائي <span id="mist-count" class="small"></span></button>
+      <button class="btn ghost" id="btn-badges">🏅 الأوسمة</button>
+      <div class="small" style="text-align:center">مفيش نت مطلوب بعد التحميل — كل حاجة على جهازك</div>
+    </div>
+  </section>
+
+  <!-- LEVELS -->
+  <section id="scr-levels" class="screen">
+    <div class="topbar">
+      <button class="icobtn" data-back="scr-home">→</button>
+      <div class="spacer"></div>
+      <div class="pill"><span id="lv-stars">0</span> ⭐</div>
+      <button class="icobtn" id="btn-sound2">🔊</button>
+    </div>
+    <h2 style="font-size:23px">اختار المرحلة</h2>
+    <div class="sub">كل وحدة مرحلة، والقصة مراحل لوحدها</div>
+    <div class="progressline"><i id="lv-progress"></i></div>
+    <div class="levelgrid" id="levelgrid"></div>
+    <div style="height:14px"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="scr-game" class="screen">
+    <div class="hud">
+      <button class="icobtn" id="btn-quit" style="width:38px;height:38px;font-size:17px">✕</button>
+      <div class="hearts" id="hud-hearts"></div>
+      <div class="spacer"></div>
+      <div class="pill"><span id="hud-score">0</span> نقطة</div>
+      <div class="pill combo" id="hud-combo">x1</div>
+    </div>
+    <div class="row" style="font-size:13px;color:var(--dim);font-weight:800;margin-bottom:4px">
+      <span id="hud-qnum">1/12</span><div class="spacer"></div><span id="hud-time">25</span>
+    </div>
+    <div class="timerbar"><div class="timerfill" id="timerfill"></div></div>
+    <div class="qcard">
+      <div class="qlabel" id="q-label">كلمة إنجليزي ← معناها</div>
+      <div class="qtext" id="q-text">…</div>
+      <div class="qhint" id="q-hint"></div>
+    </div>
+    <div class="answers" id="answers"></div>
+    <div class="fb" id="fb"></div>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-next" style="display:none;margin-top:12px">التالي ←</button>
+  </section>
+
+  <!-- RESULT -->
+  <section id="scr-result" class="screen">
+    <div class="center">
+      <div class="big" id="res-stars">⭐⭐⭐</div>
+      <h2 id="res-title" style="text-align:center;font-size:26px">تمام!</h2>
+      <div class="sub" id="res-msg" style="text-align:center"></div>
+      <div class="card">
+        <div class="statrow"><span>النقاط</span><b id="res-score">0</b></div>
+        <div class="statrow"><span>إجابات صح</span><b id="res-acc">0/0</b></div>
+        <div class="statrow"><span>أطول سلسلة</span><b id="res-combo">0</b></div>
+        <div class="statrow"><span>أعلى نتيجة في المرحلة</span><b id="res-best">0</b></div>
+      </div>
+      <div id="res-badges"></div>
+      <button class="btn" id="btn-again">العب تاني 🔄</button>
+      <button class="btn alt" id="btn-review-now">📕 راجع أخطائي</button>
+      <button class="btn ghost" id="btn-nextlevel">المرحلة اللي بعدها →</button>
+    </div>
+  </section>
+
+  <!-- MISTAKES -->
+  <section id="scr-mistakes" class="screen">
+    <div class="topbar">
+      <button class="icobtn" data-back="scr-home">→</button>
+      <div class="spacer"></div>
+      <h2 style="font-size:20px">مراجعة أخطائي</h2>
+      <div class="spacer"></div>
+      <button class="icobtn" id="btn-clear-mist" title="مسح">🗑️</button>
+    </div>
+    <div id="mistakes-list" style="overflow-y:auto;padding-bottom:20px"></div>
+    <button class="btn" id="btn-quiz-mistakes">اختبرني في أخطائي 🎯</button>
+  </section>
+
+  <!-- BADGES -->
+  <section id="scr-badges" class="screen">
+    <div class="topbar">
+      <button class="icobtn" data-back="scr-home">→</button>
+      <div class="spacer"></div>
+      <h2 style="font-size:20px">الأوسمة</h2>
+      <div class="spacer"></div>
+      <div style="width:44px"></div>
+    </div>
+    <div id="badges-list" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between"></div>
+  </section>
+
+</div>
+<div class="float" id="float"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+window.GAME_DATA={"units": [{"id": "u1", "title_ar": "عالم الرعاية الصحية", "title_en": "Inside the World of Care", "words": [["shift", "وردية العمل", "Nurses in this hospital work a 12-hour ___ ."], ["patient", "مريض", "The ___ thanked the nurse for her care."], ["nurse", "ممرض/ممرضة", "A ___ checks the patients' charts every morning."], ["emergency", "حالة طارئة", "In an ___ , call the ambulance immediately."], ["administer", "يُعطي دواءً أو علاجًا", "Doctors ___ medicine to patients twice a day."], ["medication", "دواء", "The nurse gave the patient the correct ___ for the pain."], ["chaos", "فوضى", "There was complete ___ in the market after the accident."], ["victim", "مُصاب/ضحية", "The rescue team helped the accident ___ before the ambulance arrived."], ["heartbreaking", "مُحزن جدًا", "Seeing the injured child was a ___ moment for the whole team."], ["rewarding", "مُجزٍ ومُرضٍ", "Helping patients recover is a ___ feeling."], ["collapse", "ينهار/يُغشى عليه", "If you don't eat, you may ___ in the street."], ["grab", "يمسك بسرعة", "The firefighter had to ___ the child's arm."], ["pulse", "نبض", "The nurse checked the man's ___ on his wrist."], ["consciousness", "الوعي", "The patient lost ___ after the accident."], ["paramedics", "مسعفون", "The ___ arrived within minutes and gave first aid."], ["chest", "صدر", "He felt a sharp pain in his ___ ."], ["exhausted", "منهك", "After a 12-hour shift, she felt completely ___ ."], ["teamwork", "عمل جماعي", "Good ___ helped the team save the patient."], ["treatment", "علاج", "The doctor started the ___ immediately."], ["ambulance", "إسعاف", "The ___ took the injured man to hospital."], ["staff", "طاقم العمل", "The hospital ___ works day and night."], ["buzz", "همهمة/ضجيج", null]], "grammar": {"rule_ar": "المضارع التام (have/has + التصريف الثالث) للفعل اللي بدأ في الماضي وله صلة بالحاضر، والمضارع التام المستمر (have/has been + ing) للفعل اللي لسه مستمر وبنؤكد على مدته.", "qs": [["She ___ in this hospital since 2019.", ["has worked", "is working", "worked", "works"], 0, "مع since (من سنة ٢٠١٩ لحد الآن) بنستخدم المضارع التام: has worked، لأن الفعل بدأ في الماضي ومستمر ومؤثر في الحاضر."], ["They ___ for three hours and haven't finished yet.", ["have cleaned", "have been cleaning", "clean", "cleaned"], 1, "المضارع التام المستمر (have been + ing) بيلزمنا هنا لأن الفعل لسه شغال ومستمر من ثلاث ساعات، وبنسأل عن مدة استمراره."], ["The nurses ___ three patients so far today.", ["examine", "examined", "have examined", "are examining"], 2, "كلمة so far (حتى الآن) إشارة مضارع تام: have examined، لأن العدد مش نهائي واليوم لسه مستمر."], ["How long ___ you ___ the night shift?", ["have / been working", "did / work", "are / working", "do / work"], 0, "السؤال عن مدة مستمرة من الماضي للحاضر يستخدم How long + المضارع التام المستمر: have you been working."], ["He ___ just finished his report.", ["has", "have", "had", "is"], 0, "كلمة just مع المضارع التام: has just finished. والفاعل He مفرد فبنستخدم has مش have."], ["I ___ my hands, so they are clean now.", ["washed", "have washed", "wash", "had washed"], 1, "النتيجة موجودة دلوقتي (إيديّ نظيفة)، فالمطلوب المضارع التام have washed مش الماضي البسيط."]]}}, {"id": "u2", "title_ar": "قوة الآلات", "title_en": "The Power of Machines", "words": [["machine", "آلة", "This ___ prints thirty pages a minute."], ["technician", "فني", "The ___ came to fix the printer."], ["troubleshoot", "يحدد الأعطال ويصلحها", "I called support to help me ___ the problem."], ["offline", "غير متصل بالإنترنت", "The app still works when you are ___ ."], ["driver", "برنامج تعريف الجهاز", "You must install the printer ___ before using it."], ["cable", "كابل", "The printer problem was caused by a loose ___ ."], ["urgency", "إلحاح/عجلة", "She spoke with ___ because the meeting had already started."], ["version", "إصدار/نسخة", "Please download the latest ___ of the app."], ["dynasty", "سلالة حاكمة", "The Han ___ ruled China for hundreds of years."], ["cotton gin", "محلج القطن", "The ___ made it much faster to separate cotton fibres."], ["adopt", "يتبنى", "Egypt continues to ___ modern technology in factories."], ["automated", "مُؤتمت", "The factory is now fully ___ and needs few workers."], ["appliance", "جهاز منزلي", "A washing machine is a household ___ ."], ["standstill", "توقف تام", "When the system fails, the whole office comes to a ___ ."], ["efficiency", "كفاءة", "New machines improved the ___ of the factory."], ["replace", "يستبدل", "Some people fear that robots will ___ human workers."], ["device", "جهاز", "A smartphone is a small ___ that fits in your pocket."], ["software", "برمجيات", "The ___ helps the devices work together."], ["claim", "يزعم", null], ["justice", "عدالة", null], ["ancient", "قديم", "The ___ Egyptians built the pyramids."], ["modern", "حديث", "Today's ___ factories use computers and robots."]], "grammar": {"rule_ar": "الكلام غير المباشر: بننزّل الزمن خطوة للماضي (am→was، will→would، have done→had done)، والأمر بيتحول إلى told/asked + to + مصدر، والنهي إلى not to + مصدر.", "qs": [["He said, \"I am tired.\" → He said that he ___ tired.", ["is", "was", "has been", "will be"], 1, "في الكلام غير المباشر بنرجع الزمن خطوة: am تصبح was. وكمان I تتحول he."], ["\"Sit down, please,\" the nurse said to me. → The nurse asked me ___ down.", ["sit", "sitting", "to sit", "that I sit"], 2, "طلب مؤدب (please) بيتحول إلى asked + to + مصدر: asked me to sit."], ["\"Don't touch the machine,\" he told me. → He told me ___ the machine.", ["not to touch", "to not touch", "don't touch", "not touching"], 0, "النهي في الكلام غير المباشر: told + me + not to + مصدر، والترتيب الصحيح not to touch مش to not touch."], ["She said, \"We will start tomorrow.\" → She said they ___ start the next day.", ["will", "would", "would have", "are going"], 1, "will تتحول إلى would في الكلام غير المباشر، وtomorrow تتحول next day."], ["He said, \"I have finished the report.\" → He said he ___ the report.", ["has finished", "had finished", "finished", "was finishing"], 1, "المضارع التام (have finished) بيتحول ماضي تام (had finished) في الكلام غير المباشر."], ["\"Can you help me?\" she said. → She asked me ___ her.", ["help", "to help", "that I help", "helping"], 1, "الطلب بصيغة Can you…؟ بيتحول إلى asked me to + مصدر: asked me to help."]]}}, {"id": "u3", "title_ar": "احمِ الطبيعة", "title_en": "Protect Nature, Protect Future", "words": [["climate", "مناخ", "Scientists study ___ change and its effects."], ["coastal", "ساحلي", "Many ___ cities may be flooded in the future."], ["greenhouse", "دفيئة/صوبة", "Cars and factories produce ___ gases."], ["flooding", "فيضان", "Heavy rain caused serious ___ in the north."], ["suffer", "يعاني", "People who pollute least often ___ the most."], ["community", "مجتمع محلي", "The whole ___ helped the poor family."], ["expansion", "توسّع", "Thermal ___ of seawater raises sea levels."], ["brunt", "العبء الأكبر", "Poor countries bear the ___ of climate change."], ["meteorologist", "خبير أرصاد جوية", "A ___ forecasts the weather on television."], ["uncertain", "غير مؤكد", "The results of the study are still ___ ."], ["potential", "احتمال/قدرة كامنة", "Climate agreements have the ___ to slow sea level rise."], ["thermal", "حراري", "Seawater rises because of ___ expansion."], ["seawater", "ماء البحر", "Warm ___ takes more space than cold water."], ["significant", "مهم/ملموس", "Rising temperatures are a ___ threat to coastal cities."], ["migration", "هجرة", "Climate ___ may move millions of people from their homes."], ["adaptation", "تكيّف", "Cities need ___ strategies to cope with a changing climate."], ["persuasive", "مُقنع", "A ___ essay convinces the reader of your opinion."], ["citizens", "مواطنون", "Authorities run campaigns to raise awareness among ___ ."], ["fishermen", "صيادون", "The ___ may need to change their methods."], ["regions", "مناطق", "Coastal defence systems protect flood-prone ___ ."]], "grammar": {"rule_ar": "أفعال المودال للاستنتاج: must have + p.p. (متأكد إن حاجة حصلت)، can't have (مستحيل)، might/may have (محتمل)، should have (كان المفروض)، shouldn't have (كان المفروض ما يعملهاش).", "qs": [["The lights are off. They ___ gone out.", ["must have", "should have", "can't have", "might not have"], 0, "الدليل واضح (النور مقفول) فده استنتاج قوي عن الماضي: must have + التصريف الثالث."], ["You ___ have told me earlier — I could have helped you.", ["must", "should", "can't", "might"], 1, "should have + p.p. تعني «كان المفروض» — فيه لوم/أسف على اللي ما حصلش."], ["He ___ have taken my book by mistake, but I'm not sure.", ["must", "should", "might", "can't"], 2, "لما مش متأكدين بنستخدم might have (احتمال) مش must have (تأكيد)."], ["It is impossible that she finished so fast. She ___ have finished already.", ["must", "can't", "should", "may"], 1, "can't have + p.p. تعني «مستحيل يكون حصل» — عكس must have تمامًا."], ["You ___ have shouted at him; it wasn't his fault.", ["shouldn't", "mustn't", "couldn't", "needn't"], 0, "shouldn't have + p.p. تعني «كان المفروض ما تعملهاش» — لوم على فعل حصل فعلًا."], ["It ___ be cold outside; everyone is wearing a coat.", ["can't", "must", "should have", "might have"], 1, "استنتاج في الحاضر بدليل قوي (كل الناس لابسة معاطف): must be، مش must have."]]}}, {"id": "u4", "title_ar": "الحياة البحرية", "title_en": "Marine Life", "words": [["coral", "مرجان", "The ___ reef is full of colour and life."], ["reef", "شعبة مرجانية/حيد", "The ___ protects the coast from strong waves."], ["marine", "بحري", "She wants to become a ___ biologist."], ["species", "نوع/فصيلة", "Many whale ___ are in danger."], ["endangered", "مهدد بالانقراض", "Sea turtles are ___ because of pollution."], ["pollution", "تلوث", "Plastic ___ is killing sea animals."], ["creature", "كائن", "Every ___ in the ocean has a role."], ["underestimate", "يقلل من تقدير", "Some people ___ the importance of coral reefs."], ["thrive", "يزدهر", "With our help, the reefs can ___ again."], ["magnificent", "رائع/مهيب", "We saw a ___ view from the top of the mountain."], ["entangled", "متشابك", "A whale was ___ in a fishing net."], ["disrupt", "يُعطّل", "Noise can ___ the animals' feeding."], ["non-invasive", "غير جراحي", "Doctors used a ___ method without any cuts."], ["dedicated", "متفانٍ", "She is a ___ teacher who works long hours."], ["ecosystem", "نظام بيئي", "Coral reefs are part of a rich ocean ___ ."], ["tourism", "سياحة", "The town depends on ___ for its income."], ["fishing", "صيد", "Destructive ___ practices harm the ocean."], ["awareness", "وعي", "We need more ___ campaigns about saving the sea."], ["detect", "يكتشف", "The sonar device can ___ movement under the water."], ["glow-producing", "منتج للضوء", "Some deep-sea animals are ___ creatures."]], "grammar": {"rule_ar": "الصفة المركبة بتتكتب بشَرطة (hyphen) لما تيجي قبل الاسم: a well-known writer, a three-hour meeting, a five-year-old boy, a kind-hearted man. وبنسأل: -ed للشخص اللي حاسس، و-ing للحاجة اللي بتسبب الإحساس.", "qs": [["She is a ___ writer in Egypt.", ["well known", "well-known", "wellknown", "known-well"], 1, "الصفة المركبة قبل الاسم بتتكتب بشَرطة: well-known writer."], ["We had a ___ meeting this morning.", ["three hours", "three-hour", "three-hours", "three hour"], 1, "المدة + اسم مفرد + شَرطة قبل الاسم: a three-hour meeting (مش three-hours)."], ["He is a ___ boy.", ["five years old", "five-year-old", "five-years-old", "five year old"], 1, "العمر كصفة قبل الاسم: five-year-old boy — الاسم المفرد year وبشَرطتين."], ["The film was ___ ; I fell asleep twice.", ["bored", "boring", "bore", "boredom"], 1, "الحاجة اللي بتسبب الملل بتاخد -ing: the film was boring. وbored إحساس الشخص."], ["I was ___ during the long lecture.", ["boring", "bored", "bore", "boringly"], 1, "الشخص اللي حاسس بالملل بياخد -ed: I was bored."], ["He is a ___ man; he always helps people.", ["kind heart", "kind-hearted", "kindly-hearted", "heart-kind"], 1, "صفة مركبة من اسم + صفة: kind-hearted = طيب القلب، وتتكتب بشَرطة قبل الاسم."]]}}, {"id": "u5", "title_ar": "من العضلات إلى العقلية", "title_en": "From Muscles to Mindset", "words": [["mindset", "عقلية/طريقة تفكير", "A growth ___ helps you keep learning all your life."], ["repetitive", "متكرر", "Robots are best at ___ tasks in factories."], ["digital literacy", "الإلمام الرقمي", "___ means being able to use digital tools well."], ["construction", "بناء/تشييد", "Machines do most of the heavy work in ___ ."], ["flexibility", "مرونة", "___ means being able to change and adapt easily."], ["emotional intelligence", "الذكاء العاطفي", "___ is the ability to manage your own and others' feelings."], ["human insight", "بصيرة بشرية", "Machines cannot replace human ___ and judgement."], ["robot", "روبوت", "A ___ can work day and night without stopping."], ["repair", "يصلح", "The mechanic will ___ the engine tomorrow."], ["mechanic", "ميكانيكي", "The ___ fixed the car in an hour."], ["advanced", "متقدم", "The factory uses ___ technology."], ["growth", "نمو", "Continuous learning supports your personal ___ ."], ["ladder", "سلم/سلم وظيفي", "She wants to climb the career ___ ."], ["career", "مسار مهني", "He chose a ___ in engineering."], ["depend", "يعتمد على", "Many jobs now ___ on technology."], ["prepare", "يجهز", "Schools should ___ students for the future."], ["curve", "منحنى", "You must keep up with the learning ___ ."], ["workers", "عمال", "Some ___ fear that robots will take their jobs."], ["businesses", "شركات", "Small ___ also use AI tools now."], ["governments", "حكومات", "___ must train people for new jobs."]], "grammar": {"rule_ar": "أفعال السببية: have/get + المفعول + التصريف الثالث (I had my car repaired) لما حد تاني يعمل الشغل. وhave + شخص + مصدر بدون to، لكن get + شخص + to + مصدر.", "qs": [["I ___ my car repaired yesterday.", ["had", "did", "made", "have"], 0, "السببية: have + شيء + التصريف الثالث = عملت الشغل عند حد تاني. الماضي had."], ["She ___ her hair cut last week.", ["made", "got", "did", "let"], 1, "get + شيء + التصريف الثالث = نفس معنى have causative: she got her hair cut."], ["He is ___ his house painted now.", ["have", "has", "having", "had"], 2, "مع is بنستخدم الصيغة المستمرة: is having his house painted."], ["We must ___ the printer fixed before the exam.", ["have", "make", "do", "let"], 0, "have + شيء + التصريف الثالث: have the printer fixed = نخلي حد يصلحه."], ["I had the technician ___ the machine.", ["to check", "check", "checking", "checked"], 1, "have + شخص + مصدر بدون to: had the technician check. ممنوع to بعد الفاعل هنا."], ["She got her brother ___ her with the bags.", ["help", "to help", "helping", "helped"], 1, "get + شخص + to + مصدر (بخلاف have اللي بتاخد مصدر بدون to): got her brother to help."]]}}, {"id": "u6", "title_ar": "لنتقابل!", "title_en": "Let's Hang Out!", "words": [["socializing", "التفاعل الاجتماعي", "___ with friends improves your mood."], ["hormones", "هرمونات", "Social contact releases ___ that make you feel good."], ["anxiety", "قلق", "Talking to friends can reduce ___ ."], ["depression", "اكتئاب", "Loneliness can lead to ___ ."], ["well-being", "رفاهية/صحة نفسية", "Friendship is good for your mental ___ ."], ["interaction", "تفاعل", "Face-to-face ___ is better than chatting online."], ["compromise", "تسوية/حل وسط", "They reached a ___ about where to meet."], ["overwhelming", "طاغٍ/يصعب تحمله", "The first week at university can feel ___ ."], ["destructive", "مدمر", "Gossip can be ___ to a friendship."], ["entertainment", "ترفيه", "Movies are a popular form of ___ ."], ["maintain", "يحافظ على", "It is hard to ___ a friendship across long distances."], ["reduce", "يقلل", "Regular exercise helps ___ stress."], ["regular", "منتظم", "___ contact keeps friends close."], ["invitation", "دعوة", "She sent me an ___ to her birthday party."], ["promotion", "ترقية", "He got a ___ at work last month."], ["glamorous", "ساحر/براق", "The film star's life looked ___ ."], ["disaster", "كارثة", "The party was a complete ___ ."], ["relaxed", "مرتاح", "After the holiday, I felt calm and ___ ."], ["unaware", "غير مدرك", "He was ___ that his friends had planned a surprise."], ["overall", "بشكل عام", "___ , the evening was a great success."]], "grammar": {"rule_ar": "الأسئلة غير المباشرة: بنحول السؤال إلى جملة، فبنشيل علامة الاستفهام ونرجع ترتيب الجملة العادي (فاعل + فعل)، والسؤال بـ yes/no بيتحول بـ if أو whether.", "qs": [["\"Where do you live?\" → He asked me where I ___ .", ["live", "lived", "do live", "was living"], 1, "الكلام غير المباشر بيرجع الزمن خطوة: live تصبح lived، والترتيب فاعل + فعل (I lived)."], ["\"Are you coming?\" → She asked me ___ I was coming.", ["if", "that", "what", "whether or"], 0, "سؤال yes/no بيتحول بـ if (أو whether): asked me if I was coming."], ["\"What time does it start?\" → He asked what time it ___ .", ["starts", "started", "does start", "did start"], 1, "بنشيل does ونرجع الزمن خطوة: started. الترتيب: what time it started."], ["\"Have you finished?\" → She asked ___ I had finished.", ["that", "if", "what", "when"], 1, "سؤال بـ yes/no: بنستخدم whether/if، والزمن have finished يتحول had finished."], ["\"Why didn't you call?\" → He asked why I ___ .", ["didn't call", "hadn't called", "haven't called", "don't call"], 1, "didn't call تتحول hadn't called (ماضي تام) في الكلام غير المباشر."], ["He asked me where ___ .", ["was I going", "I was going", "did I go", "I go"], 1, "في السؤال غير المباشر الترتيب جملة عادية: where I was going، مش where was I going."]]}}, {"id": "u7", "title_ar": "في المطار", "title_en": "At the Airport", "words": [["boarding pass", "بطاقة صعود الطائرة", "You cannot get on the plane without your ___ ."], ["terminal", "صالة المطار", "Passengers wait for their flight in the airport ___ ."], ["delay", "تأخير", "The two-hour ___ made us miss our connection."], ["destination", "وجهة", "Our final ___ is Tokyo."], ["passport", "جواز سفر", "You must show your ___ at passport control."], ["luggage", "أمتعة/حقائب", "My ___ was too heavy to carry."], ["security", "الأمن/إجراءات أمنية", "We passed through ___ before the gate."], ["attendant", "مضيف/مضيفة", "The flight ___ helped the passengers find their seats."], ["expository", "شرحي/تفسيري", "An ___ essay explains a topic clearly."], ["abroad", "بالخارج", "He travelled ___ for the first time last summer."], ["traveler", "مسافر", "The ___ asked for directions to the gate."], ["flight", "رحلة جوية", "Our ___ to Paris was delayed."], ["advice", "نصيحة", "The manager gave me useful travel ___ ."], ["stress", "توتر", "Flying can be a source of ___ for many people."], ["solution", "حل", "We found a ___ to the problem of the lost bag."], ["arrive", "يصل", "We ___ at the airport two hours early."], ["announcement", "إعلان", "The ___ said that the flight was cancelled."], ["gate", "بوابة", "Go to ___ twelve for the flight to Madrid."], ["miss", "يفوت", "Hurry up or you will ___ your flight."], ["linking words", "أدوات الربط", "Use ___ to connect your ideas in the essay."]], "grammar": {"rule_ar": "الماضي التام (had + التصريف الثالث) لفعل حصل قبل فعل ماضي تاني، والماضي التام المستمر (had been + ing) لفعل كان مستمر قبل حدث ماضي.", "qs": [["When we arrived, the plane ___ already left.", ["has", "had", "was", "have"], 1, "حدثين في الماضي: الطيارة سابت الأول وبعدين وصلنا → الماضي التام had left."], ["She ___ for two hours before the announcement came.", ["waited", "has been waiting", "had been waiting", "was waiting"], 2, "فعل مستمر انتهى قبل حدث ماضي تاني: had been waiting (الماضي التام المستمر)."], ["He realized he ___ his passport at home.", ["left", "has left", "had left", "leaves"], 2, "الفعل اللي حصل الأول (نسي الجواز) يبقى ماضي تام: had left."], ["By the time we got to the gate, boarding ___ .", ["finished", "had finished", "has finished", "was finishing"], 1, "by the time + ماضي = الحدث التاني يبقى ماضي تام: had finished."], ["They ___ all day, so they were exhausted.", ["travelled", "had been travelling", "have travelled", "were travelling"], 1, "سبب الإرهاق فعل مستمر استمر طول اليوم قبل النتيجة: had been travelling."], ["I ___ never seen such a big airport before that trip.", ["have", "had", "was", "has"], 1, "قبل حدث ماضي (that trip) بنستخدم الماضي التام: had never seen."]]}}, {"id": "u8", "title_ar": "رحلة عبر الزمن", "title_en": "A Journey Through Time", "words": [["civilization", "حضارة", "Ancient Egypt was one of the greatest ___ in history."], ["ancient", "قديم", "The museum shows objects from ___ civilizations."], ["dynasty", "سلالة حاكمة", "Power passed from one ___ to the next."], ["innovation", "ابتكار", "Paper was a Chinese ___ that changed the world."], ["Silk Road", "طريق الحرير", "Merchants carried silk and tea along the ___ ."], ["terracotta", "فخاري/طيني", "The ___ Army guards the emperor's tomb."], ["porcelain", "خزف/بورسلين", "China exported fine ___ plates to Europe."], ["boundary", "حد/حدود", "The river forms the ___ between the two countries."], ["dimension", "بعد/جانب", "The new evidence added another ___ to the story."], ["opportunity", "فرصة", "Studying abroad is a great ___ ."], ["curiosity", "فضول", "___ made him open the old box."], ["mystery", "لغز", "The disappearance of the ship is still a ___ ."], ["invisible", "غير مرئي", "Some things are ___ to the naked eye."], ["trapdoor", "باب سري في الأرض", "He found a secret ___ under the carpet."], ["horizon", "الأفق", "The sun sank below the ___ ."], ["fertile", "خصب", "The Nile left ___ soil on its banks."], ["irrigation", "ري", "Ancient farmers built an ___ system to water their fields."], ["scribe", "ناسخ/كاتب", "A ___ wrote documents for the king."], ["ziggurat", "زقورة", "The ___ was a huge temple tower in Mesopotamia."], ["temple", "معبد", "Tourists visit the ancient ___ at Luxor."], ["passive", "المبني للمجهول", "In the ___ voice, the doer is not important."], ["active", "المبني للمعلوم", "Use the ___ voice when the subject performs the action."]], "grammar": {"rule_ar": "المبني للمعلوم: الفاعل بيعمل الفعل (They built the pyramids). المبني للمجهول: المفعول بيبقى فاعل + be + التصريف الثالث (The pyramids were built). بنستخدم المجهول لما الفاعل مجهول أو غير مهم.", "qs": [["The Pyramids ___ thousands of years ago.", ["built", "were built", "are built", "have built"], 1, "الأهرامات اتبنت، فالفاعل مجهول والزمن ماضي → were built (be في الماضي + p.p.)."], ["Paper ___ in China.", ["invented", "was invented", "is inventing", "has invented"], 1, "اختراع الورق حصل في الماضي والفاعل مش مهم: was invented."], ["Someone stole my bag. → My bag ___ .", ["stole", "was stolen", "has stolen", "is stealing"], 1, "عند التحويل للمجهول: المفعول my bag يبقى فاعل + was + stolen."], ["The museum ___ at the moment.", ["renovates", "is being renovated", "is renovating", "has renovated"], 1, "حدث جاري الآن في المجهول: is being + p.p. = is being renovated."], ["English ___ all over the world.", ["speaks", "is spoken", "is speaking", "has spoken"], 1, "حقيقة عامة في المجهول: is spoken (مضارع مجهول)."], ["The teacher explained the lesson. → The lesson ___ by the teacher.", ["was explained", "explained", "is explaining", "has explained"], 0, "الماضي المجهول: was + explained، وبنضيف by + الفاعل لو مهم."]]}}, {"id": "u9", "title_ar": "أسرار الكون", "title_en": "The Universe's Mysteries", "words": [["universe", "الكون", "The ___ contains billions of galaxies."], ["galaxy", "مجرة", "Our ___ is called the Milky Way."], ["Milky Way", "درب التبانة", "The ___ is the galaxy that contains our Solar System."], ["singularity", "تفرد", "At the centre of a black hole there is a ___ ."], ["event horizon", "أفق الحدث", "Nothing can escape past the ___ of a black hole."], ["cosmic", "كوني", "___ rays travel through space at huge speeds."], ["gravity", "جاذبية", "___ pulls objects towards each other."], ["telescope", "تلسكوب", "Astronomers use a ___ to see distant stars."], ["astronomer", "عالم فلك", "An ___ studies planets, stars and galaxies."], ["compressed", "مضغوط", "The star's matter is ___ into a tiny space."], ["shadow", "ظل", "The tree cast a long ___ on the ground."], ["theory", "نظرية", "Einstein's ___ of relativity changed physics."], ["reputation", "سمعة", "The scientist's ___ grew after the discovery."], ["clue", "دليل/خيط", "The detective looked for a ___ at the scene."], ["detective", "محقق", "The ___ solved the mystery in one day."], ["treasure", "كنز", "They found a box of ___ under the floor."], ["escape", "يهرب/ينفلت", "Light cannot ___ from a black hole."], ["mysterious", "غامض", "The sky is full of ___ objects."], ["planet", "كوكب", "Earth is the third ___ from the Sun."], ["stars", "نجوم", "We can see thousands of ___ on a clear night."]], "grammar": {"rule_ar": "أنماط الأفعال: بعض الأفعال بتاخد to + مصدر (decide, want, hope)، وبعضها بتاخد -ing (enjoy, suggest, mind)، وبعد حروف الجر دايمًا -ing، وبعد make/let بنستخدم مصدر بدون to.", "qs": [["She enjoys ___ novels in English.", ["read", "to read", "reading", "reads"], 2, "enjoy من الأفعال اللي بتاخد -ing: enjoys reading."], ["He decided ___ to Turkey next summer.", ["travelling", "to travel", "travel", "travelled"], 1, "decide بتاخد to + مصدر: decided to travel."], ["They made him ___ for an hour.", ["to wait", "waiting", "wait", "waited"], 2, "make + مفعول + مصدر بدون to: made him wait."], ["I look forward to ___ from you.", ["hear", "hearing", "heard", "to hear"], 1, "بعد حرف الجر to هنا (look forward to) بنستخدم -ing: hearing."], ["He suggested ___ a taxi instead of the bus.", ["to take", "taking", "take", "took"], 1, "suggest بتاخد -ing: suggested taking."], ["She is used to ___ up early.", ["get", "getting", "to get", "got"], 1, "بعد to في used to (بمعنى معتاد على) بنستخدم -ing: used to getting up."]]}}, {"id": "u10", "title_ar": "ضيافة الناس ولطفهم", "title_en": "Peoples' Hospitality and Kindness", "words": [["hospitality", "كرم الضيافة", "Their ___ made me feel at home."], ["kindness", "لطف/إحسان", "She showed great ___ to the lost child."], ["generosity", "كرم/سخاء", "His ___ surprised everyone; he paid for the whole meal."], ["gesture", "لفتة/إيماءة", "He made a small ___ of welcome with his hand."], ["compliment", "إطراء/مجاملة", "She paid me a nice ___ about my English."], ["thoughtful", "مراعٍ/متفهم", "It was ___ of you to call and check on me."], ["politeness", "أدب/تهذيب", "___ costs nothing and opens doors."], ["grateful", "ممتن", "I am very ___ for your help."], ["moved", "متأثر", "I was deeply ___ by their kindness."], ["elderly", "مُسنّ", "He always helps ___ people cross the road."], ["strangers", "غرباء", "They invited complete ___ into their home."], ["respect", "احترام", "We should show ___ to our elders."], ["hospitable", "مضياف", "The villagers are famous for being ___ ."], ["traditions", "تقاليد", "Every culture has its own ___ of welcoming guests."], ["offering", "تقديم/عرض", "___ tea to a guest is a sign of respect."], ["refuse", "يرفض", "It is rude to ___ a guest's offer of food."], ["welcome", "ترحيب", "They gave us a warm ___ at the door."], ["relative clause", "جملة وصل", "A ___ gives more information about a noun."], ["customs", "عادات", "Local ___ differ from country to country."], ["guests", "ضيوف", "The family welcomed their ___ with tea."]], "grammar": {"rule_ar": "ضمائر الوصل: who للناس، which للأشياء، that للناس والأشياء، whose للملكية، where للمكان، when للزمان.", "qs": [["The man ___ helped me was a stranger.", ["which", "who", "whose", "where"], 1, "who بنستخدمها مع الأشخاص اللي بيعملوا الفعل: the man who helped me."], ["The book ___ I read last week was interesting.", ["who", "which", "whose", "when"], 1, "which للأشياء: the book which I read."], ["The village ___ I grew up is very small.", ["which", "where", "when", "who"], 1, "where للمكان: the village where I grew up."], ["The day ___ we met was rainy.", ["which", "where", "when", "who"], 2, "when للزمان: the day when we met."], ["The people ___ house was damaged need help.", ["who", "which", "whose", "where"], 2, "whose للملكية: whose house = البيت بتاعهم."], ["That is the shop ___ sells old books.", ["who", "which", "whose", "where"], 1, "which (أو that) للأشياء اللي بيعملوا الفعل: the shop which sells."]]}}, {"id": "u11", "title_ar": "الأدب", "title_en": "Literature", "words": [["literature", "الأدب", "She studies English ___ at university."], ["poetry", "الشعر", "___ uses rhythm and imagery to express feelings."], ["novel", "رواية", "The ___ tells the story of a young sailor."], ["drama", "الدراما/المسرح", "___ is written to be performed on stage."], ["imagery", "الصور البلاغية", "The poet uses ___ to create pictures in the reader's mind."], ["rhythm", "إيقاع", "The ___ of the poem makes it easy to remember."], ["folktale", "حكاية شعبية", "A ___ is a traditional story passed down by word of mouth."], ["morals", "عِبَر/قيم أخلاقية", "Stories for children often teach ___ ."], ["non-fiction", "غير خيالي", "___ is writing based on facts, not imagination."], ["fiction", "خيالي", "___ includes novels and short stories."], ["root", "جذر/أصل", "The ___ of a word shows where it comes from."], ["feedback", "ملاحظات/تقييم", "The teacher gave me useful ___ on my essay."], ["rejection", "رفض", "Writers must learn to accept ___ ."], ["discipline", "انضباط", "Writing needs daily ___ ."], ["comparative", "مقارن", "We use the ___ form to compare two things."], ["superlative", "تفضيل/الأعلى", "We use the ___ form to compare three or more things."], ["cheerful", "مرح", "The poem has a ___ tone."], ["scene", "مشهد", "The first ___ of the play takes place in a garden."], ["character", "شخصية", "Edmond Dantes is the main ___ of the novel."], ["stage", "خشبة المسرح", "The actors walked onto the ___ ."], ["poem", "قصيدة", "She wrote a short ___ about the sea."]], "grammar": {"rule_ar": "المقارنة: صفة قصيرة + er + than، أو more + صفة طويلة + than. التفضيل: the + est، أو the most + صفة طويلة. وبنستخدم fewer مع المعدود وless مع غير المعدود.", "qs": [["This poem is ___ than that one.", ["beautiful", "more beautiful", "most beautiful", "the most beautiful"], 1, "صفة طويلة (beautiful) في المقارنة: more beautiful than."], ["It is ___ novel in English literature.", ["famous", "more famous", "the most famous", "most famous"], 2, "التفضيل مع صفة طويلة: the most famous + اسم مفرد."], ["The ___ you work, the better results you get.", ["hard", "harder", "hardest", "more hard"], 1, "تركيب the + مقارنة, the + مقارنة: the harder you work, the better…"], ["She is as talented ___ her sister.", ["than", "like", "as", "so"], 2, "as + صفة + as للمساواة: as talented as."], ["This is ___ interesting chapter in the book.", ["less", "the least", "least", "the less"], 1, "التفضيل بالعكس: the least interesting = الأقل تشويقًا."], ["There are ___ pages in this book than in that one.", ["less", "fewer", "fewest", "little"], 1, "pages معدود → fewer، مش less (اللي لغير المعدود)."]]}}, {"id": "u12", "title_ar": "حياة الجامعة", "title_en": "University Life", "words": [["university", "جامعة", "She applied to three ___ in Egypt."], ["apprenticeship", "تدريب مهني", "He did an ___ in a workshop to learn the trade."], ["counselor", "مرشد/مستشار", "The school ___ helps students choose their subjects."], ["independence", "استقلال", "Living alone teaches you ___ ."], ["reputation", "سمعة", "The university has a good ___ for engineering."], ["career", "مسار مهني", "Choose a ___ that matches your interests."], ["terrified", "مرعوب", "I was ___ before my first interview."], ["rehearsal", "بروفة/تدريب", "The final ___ is just before the show."], ["inspiring", "مُلهم", "Her story is really ___ ."], ["cultural awareness", "الوعي الثقافي", "Studying abroad builds ___ ."], ["applicants", "متقدمون", "Hundreds of ___ applied for the scholarship."], ["course", "مقرر/دورة", "The ___ lasts four years."], ["graduation", "تخرّج", "After ___ , he started looking for a job."], ["choice", "اختيار", "You have to make a ___ between the two universities."], ["achievements", "إنجازات", "List your ___ in the application form."], ["factor", "عامل", "Cost is an important ___ in choosing a university."], ["advice", "نصيحة", "My father gave me good ___ about university."], ["abroad", "بالخارج", "She wants to study ___ next year."], ["opportunity", "فرصة", "University gives you the ___ to meet new people."], ["skills", "مهارات", "You need strong ___ for the job market."]], "grammar": {"rule_ar": "الأسئلة الذيلية: لو الجملة مثبتة، الذيل منفي، ولو الجملة منفية، الذيل مثبت، وبنستخدم نفس الفعل المساعد والضمير. Let's → shall we، والأمر → will you.", "qs": [["You're coming with us, ___ ?", ["are you", "aren't you", "don't you", "isn't it"], 1, "الجملة مثبتة (You're) فالذيل منفي بنفس الفعل المساعد: aren't you."], ["She doesn't like coffee, ___ ?", ["does she", "doesn't she", "is she", "has she"], 0, "الجملة منفية (doesn't) فالذيل مثبت: does she."], ["They have finished the work, ___ ?", ["have they", "haven't they", "did they", "don't they"], 1, "مثبتة بـ have → الذيل haven't they."], ["Let's start the meeting, ___ ?", ["will we", "shall we", "do we", "don't we"], 1, "مع Let's الذيل دايمًا shall we."], ["Open the door, ___ ?", ["won't you", "will you", "do you", "shall we"], 1, "بعد الأمر (Open…) الذيل will you."], ["He can swim very well, ___ ?", ["can he", "can't he", "doesn't he", "isn't he"], 1, "مثبتة بـ can → الذيل can't he."]]}}], "novel": {"title_ar": "The Count of Monte Cristo — قصة إدمون دانتيس", "chapters": [{"id": "n1", "title_ar": "الفصل ١: الوصول إلى مرسيليا", "title_en": "The Arrival at Marseilles", "words": [["helm", "دفة السفينة", "The sailor stood at the ___ and steered the ship."], ["cargo", "حمولة/بضائع", "The ship returned with its ___ untouched."], ["loyal", "مخلص", "He was ___ to his captain until the end."], ["burden", "عبء", "The secret was a heavy ___ on his heart."], ["shore", "شاطئ", "They walked along the ___ and spoke of the future."]], "qs": [["إلى أي ميناء رجعت سفينة «فارعون»؟", ["الإسكندرية", "مرسيليا", "نابولي", "سميرنا"], 1, "القصة تبدأ بعودة السفينة إلى ميناء مرسيليا في فرنسا."], ["كام كان عمر إدمون دانتيس لما بقى قبطان؟", ["١٧ سنة", "١٩ سنة", "٢١ سنة", "٢٥ سنة"], 1, "النص بيقول إنه كان عنده تسعتاشر سنة وأول ضابط، ووعده المالك موريل بالقباطنة."], ["مين اللي كان بيغير من إدمون لأنه بيحب مرسيدس؟", ["دانجلار", "فيرنان", "فيلفور", "كادروس"], 1, "فيرنان الصياد من كتالونيا كان بيحب مرسيدس وحسده على اختيارها لإدمون."], ["إيه اللي اكتشفه إدمون عن أبوه؟", ["إنه سافر", "إنه عاش في فقر وسدد دينًا", "إنه مرض", "إنه تزوج"], 1, "أبوه سدد دينًا على إدمون وفضل من غير أكل، فإدمون حزن وأعطاه كل أجره."], ["دانجلار كان إيه في السفينة؟", ["قبطان", "أمين صندوق (purser)", "بحّار عادي", "طبيب"], 1, "دانجلار كان أمين صندوق السفينة، وكان غاضبًا لأن إدمون اتُرقّي فوقه."]]}, {"id": "n2", "title_ar": "الفصل ٢: مؤامرة غادرة", "title_en": "A Treacherous Plot", "words": [["affection", "مودة/عاطفة", "He felt great ___ for his old friend."], ["envy", "حسد/غيرة", "___ filled his heart when he saw their happiness."], ["betrayal", "خيانة", "The ___ of his friends destroyed his life."], ["destiny", "مصير/قدر", "He believed it was his ___ to become a captain."], ["ceremony", "حفل/مراسم", "The wedding ___ was interrupted by soldiers."], ["suspicion", "شك/ريبة", "His strange behaviour raised ___ ."]], "qs": [["مين اللي كتب الرسالة المزيفة؟", ["فيرنان", "دانجلار", "فيلفور", "موريل"], 1, "دانجلار هو اللي كتب الرسالة بخطه، وفيرنان اللي وصّلها للمدعي العام."], ["الرسالة اتهمت إدمون بإيه؟", ["إنه سرق السفينة", "إنه شايل رسالة من نابليون لأنصاره", "إنه قتل القبطان", "إنه تاجر مخدرات"], 1, "الاتهام كان إنه بيحمل رسالة سرية من نابليون بونابرت لأنصاره في باريس."], ["ليه فيلفور حكم على إدمون بالسجن؟", ["لأنه مقتنع بذنبه", "لأن الرسالة كانت موجّهة لأبوه", "لأنه كان يخاف من دانجلار", "لأن إدمون اعترف"], 1, "فيلفور كشف إن الرسالة موجّهة لأبوه، فحرقها عشان يحمي مستقبله هو وحكم على إدمون ظلمًا."], ["فين اتحبس إدمون؟", ["قلعة شاتو ديف", "سجن الإسكندرية", "جزيرة مالطا", "برج باريس"], 1, "اتنقل إلى قلعة شاتو ديف، السجن المحصن على جزيرة صخرية."], ["مين اللي فضل مصدق إن إدمون بريء؟", ["دانجلار", "مرسيدس وأبوه وموريل", "فيرنان", "القاضي"], 1, "مرسيدس وأبوه والملاك موريل هم اللي رفضوا يصدقوا الاتهام."]]}, {"id": "n3", "title_ar": "الفصل ٣: الخيانة والاعتقال", "title_en": "Betrayal and Arrest", "words": [["accusation", "اتهام", "The ___ against him was completely false."], ["evidence", "دليل", "There was no real ___ of treason."], ["arrest", "اعتقال/قبض", "His ___ shocked everyone at the feast."], ["deceit", "خداع", "Their ___ destroyed an innocent man."], ["betray", "يخون", "He would never ___ a friend for money."]], "qs": [["مين اللي راح بنفسه للسلطات يشهد إن إدمون مخلص؟", ["دانجلار", "الملاك موريل", "فيرنان", "كادروس"], 1, "موريل، صاحب الشركة، راح للسلطات وضمن بإخلاص إدمون، لكن كلامه ما اتسمعش."], ["إيه اللي حصل لأبوه إدمون؟", ["اتنقل لمدينة تانية", "مات من الحزن والفقر", "اتحبس", "اتجوز"], 1, "أبوه ضعف ومات وحده وهو بينادي على ابنه، بعد ما فقد الأمل."], ["فيلفور عمل إيه بالرسالة؟", ["بعتاها للملك", "حرقها في النار", "خباها في مكتبه", "أعطاها لدانجلار"], 1, "حرقها عشان يمسح أي دليل يدين أبوه، وبكده ضحّى بإدمون."], ["مرسيدس عملت إيه بعد الاعتقال؟", ["سافرت", "فضلت تدور على مسؤولين وتصرخ ببراءته", "اتجوزت فيرنان فورًا", "سكتت"], 1, "لفّت على الأبواب وطلبت من المسؤولين إنهم يسمعوها، لكن محدش سمعها."]]}, {"id": "n4", "title_ar": "الفصل ٤: سجن شاتو ديف", "title_en": "The Prison of Château d'If", "words": [["dungeon", "زنزانة تحت الأرض", "He was locked in a cold ___ ."], ["despair", "يأس", "After months alone, ___ filled his heart."], ["injustice", "ظلم", "He suffered a terrible ___ ."], ["suffer", "يعاني", "Many prisoners ___ in silence."], ["prisoner", "سجين", "Every ___ in the fortress said he was innocent."], ["endure", "يتحمل/يصبر", "He learned to ___ years of loneliness."]], "qs": [["مين اللي إدمون قابله في السجن؟", ["دانجلار", "الأب فاريا", "فيلفور", "موريل"], 1, "قابل الأب فاريا، السجين العالم اللي حفر نفقًا ووصل لزنزانة إدمون."], ["إزاي الاتنين اتقابلوا؟", ["الحارس عرّفهم", "نفق حفره فاريا وصل لزنزانة إدمون", "كانوا في نفس الزنزانة", "عن طريق رسالة"], 1, "فاريا غلط في حسابات النفق فطلع في زنزانة إدمون بدل السور الخارجي."], ["فاريا علّم إدمون إيه؟", ["الشطرنج بس", "لغات وتاريخ ورياضيات وعلوم", "الطب", "التجارة"], 1, "حوّل السجن لمدرسة: لغات (إيطالي وإنجليزي وعربي)، تاريخ، جغرافيا، رياضيات وفلك."], ["إيه اللي كان فاريا بيعاني منه؟", ["العمى", "نوبات صرع/تشنجات", "الكسور", "الحمى الشوكية"], 1, "كانت بتيجيه نوبات شديدة تسيبه ضعيف لأيام، وكان عارف إن وقته قرب."], ["فاريا قال إيه عن الحرية والعقل؟", ["الحرية أهم من كل حاجة", "الإنسان ممكن يفقد حريته لكن ما يفقدش عقله", "السجن بيكسر العقل", "المال أقوى من العلم"], 1, "قال: «الإنسان قد يفقد حريته، لكن يجب ألا يفقد عقله — فهذا هو السجن الحقيقي»."]]}, {"id": "n5", "title_ar": "الفصل ٥: شعاع أمل", "title_en": "A Ray of Hope", "words": [["companion", "رفيق", "In prison he found a true ___ ."], ["wisdom", "حكمة", "The old priest shared his ___ with him."], ["treasure", "كنز", "The secret of a great ___ was revealed."], ["tunnel", "نفق", "They dug a ___ under the walls."], ["escape", "هروب/يهرب", "They planned their ___ together."], ["guidance", "إرشاد/توجيه", "He needed the priest's ___ at every step."]], "qs": [["فاريا قال إيه عن العلم؟", ["العلم تعب", "«المعرفة قوة»", "العلم مش مهم في السجن", "العلم للصغار"], 1, "قال لإدمون إن المعرفة قوة، وإنه لما يخرج مش هيبقى حر بس، بل رجل مسلّح بالحكمة."], ["إيه اللي فاريا أدّاه لإدمون قبل ما يموت؟", ["خريطة الكنز", "ساعة", "كتاب", "خاتم"], 1, "أدّاه خريطة الكنز مكتوبة على رقعة صغيرة، مخبأة في ملابسه."], ["فاريا طلب من إدمون يستخدم الكنز في إيه؟", ["الانتقام بس", "العدالة، مش الانتقام الأعمى", "شراء سفينة", "بناء قصر"], 1, "قال: استخدمه للعدالة لا للانتقام وحده، وما تفقدش روحك في نار الانتقام."], ["إيه العلاقة اللي نشأت بين الاتنين؟", ["مدرّس وتلميذ بس", "أب وابن", "خصوم", "تجّار"], 1, "فاريا عرض عليه إنه يبقى أبوه، وإدمون لقى فيه أبا ومعلمًا ورفيقًا."]]}, {"id": "n6", "title_ar": "الفصل ٦: سر الكنز", "title_en": "The Secret of the Treasure", "words": [["inheritance", "ميراث", "The treasure was the Spada family's ___ ."], ["fortune", "ثروة", "He found a ___ beyond imagination."], ["secret", "سر", "He kept the ___ of the treasure."], ["reveal", "يكشف", "He would not ___ his identity yet."], ["educate", "يُعلّم/يثقّف", "Faria ___d Edmond in the prison."]], "qs": [["إزاي إدمون هرب من شاتو ديف؟", ["بفلوس للحارس", "أخد مكان فاريا الميت في الكيس اللي اترمي في البحر", "بسلم خلفي", "بمساعدة مرسيدس"], 1, "اتخبّى في الكيس اللي الحراس رموه في البحر بدل جثة فاريا، وقطع الحبل وعام."], ["إيه اللي كان جوه الصندوق؟", ["أوراق فقط", "ذهب وفضة وجواهر وتماثيل", "أسلحة", "خرائط"], 1, "لقى كنز عائلة سبادا: ذهب وفضة وألماظ وياقوت وتماثيل وتيجان."], ["إدمون قرر يبقى اسمه إيه؟", ["الكونت دي مونت كريستو", "اللورد ويل مور", "الأب بوسوني", "الكابتن دانتيس"], 1, "قال: «أنا الكونت دي مونت كريستو» — هوية جديدة قوية تخفي ماضيه."], ["مين اللي إدمون قرر يكافئه؟", ["دانجلار", "صاحبه المخلص موريل", "فيرنان", "فيلفور"], 1, "قرر يكافئ الأمناء زي موريل، ويعاقب اللي دمروا حياته."]]}, {"id": "n7", "title_ar": "الفصل ٧: الهروب إلى الحرية", "title_en": "Escape to Freedom", "words": [["disguise", "تنكر", "He travelled in ___ so nobody knew him."], ["scandal", "فضيحة", "The family was destroyed by a public ___ ."], ["freedom", "حرية", "After years in prison, he tasted ___ ."], ["smugglers", "مهربون", "He joined the ___ to reach the island."], ["loyalty", "ولاء", "He never forgot the ___ of his old employer."]], "qs": [["إدمون اشتغل مع مين عشان يوصل لليونان؟", ["تجار", "مهربين", "جنود", "صيادين فقط"], 1, "اتعرف على مهربين بين إيطاليا وكورسيكا، واستغل رحلاتهم للوصول للجزيرة."], ["مين اللي إدمون أنقذه سرًا من الإفلاس؟", ["دانجلار", "موريل صاحب الشركة", "كادروس", "فيلفور"], 1, "استخدم جزء من ثروته سرًا عشان ينقذ شركة موريل اللي كان دائمًا بيثق فيه."], ["أبوه إدمون مات إزاي؟", ["في حادث", "من الجوع والحزن", "في السجن", "في حرب"], 1, "الجيران قالوا إن أبوه مات من الجوع والحزن بعد اعتقال إدمون."], ["مين اللي مرسيدس اتجوزته؟", ["دانجلار", "فيرنان", "موريل", "فيلفور"], 1, "بعد ما افتكرت إن إدمون مات، اتجوزت فيرنان وعاشت في بيت كبير."], ["ليه إدمون خبّى هويته في الأول؟", ["لأنه خاف من البحر", "عشان أعداءه ما يعرفوش إنه عايش", "عشان الفلوس", "عشان الشغل"], 1, "لو عرفوا إنه عايش كانوا هيحاولوا يدمروه تاني، فاستنى لحد ما يجهز."]]}, {"id": "n8", "title_ar": "الفصل ٨: جزيرة مونت كريستو", "title_en": "The Island of Monte Cristo", "words": [["identity", "هوية", "He built a new ___ for himself."], ["justice", "عدالة", "He wanted ___ , not only revenge."], ["wealth", "ثروة", "His ___ opened every door in Paris."], ["transformation", "تحوّل", "The ___ of the sailor into a count took years."], ["revenge", "انتقام", "He planned his ___ for many years."]], "qs": [["إدمون عمل في الجزيرة إيه؟", ["فندق", "مخازن سرية وميناء صغير وقلعة", "مزرعة", "مصنع"], 1, "بنى مخازن مخفية وأقفالًا سرية وميناء صغير تقدر ترسو فيه مركب من غير ما حد يشوفها."], ["ليه اختار لقب «كونت»؟", ["لأنه مولود كونت", "عشان يبقى له مكانة ونفوذ ويخفي ماضيه", "عشان الفلوس", "عشان الجزيرة"], 1, "الكونت كان له احترام ونفوذ، ويقدر يتحرك في المجتمع الباريسي اللي مكانش فيه مكان للبحّارة."], ["قسّم ثروته إزاي؟", ["حطها كلها في بنك واحد", "وزّعها على بنوك في أوروبا", "دفنها تاني", "أعطاها لموريل"], 1, "قسّمها على بنوك مختلفة عشان محدش يقدر ياخدها كلها."], ["إيه اللي كان بيقلق إدمون في الليل؟", ["الفلوس", "كلام فاريا: ما تخليش الكراهية تأكلك", "البحر", "المرض"], 1, "كانت كلمات فاريا ترجع له، وكان بيسأل نفسه: أنا عدالة ولا انتقام؟"]]}, {"id": "n9", "title_ar": "الفصل ٩: هوية جديدة", "title_en": "A New Identity", "words": [["charming", "ساحر/جذاب", "The Count was ___ and polite to everyone."], ["bitterness", "مرارة", "He spoke about the past with ___ ."], ["greed", "جشع", "Danglars was destroyed by his own ___ ."], ["scandal", "فضيحة", "A secret ___ ruined Villefort's name."], ["wealth", "ثروة", "People admired his mysterious ___ ."]], "qs": [["إدمون استخدم تنكر الأب بوسوني عشان يعمل إيه؟", ["يصلّي", "يجمع معلومات", "يبيع", "يسافر"], 1, "اتنكر في صورة كاهن إيطالي اسمه الأب بوسوني عشان يجمع المعلومات."], ["فيرنان بقى لقبه إيه؟", ["كونت دي مورسيرف", "الكونت دي مونت كريستو", "اللورد ويل مور", "الأب بوسوني"], 1, "فيرنان بقى الكونت دي مورسيرف، جندي وسياسي محترم."], ["دانجلار بقى إيه؟", ["قبطان", "بنكي غني", "قاضي", "صياد"], 1, "دانجلار من أمين صندوق حسود بقى بنكيًا غنيًا في باريس."], ["مين اللي إدمون حماه سرًا من أولاد موريل؟", ["ألبرت", "ماكسيميليان", "فيرنان", "كادروس"], 1, "بقى حاميًا صامتًا لماكسيميليان موريل ابن صاحب الشركة اللي أحسن له."], ["فين استأجر إدمون بيته في باريس؟", ["الشانزليزيه", "مونمارتر", "الحي اللاتيني", "قرب اللوفر"], 1, "استأجر بيتًا فخمًا في الشانزليزيه مليان لوحات وسجاد وفضة."]]}, {"id": "n10", "title_ar": "الفصل ١٠: العدالة والانتقام", "title_en": "Justice and Revenge", "words": [["abandoned", "مهجور", "He felt ___ and alone after prison."], ["satisfaction", "رضا", "Each victory gave him a strange ___ ."], ["prosecutor", "المدعي العام", "The ___ sent an innocent man to prison."], ["sinner", "خاطئ/آثم", "He asked himself if he was only another ___ ."]], "qs": [["كادروس مات إزاي؟", ["بالسجن", "اتقتل بعد ما قتل رجلًا أثناء سرقة", "بالمرض", "انتحر"], 1, "حاول يسرق ألماسة من جوهري وقتل رجلًا، وبعدين اتقتل بخنجر من شريكه وهو هارب."], ["إدمون ضرب دانجلار في إيه؟", ["صحته", "ثروته", "بيته", "أولاده"], 1, "ما ضربوش جسديًا؛ خلّاه يسلّف مبالغ ضخمة ولعب بالسوق لحد ما خسر ملايين."], ["فيرنان كان عمل إيه زمان؟", ["خان قائده علي باشا وباعه للعدو", "سرق بنك", "قتل مرسيدس", "حرق السفينة"], 1, "في الحرب خان علي باشا وباعه للعدو، والكونت كشف ده في محاكمة عامة."], ["مين اللي رجت الكونت يرحم ابنها؟", ["مرسيدس", "فالنتين", "هايدي", "ألبرت"], 0, "مرسيدس رجته: «لو حبيتني يومًا، ارحم ابني» فساب ألبرت."], ["فيرنان عمل إيه في النهاية؟", ["سافر", "انتحر بالرصاص", "اتحبس", "اتجوز تاني"], 1, "بعد ما افتضح، انتحر بالرصاص من العار."]]}, {"id": "n11", "title_ar": "الفصل ١١: سقوط المذنبين", "title_en": "The Fall of the Guilty", "words": [["plotted", "دبّر/تآمر", "They ___ his destruction for years."], ["destruction", "دمار", "Their lies led to his ___ ."], ["debts", "ديون", "Danglars drowned in ___ ."], ["mercy", "رحمة", "He chose justice over ___ at first."]], "qs": [["إدمون حبس دانجلار وعمل فيه إيه؟", ["قتله", "جوعه لحد ما كبرياءه اتكسر", "سامحه", "سلّمه للبوليس"], 1, "أخذه أسيرًا وجوّعه أيامًا لحد ما انهار، وقاله إن عقابه إنه يعيش فاضي ومهان ووحده."], ["حصل إيه لمرات فيلفور وابنه؟", ["سافروا", "سمّت نفسها وابنها", "اتحبسوا", "انفصلوا"], 1, "مراته اتسممت هي وابنهم الصغير، وفضلت فالنتين بس عايشة."], ["مين اللي إدمون أنقذه من السم؟", ["مرسيدس", "فالنتين", "هايدي", "ألبرت"], 1, "أعطاها دواءً خلّى شكلها ميتة وحافظ على حياتها لحد ما رجّعها لماكسيميليان."], ["مرسيدس قالت لإدمون إيه؟", ["خد الثروة", "«العدالة بدون رحمة قسوة»", "سيبني", "أنا مسامحاك"], 1, "قالت له إن العدالة من غير رحمة بتبقى نوع تاني من القسوة."]]}, {"id": "n12", "title_ar": "الفصل ١٢: فجر جديد", "title_en": "A New Dawn", "words": [["triumph", "انتصار", "He felt no ___ in his empty victory."], ["forgiveness", "تسامح/مغفرة", "Her ___ broke the walls around his heart."], ["peace", "سلام/طمأنينة", "He had power but no ___ ."], ["hope", "أمل", "He left them a message: wait and ___ ."]], "qs": [["إدمون أعطى ألبرت إيه؟", ["سفينة", "ثروة أبوه فيرنان", "بيتًا", "خريطة"], 1, "أعطاه ثروة فيرنان عشان يبني حياة شريفة."], ["مين اللي إدمون خدهم للجزيرة في النهاية؟", ["مرسيدس وألبرت", "ماكسيميليان وفالنتين", "دانجلار وفيلفور", "هايدي لوحدها"], 1, "خد ماكسيميليان وفالنتين للجزيرة وأعطاهم ثروة مونت كريستو."], ["مين اللي سافر مع إدمون في آخر القصة؟", ["مرسيدس", "هايدي", "فالنتين", "ألبرت"], 1, "سافر مع هايدي بنت علي باشا اللي كان أنقذها من العبودية."], ["إيه الرسالة اللي سابها إدمون في النهاية؟", ["«انتقم دائمًا»", "«انتظر وتمنَّ» (Wait and hope)", "«الفلوس كل حاجة»", "«ما تثقش في حد»"], 1, "قال إن الذهب بلا حب لا معنى له، والانتقام ما بيجيبش سلام، والباقي حرية: انتظر وتمنَّ."], ["إيه اللي اتغير في إدمون في النهاية؟", ["بقى أغنى", "لقى السلام وسامح بدل ما يفضل أسير الكراهية", "بقى ملك", "ساب البلد"], 1, "بعد كل انتصارات الانتقام حس بالفراغ، ولما لقى حب ماكسيميليان وفالنتين ومسامحة مرسيدس، اختار السلام والحرية."]]}]}};
+</script>
+<script>
+/* ============ storage ============ */
+const KEY='eg_game_v1';
+const DEF={best:{},stars:{},mistakes:[],badges:{},settings:{sound:true},bestScore:0,bestCombo:0,played:0};
+let ST=load();
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));return r?Object.assign({},DEF,r):JSON.parse(JSON.stringify(DEF));}catch(e){return JSON.parse(JSON.stringify(DEF));}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sample(a,n){return shuffle(a).slice(0,n);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
+function totalStars(){return Object.values(ST.stars).reduce((a,b)=>a+b,0);}
+
+/* ============ sound ============ */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
+function tone(freq,start,dur,type,vol){
+  if(!ST.settings.sound)return;const c=ac();if(!c)return;
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type||'sine';o.frequency.value=freq;
+  const t=c.currentTime+start;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.18,t+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
+}
+const SFX={
+  good(){tone(660,0,.12,'triangle',.2);tone(880,.09,.16,'triangle',.18);},
+  bad(){tone(180,0,.22,'sawtooth',.16);tone(120,.12,.28,'sawtooth',.14);},
+  combo(n){const b=700+Math.min(n,8)*60;tone(b,0,.1,'square',.13);tone(b*1.5,.07,.12,'square',.11);},
+  win(){[523,659,784,1046].forEach((f,i)=>tone(f,i*.1,.22,'triangle',.16));},
+  lose(){[440,392,330,262].forEach((f,i)=>tone(f,i*.13,.26,'sine',.14));},
+  click(){tone(520,0,.05,'sine',.09);}
+};
+
+/* ============ data model ============ */
+const LEVELS=[];
+(function buildLevels(){
+  const units=GAME_DATA.units||[];
+  units.forEach((u,i)=>{
+    LEVELS.push({
+      id:u.id, order:i+1, kind:'unit',
+      n:'الوحدة '+(i+1), t:u.title_ar, e:u.title_en,
+      words:u.words, grammar:u.grammar, comp:[]
+    });
+  });
+  const nv=GAME_DATA.novel;
+  if(nv&&nv.chapters){
+    nv.chapters.forEach((c,i)=>{
+      LEVELS.push({
+        id:c.id, order:units.length+i+1, kind:'novel',
+        n:'القصة '+(i+1), t:c.title_ar, e:c.title_en,
+        words:c.words, grammar:null, comp:c.qs
+      });
+    });
+  }
+  LEVELS.push({id:'mix',order:999,kind:'mix',n:'المراجعة',t:'المراجعة الشاملة',e:'All units + novel',words:null,grammar:null,comp:null});
+})();
+const ALLWORDS=[];
+LEVELS.forEach(l=>{if(l.words)l.words.forEach(w=>ALLWORDS.push({en:w[0],ar:w[1],s:w[2]||null,lvl:l.id}));});
+
+function levelById(id){return LEVELS.find(l=>l.id===id);}
+
+/* ============ question builders ============ */
+function makeEnAr(word,pool){
+  const others=sample(pool.filter(w=>w.en!==word.en&&w.ar!==word.ar),3);
+  if(others.length<3)return null;
+  const opts=shuffle([{text:word.ar,ok:true}].concat(others.map(o=>({text:o.ar,ok:false}))));
+  return {kind:'enar',label:'كلمة إنجليزي ← اختار معناها',text:word.en,lang:'en',hint:'',
+    options:opts,answer:word.ar,
+    why:'«'+word.en+'» معناها «'+word.ar+'».'+(word.s?' مثال: '+word.s.replace('___',word.en):''),
+    rule:'',key:'w:'+word.en};
+}
+function makeArEn(word,pool){
+  const others=sample(pool.filter(w=>w.en!==word.en&&w.ar!==word.ar),3);
+  if(others.length<3)return null;
+  const opts=shuffle([{text:word.en,ok:true}].concat(others.map(o=>({text:o.en,ok:false}))));
+  return {kind:'aren',label:'معنى عربي ← اختار الكلمة الإنجليزية',text:word.ar,lang:'ar',hint:'',
+    options:opts,answer:word.en,
+    why:'«'+word.ar+'» = «'+word.en+'».',
+    rule:'',key:'w:'+word.en};
+}
+function makeFill(word,pool){
+  if(!word.s||word.s.indexOf('___')<0)return null;
+  const others=sample(pool.filter(w=>w.en!==word.en),3);
+  if(others.length<3)return null;
+  const opts=shuffle([{text:word.en,ok:true}].concat(others.map(o=>({text:o.en,ok:false}))));
+  return {kind:'fill',label:'كمّل الجملة بالكلمة الصح',text:word.s.replace('___','______'),lang:'en',hint:'«'+word.ar+'»',
+    options:opts,answer:word.en,
+    why:'الجملة كاملة: '+word.s.replace('___',word.en)+' — و«'+word.en+'» معناها «'+word.ar+'».',
+    rule:'',key:'f:'+word.en};
+}
+function makeSpell(word){
+  const parts=word.en.split(' ');
+  const hint=parts.map(p=>p[0]+'_'.repeat(Math.max(0,p.length-1))).join(' ');
+  return {kind:'spell',label:'اكتب الكلمة الإنجليزية',text:word.ar,lang:'ar',hint:'الحروف: '+hint,
+    options:null,answer:word.en,
+    why:'الكتابة الصح: «'+word.en+'» ('+word.en.toUpperCase()+').',
+    rule:'',key:'s:'+word.en};
+}
+function makeGrammar(g,rule){
+  return {kind:'gram',label:'قواعد',text:g[0],lang:'en',hint:'',
+    options:g[1].map((o,i)=>({text:o,ok:i===g[2]})),answer:g[1][g[2]],
+    why:g[3],rule:rule||'',key:'g:'+g[0]};
+}
+function makeComp(q){
+  return {kind:'comp',label:'من القصة',text:q[0],lang:'ar',hint:'',
+    options:q[1].map((o,i)=>({text:o,ok:i===q[2]})),answer:q[1][q[2]],
+    why:q[3],rule:'',key:'c:'+q[0]};
+}
+
+function buildRound(levelId){
+  const lv=levelById(levelId);
+  const isMix=levelId==='mix';
+  const pool=(lv&&lv.words)?lv.words.map(w=>({en:w[0],ar:w[1],s:w[2]})):ALLWORDS;
+  const qs=[];
+  if(isMix){
+    const wl=sample(ALLWORDS,14);
+    wl.forEach((w,i)=>{
+      const makers=[makeEnAr,makeArEn,makeFill,makeEnAr,makeArEn,makeFill,makeSpell];
+      const m=makers[i%makers.length];
+      const q=m(w,ALLWORDS); if(q)qs.push(q);
+    });
+    // add a couple of grammar + comp
+    const grams=[];LEVELS.forEach(l=>{if(l.grammar)l.grammar.qs.forEach(g=>grams.push({g,rule:l.grammar.rule_ar}));});
+    sample(grams,3).forEach(x=>qs.push(makeGrammar(x.g,x.rule)));
+    const comps=[];LEVELS.forEach(l=>{if(l.comp)l.comp.forEach(c=>comps.push(c));});
+    sample(comps,2).forEach(c=>qs.push(makeComp(c)));
+    return shuffle(qs);
+  }
+  const words=lv.words.map(w=>({en:w[0],ar:w[1],s:w[2]}));
+  const withS=words.filter(w=>w.s&&w.s.indexOf('___')>=0);
+  const isNovel=lv.kind==='novel';
+  const nEnAr=isNovel?2:3, nArEn=isNovel?2:2, nFill=isNovel?2:3, nSpell=isNovel?1:2;
+  sample(words,Math.min(nEnAr,words.length)).forEach(w=>{const q=makeEnAr(w,pool);if(q)qs.push(q);});
+  sample(words,Math.min(nArEn,words.length)).forEach(w=>{const q=makeArEn(w,pool);if(q)qs.push(q);});
+  sample(withS,Math.min(nFill,withS.length)).forEach(w=>{const q=makeFill(w,pool);if(q)qs.push(q);});
+  sample(words,Math.min(nSpell,words.length)).forEach(w=>{const q=makeSpell(w);if(q)qs.push(q);});
+  if(lv.grammar){
+    sample(lv.grammar.qs,Math.min(2,lv.grammar.qs.length)).forEach(g=>qs.push(makeGrammar(g,lv.grammar.rule_ar)));
+  }
+  if(lv.comp){
+    sample(lv.comp,Math.min(3,lv.comp.length)).forEach(c=>qs.push(makeComp(c)));
+  }
+  // dedupe by key, keep order shuffled
+  const seen={};const out=[];
+  shuffle(qs).forEach(q=>{if(!seen[q.key]){seen[q.key]=1;out.push(q);}});
+  return out;
+}
+
+/* ============ badges ============ */
+const BADGES=[
+  {id:'first',i:'🚀',t:'أول جولة',d:'خلصت أول جولة'},
+  {id:'perfect',i:'💯',t:'جولة كاملة',d:'جولة من غير ولا غلطة'},
+  {id:'combo5',i:'🔥',t:'سلسلة ٥',d:'٥ إجابات صح ورا بعض'},
+  {id:'combo10',i:'⚡',t:'سلسلة ١٠',d:'١٠ إجابات صح ورا بعض'},
+  {id:'score500',i:'🥉',t:'٥٠٠ نقطة',d:'وصلت لـ٥٠٠ في جولة'},
+  {id:'score1000',i:'🥇',t:'١٠٠٠ نقطة',d:'وصلت لـ١٠٠٠ في جولة'},
+  {id:'term1',i:'📘',t:'الترم الأول',d:'خلّصت الوحدات ١–٦'},
+  {id:'allunits',i:'🏆',t:'المنهج كامل',d:'خلّصت الوحدات ١–١٢'},
+  {id:'novel',i:'📖',t:'القصة',d:'خلّصت كل فصول القصة'},
+  {id:'speller',i:'✍️',t:'المتهجّي',d:'٢٠ كلمة تهجئة صح'},
+  {id:'reviewer',i:'📕',t:'مراجع',d:'راجعت ١٠ أخطاء'},
+  {id:'stars30',i:'⭐',t:'٣٠ نجمة',d:'جمعت ٣٠ نجمة'}
+];
+function grantBadge(id){
+  if(ST.badges[id])return false;
+  ST.badges[id]=Date.now();save();
+  const b=BADGES.find(x=>x.id===id);
+  if(b)setTimeout(()=>toast(b.i),400);
+  return true;
+}
+
+</script>
+<script>
+/* ============ ui helpers ============ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById(id); if(el)el.classList.add('on');
+  window.scrollTo(0,0);
+}
+function toast(txt){
+  const f=$('#float');f.textContent=txt;f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+}
+function confetti(){
+  const c=$('#confetti');const colors=['#ffd166','#28d17c','#4cc9f0','#ff5f6d','#9b6bff'];
+  for(let i=0;i<36;i++){
+    const d=document.createElement('div');d.className='dot';
+    d.style.left=(Math.random()*100)+'%';
+    d.style.background=colors[rnd(colors.length)];
+    d.style.animationDelay=(Math.random()*.5)+'s';
+    d.style.transform='rotate('+(Math.random()*360)+'deg)';
+    c.appendChild(d);setTimeout(()=>d.remove(),2300);
+  }
+}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+
+/* ============ home ============ */
+function renderHome(){
+  $('#home-stars').textContent=totalStars();
+  $('#home-best').textContent=fmt(ST.bestScore||0);
+  $('#home-streak').textContent=ST.bestCombo||0;
+  const n=ST.mistakes.length;
+  $('#mist-count').textContent=n?('('+n+')'):'';
+  $('#btn-sound2').textContent=ST.settings.sound?'🔊':'🔇';
+}
+
+/* ============ levels ============ */
+function isUnlocked(lv){
+  if(lv.id==='mix')return totalStars()>=6;
+  if(lv.kind==='unit'){
+    const units=LEVELS.filter(l=>l.kind==='unit');
+    const i=units.indexOf(lv);
+    return i===0||(ST.stars[units[i-1].id]||0)>=1;
+  }
+  if(lv.kind==='novel'){
+    const nv=LEVELS.filter(l=>l.kind==='novel');
+    const i=nv.indexOf(lv);
+    return i===0||(ST.stars[nv[i-1].id]||0)>=1;
+  }
+  return true;
+}
+function renderLevels(){
+  const g=$('#levelgrid');g.innerHTML='';
+  LEVELS.forEach(lv=>{
+    const st=ST.stars[lv.id]||0;
+    const un=isUnlocked(lv);
+    const d=document.createElement('div');
+    d.className='lvl'+(un?'':' locked')+(st>0?' done':'');
+    d.innerHTML='<div><div class="n">'+esc(lv.n)+'</div><div class="t">'+esc(lv.t)+'</div><div class="e">'+esc(lv.e)+'</div></div>'+
+      '<div class="st">'+(st?'⭐'.repeat(st):'☆☆☆')+'</div>'+
+      (un?'':'<div class="lock">🔒</div>');
+    if(un)d.onclick=()=>{SFX.click();startRound(lv.id);};
+    g.appendChild(d);
+  });
+  $('#lv-stars').textContent=totalStars();
+  const pct=Math.min(100,Math.round(totalStars()/(LEVELS.length*3)*100));
+  $('#lv-progress').style.width=pct+'%';
+}
+
+/* ============ game ============ */
+let G=null,timerId=null;
+function startRound(levelId){
+  const lv=levelById(levelId);
+  let qs=buildRound(levelId);
+  if(!qs.length){toast('😕');return;}
+  G={level:lv,qs:qs,idx:0,score:0,hearts:3,combo:0,maxCombo:0,correct:0,wrong:0,
+     answered:false,tLeft:0,tMax:25,roundMistakes:[],mode:'level'};
+  show('scr-game');
+  renderQuestion();
+}
+function startMistakesRound(){
+  if(!ST.mistakes.length){toast('مفيش أخطاء');return;}
+  const qs=sample(ST.mistakes,Math.min(12,ST.mistakes.length)).map(m=>({
+    kind:m.kind,label:m.label,text:m.text,lang:m.lang,hint:m.hint,options:m.options,
+    answer:m.answer,why:m.why,rule:m.rule,key:m.key
+  }));
+  G={level:{id:'mist',n:'مراجعة',t:'أخطائي',e:'Your mistakes'},qs:qs,idx:0,score:0,hearts:3,combo:0,maxCombo:0,
+     correct:0,wrong:0,answered:false,tLeft:0,tMax:25,roundMistakes:[],mode:'mistakes'};
+  show('scr-game');renderQuestion();
+}
+function renderHearts(){
+  const h=$('#hud-hearts');h.innerHTML='';
+  for(let i=0;i<3;i++){
+    const s=document.createElement('span');
+    s.className='heart'+(i<G.hearts?'':' dead');s.textContent='❤️';h.appendChild(s);
+  }
+}
+function renderQuestion(){
+  const q=G.qs[G.idx];G.answered=false;
+  $('#hud-score').textContent=fmt(G.score);
+  $('#hud-qnum').textContent=(G.idx+1)+'/'+G.qs.length;
+  $('#hud-combo').textContent='x'+comboMult();
+  renderHearts();
+  $('#fb').className='fb';$('#fb').innerHTML='';
+  $('#btn-next').style.display='none';
+  $('#q-label').textContent=q.label;
+  const qt=$('#q-text');qt.textContent=q.text;
+  qt.className='qtext'+(q.lang==='en'?' en':'');
+  $('#q-hint').textContent=q.hint||'';
+  const box=$('#answers');box.innerHTML='';
+  if(q.kind==='spell'){
+    const wrap=document.createElement('div');wrap.className='spellbox';
+    const inp=document.createElement('input');
+    inp.className='spellin';inp.type='text';inp.autocapitalize='off';inp.autocomplete='off';inp.spellcheck=false;
+    inp.placeholder='اكتب الكلمة هنا';inp.dir='ltr';
+    const btn=document.createElement('button');btn.className='btn';btn.textContent='تأكيد ✔';
+    btn.onclick=()=>submitSpell(inp.value,inp);
+    inp.onkeydown=e=>{if(e.key==='Enter')submitSpell(inp.value,inp);};
+    wrap.appendChild(inp);wrap.appendChild(btn);box.appendChild(wrap);
+    setTimeout(()=>inp.focus(),120);
+  }else{
+    q.options.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.className='ans'+(q.lang==='en'&&q.kind!=='comp'?' en':'');
+      b.textContent=o.text;b.dataset.i=i;
+      b.onclick=()=>submitAnswer(i,b);
+      box.appendChild(b);
+    });
+  }
+  startTimer(q.kind==='spell'?32:25);
+}
+function comboMult(){
+  if(!G)return 1;
+  if(G.combo>=10)return 3;
+  if(G.combo>=6)return 2;
+  if(G.combo>=3)return 1.5;
+  return 1;
+}
+function startTimer(sec){
+  clearInterval(timerId);
+  G.tMax=sec;G.tLeft=sec;
+  const fill=$('#timerfill'),tl=$('#hud-time');
+  fill.style.width='100%';tl.textContent=sec;
+  timerId=setInterval(()=>{
+    G.tLeft-=0.1;
+    if(G.tLeft<0)G.tLeft=0;
+    fill.style.width=(G.tLeft/G.tMax*100)+'%';
+    tl.textContent=Math.ceil(G.tLeft);
+    if(G.tLeft<=0){clearInterval(timerId);if(!G.answered)timeUp();}
+  },100);
+}
+function timeUp(){
+  const q=G.qs[G.idx];
+  finishAnswer(false,null,q.answer,q);
+  markCorrectOption(q);
+}
+function submitAnswer(i,btn){
+  if(G.answered)return;
+  const q=G.qs[G.idx];const opt=q.options[i];
+  document.querySelectorAll('.ans').forEach(b=>{b.style.pointerEvents='none';});
+  if(opt.ok){btn.classList.add('correct');finishAnswer(true,opt.text,q.answer,q);}
+  else{btn.classList.add('wrong');markCorrectOption(q);finishAnswer(false,opt.text,q.answer,q);}
+}
+function markCorrectOption(q){
+  if(!q.options)return;
+  document.querySelectorAll('.ans').forEach((b,i)=>{
+    if(q.options[i]&&q.options[i].ok)b.classList.add('correct');
+    else if(!b.classList.contains('wrong'))b.classList.add('dim');
+  });
+}
+function submitSpell(val,inp){
+  if(G.answered)return;
+  const q=G.qs[G.idx];
+  const ok=norm(val)===norm(q.answer);
+  inp.disabled=true;
+  inp.style.borderColor=ok?'#28d17c':'#ff5f6d';
+  inp.style.color=ok?'#8affc1':'#ffb3ba';
+  finishAnswer(ok,val,q.answer,q);
+}
+function finishAnswer(ok,chosen,correct,q){
+  G.answered=true;clearInterval(timerId);
+  const fb=$('#fb');
+  if(ok){
+    G.correct++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+    const mult=comboMult();
+    const timeBonus=Math.ceil(G.tLeft/4);
+    const pts=Math.round(10*mult)+timeBonus;
+    G.score+=pts;
+    SFX.good();
+    if(G.combo>=3)setTimeout(()=>SFX.combo(G.combo),110);
+    toast('+'+pts);
+    fb.className='fb on good';
+    fb.innerHTML='<div class="hd">✅ صح! '+(G.combo>=3?('سلسلة ×'+G.combo):'')+'</div>'+
+      '<div class="why">'+esc(q.why||'')+'</div>'+
+      (q.rule?'<div class="rule">📌 '+esc(q.rule)+'</div>':'');
+    if(G.combo===5)grantBadge('combo5');
+    if(G.combo===10)grantBadge('combo10');
+  }else{
+    G.wrong++;G.combo=0;G.hearts=Math.max(0,G.hearts-1);
+    SFX.bad();
+    if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){}
+    fb.className='fb on bad';
+    fb.innerHTML='<div class="hd">❌ غلط</div>'+
+      '<div class="why">الإجابة الصح: <b style="color:#8affc1">'+esc(correct)+'</b></div>'+
+      '<div class="why">'+esc(q.why||'')+'</div>'+
+      (q.rule?'<div class="rule">📌 '+esc(q.rule)+'</div>':'');
+    const m={key:q.key,kind:q.kind,label:q.label,text:q.text,lang:q.lang,hint:q.hint,options:q.options,
+      answer:q.answer,why:q.why,rule:q.rule,level:G.level.id,ts:Date.now(),chosen:chosen};
+    G.roundMistakes.push(m);
+    ST.mistakes=ST.mistakes.filter(x=>x.key!==q.key);
+    ST.mistakes.unshift(m);
+    if(ST.mistakes.length>80)ST.mistakes=ST.mistakes.slice(0,80);
+    save();
+  }
+  $('#hud-score').textContent=fmt(G.score);
+  $('#hud-combo').textContent='x'+comboMult();
+  renderHearts();
+  const last=(G.idx>=G.qs.length-1)||(G.hearts<=0);
+  const nb=$('#btn-next');
+  nb.style.display='block';
+  nb.textContent=last?'النتيجة 🏁':'التالي ←';
+}
+function nextQuestion(){
+  if(G.hearts<=0||G.idx>=G.qs.length-1){endRound();return;}
+  G.idx++;renderQuestion();
+}
+function endRound(){
+  clearInterval(timerId);
+  const total=G.correct+G.wrong;
+  const acc=total?Math.round(G.correct/total*100):0;
+  let stars=0;
+  if(acc>=90&&G.wrong<=1)stars=3;
+  else if(acc>=70)stars=2;
+  else if(acc>=50)stars=1;
+  if(G.hearts<=0&&acc<50)stars=0;
+  const id=G.level.id;
+  if(G.mode==='level'&&id!=='mix'){
+    ST.stars[id]=Math.max(ST.stars[id]||0,stars);
+    ST.best[id]=Math.max(ST.best[id]||0,G.score);
+  }
+  ST.bestScore=Math.max(ST.bestScore||0,G.score);
+  ST.bestCombo=Math.max(ST.bestCombo||0,G.maxCombo);
+  ST.played=(ST.played||0)+1;
+  save();
+  if(total>0)grantBadge('first');
+  if(G.wrong===0&&total>=8)grantBadge('perfect');
+  if(G.score>=500)grantBadge('score500');
+  if(G.score>=1000)grantBadge('score1000');
+  const unitsDone=LEVELS.filter(l=>l.kind==='unit'&&(ST.stars[l.id]||0)>0);
+  if(unitsDone.length>=6)grantBadge('term1');
+  if(unitsDone.length>=12)grantBadge('allunits');
+  const nvDone=LEVELS.filter(l=>l.kind==='novel'&&(ST.stars[l.id]||0)>0);
+  if(nvDone.length>=12)grantBadge('novel');
+  if(totalStars()>=30)grantBadge('stars30');
+  if(G.mode==='mistakes'){
+    ST.reviewCount=(ST.reviewCount||0)+G.correct;save();
+    if(ST.reviewCount>=10)grantBadge('reviewer');
+    // remove corrected mistakes
+    const fixed=G.qs.filter((q,i)=>true).map(q=>q.key);
+    G.qs.forEach(q=>{});
+  }
+  $('#res-stars').textContent=stars?('⭐'.repeat(stars)+'☆'.repeat(3-stars)):'☆☆☆';
+  const titles=['كمّل! كل محاولة بتقربك','بدأت تظبط 👌','شغل حلو! 💪','ممتاز! 🔥'];
+  $('#res-title').textContent=titles[stars];
+  const msgs=['لسه في ناس كتير غلطت في الأول ووصلت — جرّب تاني، واقرأ سبب الغلط تحت.',
+    'كويس! راجع الأخطاء مرة واحدة وهتلاقي فرق كبير.',
+    'أداء قوي! باقي شوية وتوصل للتلات نجوم.',
+    'جولة شبه كاملة — جاهز للمرحلة اللي بعدها!'];
+  $('#res-msg').textContent=msgs[stars];
+  $('#res-score').textContent=fmt(G.score);
+  $('#res-acc').textContent=G.correct+'/'+total;
+  $('#res-combo').textContent=G.maxCombo;
+  $('#res-best').textContent=fmt(ST.best[id]||G.score);
+  const bl=$('#res-badges');bl.innerHTML='';
+  const newb=BADGES.filter(b=>ST.badges[b.id]&&Date.now()-ST.badges[b.id]<120000);
+  if(newb.length){
+    bl.innerHTML='<div class="small" style="text-align:center;margin:10px 0 4px">أوسمة جديدة!</div>';
+    newb.forEach(b=>{
+      const d=document.createElement('div');d.className='badge';
+      d.innerHTML='<div class="i">'+b.i+'</div><div><b>'+b.t+'</b></div>';
+      bl.appendChild(d);
+    });
+  }
+  if(stars>=2){SFX.win();confetti();}else SFX.lose();
+  show('scr-result');
+}
+
+/* ============ mistakes & badges screens ============ */
+function renderMistakes(){
+  const box=$('#mistakes-list');box.innerHTML='';
+  if(!ST.mistakes.length){
+    box.innerHTML='<div class="card" style="text-align:center">مفيش أخطاء محفوظة 👏<br><span class="small">أي غلطة بتحصل بتتسجل هنا مع سببها، وترجع تختبرك فيها.</span></div>';
+    $('#btn-quiz-mistakes').style.display='none';return;
+  }
+  $('#btn-quiz-mistakes').style.display='block';
+  ST.mistakes.forEach(m=>{
+    const d=document.createElement('div');d.className='mistake';
+    d.innerHTML='<div class="q">'+esc(m.text)+'</div>'+
+      '<div>الصح: <span class="a">'+esc(m.answer)+'</span>'+(m.chosen?' • انت اخترت: <span class="w">'+esc(m.chosen)+'</span>':'')+'</div>'+
+      '<div class="why">'+esc(m.why||'')+'</div>'+
+      (m.rule?'<div class="why" style="color:var(--gold)">📌 '+esc(m.rule)+'</div>':'');
+    box.appendChild(d);
+  });
+}
+function renderBadges(){
+  const box=$('#badges-list');box.innerHTML='';
+  BADGES.forEach(b=>{
+    const on=!!ST.badges[b.id];
+    const d=document.createElement('div');
+    d.className='badge'+(on?'':' off');
+    d.innerHTML='<div class="i">'+b.i+'</div><div><b>'+b.t+'</b></div><div style="color:var(--dim);font-size:11px">'+b.d+'</div>';
+    box.appendChild(d);
+  });
+}
+
+/* ============ wiring ============ */
+function wire(){
+  $('#btn-play').onclick=()=>{SFX.click();renderLevels();show('scr-levels');};
+  $('#btn-mistakes').onclick=()=>{SFX.click();renderMistakes();show('scr-mistakes');};
+  $('#btn-badges').onclick=()=>{SFX.click();renderBadges();show('scr-badges');};
+  document.querySelectorAll('[data-back]').forEach(b=>{b.onclick=()=>{SFX.click();renderHome();show(b.dataset.back);};});
+  $('#btn-next').onclick=()=>{SFX.click();nextQuestion();};
+  $('#btn-quit').onclick=()=>{if(confirm('تخرج من الجولة؟ هتخسر النقاط')){clearInterval(timerId);renderLevels();show('scr-levels');}};
+  $('#btn-again').onclick=()=>{SFX.click();startRound(G.level.id);};
+  $('#btn-review-now').onclick=()=>{SFX.click();renderMistakes();show('scr-mistakes');};
+  $('#btn-nextlevel').onclick=()=>{
+    SFX.click();
+    const i=LEVELS.findIndex(l=>l.id===G.level.id);
+    const nx=LEVELS[i+1];
+    if(nx&&isUnlocked(nx))startRound(nx.id);else{renderLevels();show('scr-levels');}
+  };
+  $('#btn-quiz-mistakes').onclick=()=>{SFX.click();startMistakesRound();};
+  $('#btn-clear-mist').onclick=()=>{
+    if(confirm('تمسح كل الأخطاء المحفوظة؟')){ST.mistakes=[];save();renderMistakes();renderHome();}
+  };
+  const snd=$('#btn-sound2');
+  snd.onclick=()=>{ST.settings.sound=!ST.settings.sound;save();snd.textContent=ST.settings.sound?'🔊':'🔇';if(ST.settings.sound)SFX.good();};
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  wire();renderHome();
+  if(!ST.settings.sound)$('#btn-sound2').textContent='🔇';
+  window.addEventListener('beforeunload',e=>{});
+});
+
+</script>
+</body>
+</html>
